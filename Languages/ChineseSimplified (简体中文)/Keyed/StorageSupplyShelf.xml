@@ -49,7 +49,7 @@
   <MS_Shelf_FilterMode>筛选模式</MS_Shelf_FilterMode>
   <MS_Shelf_FilterModeDesc>所有格子共用储存筛选条件，各自设置堆叠上限。切换模式前会将架上物品退回核心；无法全部退回时不切换。</MS_Shelf_FilterModeDesc>
   <MS_Shelf_QuickFood>一键食物</MS_Shelf_QuickFood>
-  <MS_Shelf_QuickFoodDesc>切换至筛选模式，并将共用筛选条件设为全部食物。若无法切换模式，则保留原筛选条件。</MS_Shelf_QuickFoodDesc>
+  <MS_Shelf_QuickFoodDesc>左键允许全部食物，右键选择食物方案。应用时切换至筛选模式，并将所选条件复制到货架。若无法切换模式，则保留原筛选条件。</MS_Shelf_QuickFoodDesc>
   <MS_Shelf_SharedFilterHint>所有格子共用以下筛选条件，各自补充至设定上限。空格按网络物品列表顺序选择第一个符合条件且可取出的物品。</MS_Shelf_SharedFilterHint>
   <MS_Shelf_DistinctItems>互不相同</MS_Shelf_DistinctItems>
   <MS_Shelf_DistinctItemsTip>空格补货时跳过此货架上已有的物品类型，继续选择下一个。同种物品的不同材质或品质仍视为同一类型。已有库存仍正常补足，不会自动移走重复物品。</MS_Shelf_DistinctItemsTip>

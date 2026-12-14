@@ -19,9 +19,14 @@ namespace MagicStorage
         {
             internal SearchScope Previous;
             internal Bill Bill;
-            internal List<Thing> Stock;
+            internal List<Thing> Ground;
+            internal IntVec3 RootCell;
         }
 
+        private delegate bool SelectIngredients(List<Thing> available, Bill bill, List<ThingCount> chosen,
+            IntVec3 rootCell, bool sorted, List<IngredientCount> missing);
+        private static readonly SelectIngredients selectIngredients = (SelectIngredients)AccessTools.Method(
+            typeof(WorkGiver_DoBill), "TryFindBestBillIngredientsInSet").CreateDelegate(typeof(SelectIngredients));
         private static readonly ConditionalWeakTable<Job, PlanHolder> plans = new ConditionalWeakTable<Job, PlanHolder>();
         [ThreadStatic] private static SearchScope search;
         private static bool reportedFailure;
@@ -32,9 +37,10 @@ namespace MagicStorage
             SurgeryMenuStorage.Apply(harmony);
             harmony.Patch(AccessTools.Method(typeof(WorkGiver_DoBill), "TryFindBestBillIngredients"),
                 prefix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(BeginSearch)),
+                postfix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(TryStorageFallback)),
                 finalizer: new HarmonyMethod(typeof(VanillaBillStorage), nameof(EndSearch)));
             harmony.Patch(AccessTools.Method(typeof(WorkGiver_DoBill), "TryFindBestBillIngredientsInSet"),
-                prefix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(AddCandidates)));
+                prefix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(RememberGround)));
             harmony.Patch(AccessTools.Method(typeof(WorkGiver_DoBill), nameof(WorkGiver_DoBill.TryStartNewDoBillJob)),
                 postfix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(AttachPlan)));
             harmony.Patch(AccessTools.Method(typeof(JobDriver_DoBill), nameof(JobDriver_DoBill.TryMakePreToilReservations)),
@@ -62,7 +68,7 @@ namespace MagicStorage
                     bill is Bill_ProductionMech manufacture && manufacture.State == FormingState.Gathering &&
                     !bill.recipe.allowMixingIngredients;
             return giver is Building_WorkTable && bill is Bill_Production && !(bill is Bill_Autonomous) &&
-                FortifiedCompatibility.CanSupply(giver);
+                FortifiedCompatibility.CanSupply(giver) && MendAndRecycleCompatibility.CanSupply(bill.recipe);
         }
 
         internal static bool SupportsSurgery(RecipeDef recipe) => recipe?.IsSurgery == true;
@@ -79,10 +85,7 @@ namespace MagicStorage
             try
             {
                 if (!Supports(bill, pawn, billGiver)) return;
-                var stock = CollectStock(billGiver.Map, pawn, bill.IsFixedOrAllowedIngredient, item => AllowsIngredient(bill, item));
-                if (stock.Count == 0) return;
                 __state.Bill = bill;
-                __state.Stock = stock;
                 search = __state;
             }
             catch (Exception exception) { Report(exception); }
@@ -141,29 +144,43 @@ namespace MagicStorage
             network.Core.Spawned && !network.Core.Destroyed && network.Core.Map == map &&
             network.Core.Faction == Faction.OfPlayer;
 
-        private static void AddCandidates(Bill bill, ref List<Thing> availableThings, ref bool alreadySorted)
+        private static void RememberGround(Bill bill, List<Thing> availableThings, IntVec3 rootCell)
         {
-            if (search?.Bill != bill || search.Stock == null) return;
-            // The original region-search lists are shared scratch buffers. Never put
-            // stored things in them or keep their references after the search ends.
-            var combined = new List<Thing>(availableThings);
-            var seen = new HashSet<Thing>(combined);
-            foreach (Thing item in search.Stock)
-                if (seen.Add(item)) combined.Add(item);
-            if (bill.billStack.billGiver is Pawn patient)
+            if (search == null || search.Bill != bill) return;
+            search.RootCell = rootCell;
+            if (search.Ground == null) search.Ground = new List<Thing>();
+            // Vanilla may sort the previous batch, then appends newly reached stacks.
+            // Its scratch list is cleared before the outer search returns.
+            for (int i = search.Ground.Count; i < availableThings.Count; i++)
+                search.Ground.Add(availableThings[i]);
+        }
+
+        private static void TryStorageFallback(Bill bill, Pawn pawn, Thing billGiver, List<ThingCount> chosen,
+            List<IngredientCount> missingIngredients, SearchScope __state, ref bool __result)
+        {
+            if (__result || __state?.Ground == null) return;
+            List<Thing> stock;
+            try { stock = CollectStock(billGiver.Map, pawn, bill.IsFixedOrAllowedIngredient, item => AllowsIngredient(bill, item)); }
+            catch (Exception exception) { Report(exception); return; }
+            if (stock.Count == 0) return;
+            search = null; // Fallback solver calls must not append their inputs to Ground.
+            var ground = __state.Ground;
+            var gestator = billGiver as Building_MechGestator;
+            // Ingredients already inside the gestator have been delivered and must count in both attempts.
+            var warehouse = gestator == null ? stock : gestator.innerContainer.Concat(stock).ToList();
+            __result = Select(warehouse);
+            if (!__result && ground.Any(t => gestator == null || !gestator.innerContainer.Contains(t)))
+                __result = Select(ground.Union(stock).ToList());
+
+            bool Select(List<Thing> candidates)
             {
-                availableThings = combined.Where(t => !t.def.IsMedicine || AllowsIngredient(bill, t))
-                    .OrderByDescending(t => t.def.IsMedicine)
-                    .ThenByDescending(t => t.def.IsMedicine ? t.GetStatValue(StatDefOf.MedicalPotency) : 0f)
-                    .ThenBy(t => t.PositionHeld.DistanceToSquared(patient.Position)).ToList();
-                alreadySorted = true;
-            }
-            else
-            {
-                availableThings = combined;
-                // The gestator supplies its innerContainer first. Keep those stacks ahead
-                // of network candidates when the native no-mix solver picks quantities.
-                alreadySorted = bill.billStack.billGiver is Building_MechGestator;
+                if (billGiver is Pawn patient)
+                    candidates = candidates.Where(t => !t.def.IsMedicine || AllowsIngredient(bill, t))
+                        .OrderByDescending(t => t.def.IsMedicine)
+                        .ThenByDescending(t => t.def.IsMedicine ? t.GetStatValue(StatDefOf.MedicalPotency) : 0f)
+                        .ThenBy(t => t.PositionHeld.DistanceToSquared(patient.Position)).ToList();
+                return selectIngredients(candidates, bill, chosen, __state.RootCell,
+                    billGiver is Pawn || gestator != null, missingIngredients);
             }
         }
 

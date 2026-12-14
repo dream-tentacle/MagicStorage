@@ -1,5 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <MS_UpdateNotice_1_2_23.label>版本日志</MS_UpdateNotice_1_2_23.label>
+  <MS_UpdateNotice_1_2_23.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_23.sections.0.heading>
+  <MS_UpdateNotice_1_2_23.sections.0.entries.0>允许在添加配方页面按住Alt查看当前材料是否充足。</MS_UpdateNotice_1_2_23.sections.0.entries.0>
+  <MS_UpdateNotice_1_2_22.label>版本日志</MS_UpdateNotice_1_2_22.label>
+  <MS_UpdateNotice_1_2_22.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_22.sections.0.heading>
+  <MS_UpdateNotice_1_2_22.sections.0.entries.0>通过魔法存储组建远行队时，允许拿取补货架上未被其他任务预留的物品。</MS_UpdateNotice_1_2_22.sections.0.entries.0>
+  <MS_UpdateNotice_1_2_22.sections.0.entries.1>当生物在补货架位置睡觉并占用该格时，补货架仍可正常补货。</MS_UpdateNotice_1_2_22.sections.0.entries.1>
+  <MS_UpdateNotice_1_2_22.sections.0.entries.2>现在可以从原版物品和配方信息页直接向魔法存储核心添加生产订单。</MS_UpdateNotice_1_2_22.sections.0.entries.2>
+  <MS_UpdateNotice_1_2_22.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_22.sections.1.heading>
+  <MS_UpdateNotice_1_2_22.sections.1.entries.0>与《RimWiki边缘百科》联动，在百科页面可以直接添加生产配方到魔法存储核心。</MS_UpdateNotice_1_2_22.sections.1.entries.0>
+  <MS_UpdateNotice_1_2_22.sections.2.heading>&lt;color=#FF6B6B&gt;bug修复&lt;/color&gt;</MS_UpdateNotice_1_2_22.sections.2.heading>
+  <MS_UpdateNotice_1_2_22.sections.2.entries.0>修复特定情况下生产输出口导致物品预留失败的 bug。</MS_UpdateNotice_1_2_22.sections.2.entries.0>
+  <MS_UpdateNotice_1_2_21.label>版本日志</MS_UpdateNotice_1_2_21.label>
+  <MS_UpdateNotice_1_2_21.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_21.sections.0.heading>
+  <MS_UpdateNotice_1_2_21.sections.0.entries.0>修复了使用 Mend and Recycle 工作台时的兼容性问题。</MS_UpdateNotice_1_2_21.sections.0.entries.0>
+  <MS_UpdateNotice_1_2_21.sections.0.entries.1>优化兼容模组的方式，若出现错误兼容请反馈。</MS_UpdateNotice_1_2_21.sections.0.entries.1>
+  <MS_UpdateNotice_1_2_20.label>版本日志</MS_UpdateNotice_1_2_20.label>
+  <MS_UpdateNotice_1_2_20.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_20.sections.0.heading>
+  <MS_UpdateNotice_1_2_20.sections.0.entries.0>与精益求精兼容</MS_UpdateNotice_1_2_20.sections.0.entries.0>
+  <MS_UpdateNotice_1_2_20.sections.0.entries.1>优化宇宙机械体培育器的配方读取。</MS_UpdateNotice_1_2_20.sections.0.entries.1>
+  <MS_UpdateNotice_1_2_20.sections.1.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_20.sections.1.heading>
+  <MS_UpdateNotice_1_2_20.sections.1.entries.0>右键点击补货架的“一键食物”按钮，可以选择当前存档的食物方案。</MS_UpdateNotice_1_2_20.sections.1.entries.0>
+  <MS_UpdateNotice_1_2_19.label>版本日志</MS_UpdateNotice_1_2_19.label>
+  <MS_UpdateNotice_1_2_19.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_19.sections.0.heading>
+  <MS_UpdateNotice_1_2_19.sections.0.entries.0>现在可以在世界地图上选中目的地后，通过魔法存储组建远行队。</MS_UpdateNotice_1_2_19.sections.0.entries.0>
+  <MS_UpdateNotice_1_2_19.sections.0.entries.1>优化了本地和 Steam 创意工坊同时安装同一模组时的兼容性。</MS_UpdateNotice_1_2_19.sections.0.entries.1>
+  <MS_UpdateNotice_1_2_18.label>版本日志</MS_UpdateNotice_1_2_18.label>
+  <MS_UpdateNotice_1_2_18.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_18.sections.0.heading>
+  <MS_UpdateNotice_1_2_18.sections.0.entries.0>为Dream的据点拓展新增据点远程存取器。需要完成基础魔法存储和精密装配。</MS_UpdateNotice_1_2_18.sections.0.entries.0>
+  <MS_UpdateNotice_1_2_17.label>版本日志</MS_UpdateNotice_1_2_17.label>
+  <MS_UpdateNotice_1_2_17.sections.0.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_2_17.sections.0.heading>
+  <MS_UpdateNotice_1_2_17.sections.0.entries.0>在核心的物品列表新增已卸载建筑的安装按钮，可以在建筑供给单元的范围内直接安装已卸载建筑</MS_UpdateNotice_1_2_17.sections.0.entries.0>
+  <MS_UpdateNotice_1_2_17.sections.1.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_17.sections.1.heading>
+  <MS_UpdateNotice_1_2_17.sections.1.entries.0>现在关闭核心窗口后，会记住关闭时的筛选规则启用模式</MS_UpdateNotice_1_2_17.sections.1.entries.0>
   <MS_UpdateNotice_1_2_16.label>版本日志</MS_UpdateNotice_1_2_16.label>
   <MS_UpdateNotice_1_2_16.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_16.sections.0.heading>
   <MS_UpdateNotice_1_2_16.sections.0.entries.0>现在可以在模组选项的“视觉”页签中，按建筑类型单独关闭供料特效。</MS_UpdateNotice_1_2_16.sections.0.entries.0>

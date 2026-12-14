@@ -68,7 +68,7 @@ internal static class TransportSupplierTests
         assertions = 0;
         PresetClipboard(); PresetModeGuard(); PresetContainerTargets();
         TwoSidedInventory(); WeightLimits(); Reservations(); ReturnRejected(); FullNetworkSwap();
-        AllReturnsReservedTogether(); AutoLoadingAndDirections(); Preservation(); QuantityEditing(); MassStoppingPoints();
+        OutpostPartialReceipt(); AllReturnsReservedTogether(); AutoLoadingAndDirections(); Preservation(); QuantityEditing(); MassStoppingPoints();
         ManualFuel(); SupplyModes(); DirectTransport(); DirectFuel(); AtomicFuel(); ImmediateSupply(); CachedPreview();
         SharedLaunchCapacity(); AutomaticLoadingState();
         TargetInventoryLimits(); TransportInventoryLimits(); TargetLimitPersistence();
@@ -983,6 +983,32 @@ internal static class TransportSupplierTests
         Equal(true, f.Execute(rows, 150, out _), "withdrawal frees slot for same exchange's return");
         Equal(20L, f.Net.GetTotalCount(b), "returned stock occupies freed slot"); Equal(10L, f.Count(f.Supplier.Contents, a), "outgoing stock reaches supplier");
     }
+    private static void OutpostPartialReceipt()
+    {
+        var f = new Fixture();
+        f.Unit.SlotCapacity = 2;
+        var sent = new ThingDef();
+        var received = new ThingDef { stackLimit = 10 };
+        var later = new ThingDef();
+        f.Store(sent, 1);
+        f.Store(received, 7);
+        f.Cargo(received, 10);
+        var remainder = f.Cargo(received, 8);
+        f.Cargo(later, 1);
+        var rows = f.Rows();
+        var send = rows.Single(row => row.Representative.def == sent);
+        var receive = rows.Single(row => row.Representative.def == received);
+        var skipped = rows.Single(row => row.Representative.def == later);
+        send.SetChange(1); receive.SetChange(-18); skipped.SetChange(-1);
+        var failure = OutpostExchange.Transfer(f.Net, f.Supplier.Contents, new[] { receive, skipped, send });
+        Equal(StorageFailure.InsufficientCapacity, failure, "partial outpost receipt reports full storage");
+        Equal(1L, f.Count(f.Supplier.Contents, sent), "outgoing stock delivered before receiving");
+        Equal(20L, f.Net.GetTotalCount(received), "accepted stock remains in the network");
+        Equal(true, f.Supplier.Contents.Contains(remainder), "original unaccepted stack stays at outpost");
+        Equal(5, remainder.stackCount, "only accepted units leave original stack");
+        Equal(1L, f.Count(f.Supplier.Contents, later), "later requested row untouched");
+    }
+
     private static void AllReturnsReservedTogether()
     {
         var f = new Fixture(); f.Unit.SlotCapacity = 1; var a = new ThingDef(); var b = new ThingDef();

@@ -14,11 +14,11 @@ namespace MagicStorage
     {
         private static Type shipCompType, landedTraderType;
         private static FieldInfo tradeShipField;
-        public string PackageId => "automatic.traderships";
+        public string TargetTypeName => "TraderShips.CompShip";
 
         public void Apply(Harmony harmony)
         {
-            Type comp = AccessTools.TypeByName("TraderShips.CompShip");
+            Type comp = AccessTools.TypeByName(TargetTypeName);
             Type trader = AccessTools.TypeByName("TraderShips.LandedShip");
             FieldInfo field = comp == null ? null : AccessTools.Field(comp, "tradeShip");
             MethodInfo menu = comp == null ? null : AccessTools.DeclaredMethod(comp, "CompFloatMenuOptions", new[] { typeof(Pawn) });

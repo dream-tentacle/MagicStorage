@@ -1,8 +1,18 @@
 // Controlled placement/reservation boundaries. Tests link the real shelf and restocking service.
 using System.Collections.Generic;
 using Verse;
+using Verse.AI;
 namespace Verse
 {
+    public partial class Gizmo
+    {
+        public virtual IEnumerable<FloatMenuOption> RightClickFloatMenuOptions => System.Linq.Enumerable.Empty<FloatMenuOption>();
+    }
+    public static class Current { public static Game Game; }
+    public partial class Game
+    {
+        public RimWorld.FoodRestrictionDatabase foodRestrictionDatabase = new RimWorld.FoodRestrictionDatabase();
+    }
     public partial class Thing
     {
         public float TestAmbientTemperature = 25f;
@@ -27,6 +37,15 @@ namespace Verse
     }
     public partial struct IntVec3
     { public bool ContainsStaticFire(Map map) => map.ShelfFire; }
+    public partial class ReservationManager
+    {
+        public readonly Dictionary<IntVec3, List<JobDef>> CellJobs = new Dictionary<IntVec3, List<JobDef>>();
+        public bool OnlyReservationsForJobDef(IntVec3 cell, JobDef job, bool requireAtLeastOne = false)
+        {
+            if (!CellJobs.TryGetValue(cell, out var jobs) || jobs.Count == 0) return !requireAtLeastOne;
+            return jobs.TrueForAll(reserved => reserved == job);
+        }
+    }
     public class PhysicalInteractionReservationManager
     {
         public readonly HashSet<Thing> Reserved = new HashSet<Thing>();
@@ -40,6 +59,8 @@ namespace Verse
 }
 namespace RimWorld
 {
+    public class FoodRestrictionDatabase { public List<FoodPolicy> AllFoodRestrictions = new List<FoodPolicy>(); }
+    public class FoodPolicy { public string label; public ThingFilter filter = new ThingFilter(); }
     public class Command_SelectStorage : Command_Action { public Thing Target; }
     public static class ContainingSelectionUtility
     {
@@ -53,7 +74,8 @@ namespace RimWorld
     public static partial class StoreUtility
     {
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        public static bool IsGoodStoreCell(IntVec3 c, Map map, Thing t, Pawn carrier, Faction faction) => !map.ShelfBlocked;
+        public static bool IsGoodStoreCell(IntVec3 c, Map map, Thing t, Pawn carrier, Faction faction) =>
+            !map.ShelfBlocked && (faction == null || !map.reservationManager.CellJobs.TryGetValue(c, out var jobs) || jobs.Count == 0);
     }
 }
 namespace MagicStorage

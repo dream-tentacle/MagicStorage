@@ -59,7 +59,7 @@ namespace Verse
         private static int next;
         public string defName = "Def" + ++next;
     }
-    public class ModContentPack { public string PackageId; }
+    public class ModContentPack { public string PackageId, Name; }
     public class ThingDef : Def { public object uiIcon; public bool Hidden, MissingResolvedIcon; public ModContentPack modContentPack; }
     public class SpecialThingFilterDef : Def { }
     public static class DefDatabase<T> where T : Def, new()
@@ -85,13 +85,17 @@ namespace Verse
         }
     }
     public static class Find { public static readonly HiddenItemsManager HiddenItemsManager = new HiddenItemsManager(); }
+    public static class Log { public static void WarningOnce(string message, int key) { } }
     public class Thing
     {
         public ThingDef def;
         public Thing Inner;
+        public bool Destroyed;
+        public int thingIDNumber;
         public int Quality;
         public virtual ModContentPack ContentSource => def?.modContentPack;
     }
+    public class RecipeDef : Def { public List<RimWorld.IngredientCount> ingredients; }
     public class ThingCategoryDef
     {
         public readonly HashSet<ThingDef> Descendants = new HashSet<ThingDef>();
@@ -130,6 +134,13 @@ namespace MagicStorage
 }
 namespace RimWorld
 {
+    public class Corpse : Verse.Thing { public bool Bugged; }
+    public class Bill { public bool IsFixedOrAllowedIngredient(Verse.Thing thing) => true; }
+    public class IngredientCount
+    {
+        public Verse.ThingFilter filter;
+        public bool IsFixedIngredient;
+    }
     public struct QualityRange
     {
         public int min, max;

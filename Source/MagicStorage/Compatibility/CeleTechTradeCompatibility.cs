@@ -13,11 +13,11 @@ namespace MagicStorage
     {
         private static Type shuttleCompType, landedTraderType;
         private static FieldInfo tradeShipField;
-        public string PackageId => "TOT.CeleTech.MKIII";
+        public string TargetTypeName => "CeleTech.Base.Comp_TraderShuttle";
 
         public void Apply(Harmony harmony)
         {
-            Type comp = AccessTools.TypeByName("CeleTech.Base.Comp_TraderShuttle");
+            Type comp = AccessTools.TypeByName(TargetTypeName);
             Type trader = AccessTools.TypeByName("CeleTech.Base.Landed_CMCTS");
             FieldInfo field = comp == null ? null : AccessTools.Field(comp, "tradeShip");
             MethodInfo menu = comp == null ? null : AccessTools.DeclaredMethod(comp, "CompFloatMenuOptions", new[] { typeof(Pawn) });

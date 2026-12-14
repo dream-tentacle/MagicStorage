@@ -24,11 +24,11 @@ namespace MagicStorage
         private static readonly MethodInfo addWindow = AccessTools.Method(typeof(WindowStack), nameof(WindowStack.Add),
             new[] { typeof(Window) });
 
-        public string PackageId => "RKU.RatkinUnderground";
+        public string TargetTypeName => "RatkinUnderground.Dialog_RKU_Radio";
 
         public void Apply(Harmony harmony)
         {
-            Type radio = AccessTools.TypeByName("RatkinUnderground.Dialog_RKU_Radio");
+            Type radio = AccessTools.TypeByName(TargetTypeName);
             Type dialogue = AccessTools.TypeByName("RatkinUnderground.RKU_DialogueManager");
             var trigger = radio == null || dialogue == null ? null : AccessTools.Method(dialogue, "TriggerDialogueEvents",
                 new[] { radio, typeof(string) });

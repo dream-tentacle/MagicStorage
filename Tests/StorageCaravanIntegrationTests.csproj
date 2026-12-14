@@ -6,7 +6,7 @@
     <LangVersion>7.3</LangVersion>
     <OutputPath>bin\Caravan\</OutputPath>
     <AssemblyName>StorageCaravanIntegrationTests</AssemblyName>
-    <DefineConstants>$(DefineConstants);TRANSPORT_SUPPLIER_TESTS;MONOLYN_COMPATIBILITY_TESTS;STORAGE_INDEX_TESTS;CARAVAN_FILTER_INTEGRATION_STUBS</DefineConstants>
+    <DefineConstants>$(DefineConstants);TRANSPORT_SUPPLIER_TESTS;MONOLYN_COMPATIBILITY_TESTS;STORAGE_INDEX_TESTS;CARAVAN_FILTER_INTEGRATION_STUBS;WORKBENCH_UNLOCK_TESTS</DefineConstants>
     <StartupObject>StorageCaravanIntegrationTests</StartupObject>
     <IntermediateOutputPath>obj\Caravan\</IntermediateOutputPath>
   </PropertyGroup>
@@ -20,6 +20,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="EngineStubs.cs" />
+    <Compile Include="..\Source\MagicStorage\StoredFilterGuard.cs" />
+    <Compile Include="ReceiverRemovalTests.cs" />
+    <Compile Include="WorkbenchUnlockStubs.cs" />
+    <Compile Include="WorkbenchUnlockTests.cs" />
+    <Compile Include="..\Source\MagicStorage\Crafting\CraftingWorkbenchUnlocks.cs" />
+    <Compile Include="..\Source\MagicStorage\Crafting\GameComponent_WorkbenchUnlocks.cs" />
+    <Compile Include="..\Source\MagicStorage\Crafting\CraftingOrderLoadNotice.cs" />
     <Compile Include="StorageFoundationTests.cs" />
     <Compile Include="CraftingOrderGroupTests.cs" />
     <Compile Include="..\Source\MagicStorage\Compatibility\MonolynProductionSupply.cs" />
@@ -107,6 +114,7 @@
     <Compile Include="..\Source\MagicStorage\Storage\StorageFuelSupply.cs" />
     <Compile Include="..\Source\MagicStorage\Buildings\Building_TransportSupplier.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageTransportExchange.cs" />
+    <Compile Include="..\Source\MagicStorage\Storage\OutpostExchange.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageTransportGroups.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageTransportPreview.cs" />
     <Compile Include="StorageWithdrawalTests.cs" />

@@ -30,10 +30,15 @@ namespace MagicStorage
                     if (!tables.Contains(table)) tables.Add(table);
                 }
             }
-            // AllRecipes is cached by ThingDef. Update that list too, so map listers
-            // and the native Bills tab see exactly the same supported recipes.
-            target.AllRecipes.Clear();
-            target.AllRecipes.AddRange(sources.Keys.OrderBy(r => r.label));
+            // Keep the definition and the list already held by callers in sync.
+            var cachedRecipes = target.AllRecipes;
+            if (target.recipes == null) target.recipes = new List<RecipeDef>();
+            foreach (var recipe in sources.Keys.OrderBy(r => r.label))
+            {
+                if (!target.recipes.Contains(recipe) && recipe.recipeUsers?.Contains(target) != true)
+                    target.recipes.Add(recipe);
+                if (!cachedRecipes.Contains(recipe)) cachedRecipes.Add(recipe);
+            }
         }
 
         internal static bool UsesNativePipeline(RecipeDef recipe) =>

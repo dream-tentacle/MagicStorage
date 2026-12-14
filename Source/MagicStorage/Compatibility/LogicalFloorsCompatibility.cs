@@ -13,12 +13,12 @@ namespace MagicStorage
         private static Func<Thing, int> getFloor;
         private static Func<Map, int, IDisposable> enterFloor;
         internal const string HarmonyId = "mjcg.magicstorage.compatibility.logicalfloors";
-        public string PackageId => "moont.dd.logicalfloors";
+        public string TargetTypeName => "LogicalFloors.API.FloorApi";
 
         public void Apply(Harmony harmony)
         {
             harmony = new Harmony(HarmonyId);
-            Type api = AccessTools.TypeByName("LogicalFloors.API.FloorApi");
+            Type api = AccessTools.TypeByName(TargetTypeName);
             Type routing = AccessTools.TypeByName("LogicalFloors.FieldRouting");
             Type bootstrap = AccessTools.TypeByName("LogicalFloors.Bootstrap");
             var ready = bootstrap == null ? null : AccessTools.Field(bootstrap, "Ready");

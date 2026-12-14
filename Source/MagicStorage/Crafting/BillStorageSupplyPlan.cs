@@ -223,13 +223,18 @@ namespace MagicStorage
                                     var receipt = new Receipt { Item = part, Count = amount, Cell = destinations[nextCell++],
                                         Staging = staging, Request = request };
                                     receipts.Add(receipt);
-                                    if (!CanPlace(part, receipt.Cell, table, pawn) ||
-                                        !pawn.Reserve(part, job, 1, -1, null, false)) return false;
-                                    if (!pickup) map.physicalInteractionReservationManager.Reserve(pawn, job, part);
-                                    GenSpawn.Spawn(part, receipt.Cell, map);
-                                    if (!part.Spawned || part.Destroyed || part.Map != map ||
+                                    if (!CanPlace(part, receipt.Cell, table, pawn)) return false;
+                                    // Reserve only after the stack has a map. Spawn callbacks can interrupt the job.
+                                    if (GenSpawn.Spawn(part, receipt.Cell, map) != part ||
+                                        !part.Spawned || part.Destroyed || part.Map != map ||
                                         part.Position != receipt.Cell || part.stackCount != amount) return false;
-                                    if (!pickup) HaulAIUtility.UpdateJobWithPlacedThings(job, part, amount);
+                                    if (pawn.CurJob != job || table.Map != map ||
+                                        !pawn.Reserve(part, job, 1, -1, null, false)) return false;
+                                    if (!pickup)
+                                    {
+                                        map.physicalInteractionReservationManager.Reserve(pawn, job, part);
+                                        HaulAIUtility.UpdateJobWithPlacedThings(job, part, amount);
+                                    }
                                     remaining -= amount;
                                 }
                                 accepted = true;

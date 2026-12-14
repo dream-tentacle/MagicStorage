@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MS_OutpostAccess.label MayRequire="mjcg.DreamsOutposts">据点远程存取器</MS_OutpostAccess.label>
+  <MS_OutpostAccess.description MayRequire="mjcg.DreamsOutposts">在连接的魔法存储网络与玩家据点之间远程调拨物资。</MS_OutpostAccess.description>
+</LanguageData>

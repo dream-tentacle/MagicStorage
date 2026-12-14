@@ -117,8 +117,26 @@ namespace MagicStorage
         internal static bool MatchesSearch(RecipeDef recipe, string search) => recipe != null &&
             Label(recipe).IndexOf(search ?? string.Empty, StringComparison.CurrentCultureIgnoreCase) >= 0;
         // This gate only controls adding orders; existing orders keep their execution rules.
-        internal static bool CanAdd(RecipeDef recipe) => recipe != null && recipe.AvailableNow &&
-            Workbenches(recipe).Any(table => table.IsResearchFinished && CraftingWorkbenchUnlocks.IsUnlocked(table));
+        internal enum AddStatus { Unsupported, Material, Unavailable, Research, Locked, Ready }
+
+        internal static bool CanAdd(RecipeDef recipe) => CheckAdd(recipe, out _) == AddStatus.Ready;
+
+        internal static AddStatus CheckAdd(RecipeDef recipe, out ThingDef table)
+        {
+            table = null;
+            var tables = Workbenches(recipe);
+            if (tables.Count == 0) return AddStatus.Unsupported;
+            if (!recipe.AvailableNow) return AddStatus.Unavailable;
+            foreach (var candidate in tables)
+            {
+                if (!candidate.IsResearchFinished) continue;
+                if (CraftingWorkbenchUnlocks.IsUnlocked(candidate)) return AddStatus.Ready;
+                if (table == null) table = candidate;
+            }
+            if (table != null) return AddStatus.Locked;
+            table = tables[0];
+            return AddStatus.Research;
+        }
         internal static IReadOnlyList<WorkTypeDef> WorkTypes
         { get { EnsureLoaded(); return workTypes; } }
         internal static IReadOnlyList<ThingDef> Workbenches(RecipeDef recipe)

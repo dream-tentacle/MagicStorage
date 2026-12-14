@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace Verse
 {
-    public class Game
+    public partial class Game
     {
         public readonly MagicStorage.GameComponent_WorkbenchUnlocks Unlocks;
         public Game() { Unlocks = new MagicStorage.GameComponent_WorkbenchUnlocks(this); }
@@ -15,7 +15,6 @@ namespace Verse
     {
         public virtual void ExposeData() { }
     }
-    public static class Current { public static Game Game; }
     public static partial class Scribe_Collections
     {
         public static Dictionary<string, bool> SavedUnlocks;

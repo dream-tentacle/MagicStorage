@@ -26,11 +26,11 @@ namespace MagicStorage
         private static MethodInfo flashSilver;
         private static Replacement replacing;
 
-        public string PackageId => "zeracronius.dynamictradeinterface";
+        public string TargetTypeName => "DynamicTradeInterface.Patches.Dialog_TradePatches";
 
         public void Apply(Harmony harmony)
         {
-            Type patches = AccessTools.TypeByName("DynamicTradeInterface.Patches.Dialog_TradePatches");
+            Type patches = AccessTools.TypeByName(TargetTypeName);
             Type resolvedWindow = AccessTools.TypeByName("DynamicTradeInterface.UserInterface.Window_DynamicTrade");
             MethodInfo replace = patches == null ? null : AccessTools.DeclaredMethod(patches, "Prefix");
             MethodInfo preOpen = resolvedWindow == null ? null : AccessTools.DeclaredMethod(resolvedWindow, "PreOpen");

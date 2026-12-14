@@ -15,11 +15,11 @@ namespace MagicStorage
         private static MethodInfo addOrTransfer, getStatValue;
         private static object cargoCapacity;
         private static bool reportedFailure;
-        public string PackageId => "SmashPhil.VehicleFramework";
+        public string TargetTypeName => "Vehicles.VehiclePawn";
 
         public void Apply(Harmony harmony)
         {
-            Type vehicle = AccessTools.TypeByName("Vehicles.VehiclePawn");
+            Type vehicle = AccessTools.TypeByName(TargetTypeName);
             Type stats = AccessTools.TypeByName("Vehicles.VehicleStatDefOf");
             FieldInfo capacity = stats == null ? null : AccessTools.Field(stats, "CargoCapacity");
             MethodInfo add = vehicle == null ? null : AccessTools.Method(vehicle, "AddOrTransfer", new[] { typeof(Thing), typeof(int) });

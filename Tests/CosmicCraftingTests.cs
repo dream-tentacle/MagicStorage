@@ -32,6 +32,7 @@ internal static class CosmicCraftingTests
         DuplicateRecipeWorkerEligibility();
         FixedCostMaterials();
         VanillaMaterialSelection();
+        RecipeMaterialPreviewChecks();
         IndexedProductCounts(); LimitedProductCounts(); SuspendedProductChecks(); SingleProductCheckPerOrder();
         RefreshDoesNotChangeWork();
         MaterialRetryCaching(); MaterialFailureDetails(); EarlyWorkerEligibility();
@@ -789,6 +790,57 @@ internal static class CosmicCraftingTests
         Equal(true, policy.TryPlan(a.Item1.Network, order, out plan), "vanilla mixed branch uses the base ingredient value");
         Equal(6, plan.Values.Sum(), "mixed quantity follows vanilla's base-count branch");
     }
+    private static void RecipeMaterialPreviewChecks()
+    {
+        var previous = CraftingServices.Materials;
+        try
+        {
+            var f = new Fixture();
+            var a = f.Core(0);
+            var unit = (Building_StorageUnit)a.Item3.holdingOwner.Owner;
+            unit.SlotCapacity = 10;
+            var leather = new ThingDef();
+            unit.Inventory.Contents.TryAdd(new Thing { def = leather, stackCount = 20 });
+            var shelfStock = f.ShelfStock(3, 20, out _);
+            var network = a.Item1.Network;
+            RecipeDef Recipe(params int[] quantities)
+            {
+                var recipe = new RecipeDef();
+                recipe.fixedIngredientFilter.Allowed.Add(f.Material);
+                recipe.fixedIngredientFilter.Allowed.Add(leather);
+                foreach (int count in quantities)
+                {
+                    var ingredient = new IngredientCount { count = count };
+                    ingredient.filter.Allowed.Add(f.Material);
+                    ingredient.filter.Allowed.Add(leather);
+                    recipe.ingredients.Add(ingredient);
+                }
+                return recipe;
+            }
+            var preview = new RecipeMaterialPreview();
+            var policy = new CountingMaterialPolicy();
+            CraftingServices.Materials = policy;
+            var single = Recipe(50);
+            var split = Recipe(30, 20);
+            var mixed = Recipe(50);
+            mixed.allowMixingIngredients = true;
+            Equal(false, preview.HasMaterials(network, single), "30 wool and 20 leather cannot fill one nonmixing requirement");
+            Equal(false, preview.HasMaterials(network, single), "cache negative result");
+            Equal(true, preview.HasMaterials(network, split), "separate needs may use different materials and shelf stock");
+            Equal(true, preview.HasMaterials(network, split), "cache positive result");
+            Equal(2, policy.Calls, "one check per visible recipe per hold");
+            Equal(false, preview.HasMaterials(network, Recipe(25, 25)), "cannot spend the same wool twice");
+            Equal(true, preview.HasMaterials(network, mixed), "mixing allowed by recipe");
+            Equal(10, network.AvailableToWithdraw(a.Item3), "preview leaves network stock available");
+            Equal(20, shelfStock.stackCount, "preview leaves shelf untouched");
+            f.Map.reservationManager.Reserved.Add(shelfStock);
+            preview.Clear();
+            Equal(false, preview.HasMaterials(network, split), "new hold reflects reserved shelf stock");
+            Equal(5, policy.Calls, "new hold refreshes only the requested row");
+        }
+        finally { CraftingServices.Materials = previous; }
+    }
+
     private static void VanillaMaterialSelection()
     {
         var stocks = new List<CraftingMaterialStock<string>>

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="288" viewBox="0 0 288 288">
+  <title>据点远程存取器 · 接收器底座与浅碟天线</title>
+  <g transform="matrix(0.468413213003 0 0 0.492378540180 24.086217471305 14.504443932765)" id="receiver-plinth">
+    <path d="M64 48H448L482 82V448L456 478H56L30 448V82Z" fill="#000000" stroke="#000000" stroke-width="41.7" stroke-linejoin="miter" stroke-miterlimit="2" />
+    <path d="M64 48H448L482 82V448L456 478H56L30 448V82Z" fill="#637782" />
+    <path d="M64 48H448L482 82V422L456 450H56L30 422V82Z" fill="#d8dfe3" />
+    <path d="M64 48H448L465 65H58L45 83H30V82Z" fill="#e6e9e8" />
+    <path d="M465 83H482V422L456 450H56L65 434H448L465 415Z" fill="#acb8bf" />
+  </g>
+  <g id="dish">
+    <!-- Low mounting shoe, visible underneath the reflector. -->
+    <path d="M113 188H175L180 204L172 211H116L108 204Z" fill="#637782" stroke="#304553" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M116 188H172L174 201H114Z" fill="#acb8bf"/>
+    <!-- One level, upward-facing bowl. Both lips share the same horizontal axis. -->
+    <path d="M52 121C52 160 92 194 126 199Q144 203 162 199C196 194 236 160 236 121Z" fill="#8498a4" stroke="#26343c" stroke-width="5" stroke-linejoin="round"/>
+    <ellipse cx="144" cy="120" rx="92" ry="65" fill="#d8dfe3" stroke="#26343c" stroke-width="5"/>
+    <ellipse cx="144" cy="120" rx="82" ry="55" fill="#526d80"/>
+    <path d="M64 130C71 154 102 175 144 175S217 154 224 130C211 104 178 87 144 87S77 104 64 130Z" fill="#87a8be"/>
+    <ellipse cx="144" cy="123" rx="12" ry="8" fill="#637f93"/>
+    <ellipse cx="144" cy="121" rx="8" ry="5" fill="#c5e5f5"/>
+  </g>
+</svg>

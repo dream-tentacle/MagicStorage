@@ -17,6 +17,7 @@
     </Reference>
     <Compile Include="CosmicGestationTests.cs" />
     <Compile Include="CosmicGestationPowerTests.cs" />
+    <Compile Include="..\Source\MagicStorage\StoredFilterGuard.cs" />
     <Compile Include="..\Source\MagicStorage\Gestation\CosmicGestationCatalog.cs" />
     <Compile Include="..\Source\MagicStorage\Gestation\CosmicGestationMaterials.cs" />
     <Compile Include="..\Source\MagicStorage\Gestation\CosmicGestationPatches.cs" />

@@ -150,12 +150,34 @@ namespace MagicStorage
             return true;
         }
 
-        private void SetFoodFilter()
+        private void SetFoodFilter(ThingFilter foodFilter = null)
         {
             if (!TrySetFilterMode(true)) return;
-            var foodFilter = new ThingFilter();
-            foodFilter.SetAllow(ThingCategoryDefOf.Foods, true);
+            if (foodFilter == null)
+            {
+                foodFilter = new ThingFilter();
+                foodFilter.SetAllow(ThingCategoryDefOf.Foods, true);
+            }
             SharedFilter.CopyAllowancesFrom(foodFilter);
+        }
+
+        private sealed class QuickFoodCommand : Command_Action
+        {
+            private readonly Building_StorageSupplyShelf shelf;
+            internal QuickFoodCommand(Building_StorageSupplyShelf shelf)
+            {
+                this.shelf = shelf;
+                action = () => shelf.SetFoodFilter();
+            }
+
+            public override IEnumerable<FloatMenuOption> RightClickFloatMenuOptions
+            {
+                get
+                {
+                    foreach (FoodPolicy policy in Current.Game.foodRestrictionDatabase.AllFoodRestrictions)
+                        yield return new FloatMenuOption(policy.label, () => shelf.SetFoodFilter(policy.filter));
+                }
+            }
         }
 
         private StorageShelfRestockFailure[] restockFailures = new StorageShelfRestockFailure[0];
@@ -381,12 +403,11 @@ namespace MagicStorage
                     isActive = () => filterMode,
                     toggleAction = () => TrySetFilterMode(!filterMode)
                 };
-                yield return new Command_Action
+                yield return new QuickFoodCommand(this)
                 {
                     defaultLabel = "MS_Shelf_QuickFood".Translate(),
                     defaultDesc = "MS_Shelf_QuickFoodDesc".Translate(),
-                    icon = DefDatabase<ThingDef>.GetNamed("MealLavish").uiIcon,
-                    action = SetFoodFilter
+                    icon = DefDatabase<ThingDef>.GetNamed("MealLavish").uiIcon
                 };
                 if (Spawned && Find.Selector.NumSelected == 1)
                 {

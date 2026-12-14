@@ -49,7 +49,7 @@
   <MS_Shelf_FilterMode>Filter mode</MS_Shelf_FilterMode>
   <MS_Shelf_FilterModeDesc>Use a shared storage filter with separate stack limits for each slot. Switching modes returns shelf contents to the core first; switching is blocked if any item cannot be returned.</MS_Shelf_FilterModeDesc>
   <MS_Shelf_QuickFood>Quick food setup</MS_Shelf_QuickFood>
-  <MS_Shelf_QuickFoodDesc>Switch to filter mode and set the shared filter to allow all foods. If the mode cannot be changed, keep the existing filter.</MS_Shelf_QuickFoodDesc>
+  <MS_Shelf_QuickFoodDesc>Left-click to allow all foods, or right-click to choose a food policy. Either choice switches the shelf to filter mode and copies the settings to its shared filter. If the mode cannot be changed, the shelf keeps its current filter.</MS_Shelf_QuickFoodDesc>
   <MS_Shelf_SharedFilterHint>All slots share this filter and restock to their own limits. Empty slots take the first matching available item in the network inventory list.</MS_Shelf_SharedFilterHint>
   <MS_Shelf_DistinctItems>Distinct item types</MS_Shelf_DistinctItems>
   <MS_Shelf_DistinctItemsTip>When restocking empty slots, skip item types already on this shelf and select the next available type. Different materials or qualities of the same item still count as one type. Existing stacks are topped up normally, and duplicates are kept.</MS_Shelf_DistinctItemsTip>

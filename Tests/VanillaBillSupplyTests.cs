@@ -70,14 +70,7 @@ internal static class VanillaBillSupplyTests
         Call("Prepare",args); return (bool)args[1];
     }
     private static List<Thing> Candidates(Fixture f, List<Thing> ground)
-    {
-        var begin = new object[] { f.Bill, f.Pawn, f.Table, null }; Call("BeginSearch",begin);
-        try
-        {
-            var add = new object[] { f.Bill, ground, false }; Call("AddCandidates",add); return (List<Thing>)add[1];
-        }
-        finally { Call("EndSearch",new[] { begin[3], null }); }
-    }
+        => Search(f, f.Bill, f.Table, ground);
 
     private static void CandidateScopeAndPortRules()
     {
@@ -106,15 +99,18 @@ internal static class VanillaBillSupplyTests
         f.Network.Claims.Clear();
         var begin = new object[] { f.Bill,f.Pawn,f.Table,null }; Call("BeginSearch",begin);
         var nested = new object[] { new Bill_Autonomous(),f.Pawn,f.Table,null }; Call("BeginSearch",nested);
-        var add = new object[] { f.Bill,ground,false }; Call("AddCandidates",add);
-        Equal(1,((List<Thing>)add[1]).Count,"unsupported nested search does not inherit outer stock");
+        object[] remember = { f.Bill, ground, f.Table.Position };
+        Call("RememberGround",remember);
+        var field = begin[3].GetType().GetField("Ground",BindingFlags.Instance | BindingFlags.NonPublic);
+        Equal(null,field.GetValue(begin[3]),"unsupported nested search does not affect outer candidates");
         Call("EndSearch",new[] { nested[3],null });
-        add = new object[] { f.Bill,ground,false }; Call("AddCandidates",add);
-        Equal(2,((List<Thing>)add[1]).Count,"nested finalizer restores outer search");
+        Call("RememberGround",remember);
+        Equal(1,((List<Thing>)field.GetValue(begin[3])).Count,"nested finalizer restores outer search");
         var fault = new Exception("native failure");
         Equal(fault,Call("EndSearch",new[] { begin[3],fault }),"native exception remains visible");
-        add = new object[] { f.Bill,ground,false }; Call("AddCandidates",add);
-        Equal(1,((List<Thing>)add[1]).Count,"exception finalizer leaves no stale search");
+        ground.Add(new Thing());
+        Call("RememberGround",remember);
+        Equal(1,((List<Thing>)field.GetValue(begin[3])).Count,"exception finalizer leaves no stale search");
     }
 
     private static void NativeJobHandoff()
@@ -171,6 +167,50 @@ internal static class VanillaBillSupplyTests
             Equal(20,f.StockCount,cause + " invalidation happens before withdrawing");
             Equal(0,f.Map.Ground.Count,cause + " invalidation leaves no partial delivery");
         }
+    }
+
+    private static void ReservationAfterSpawn()
+    {
+        foreach (int failAt in new[] { 0, 1, 2, 3 })
+        {
+            var f = new Fixture();
+            int spawned = 0, attempts = 0;
+            // A held stack is valid during planning. Loose stacks are not reservable until spawned.
+            f.Pawn.RejectReservation = item => !item.Spawned
+                ? item.holdingOwner == null : ++attempts == failAt;
+            var job = Attach(f, f.Job(f.Stock(185), 175));
+            GenSpawn.AfterSpawn = part =>
+            {
+                spawned++;
+                Equal(false, f.Map.reservationManager.Claims.ContainsKey(part), "no claim before spawn");
+                Equal(false, f.Map.physicalInteractionReservationManager.IsReserved(part), "no physical claim before spawn");
+            };
+            Equal(failAt == 0, Start(f, job), "only spawned stacks may be reserved");
+            Equal(failAt == 0 ? 3 : failAt, spawned, "stop at rejected stack");
+            Equal(spawned, attempts, "one reservation per spawned stack");
+            Equal(185, f.Total, "reservation outcome conserves stock");
+            if (failAt == 0) continue;
+            Equal(185, f.StockCount, "return all split stacks after reservation rejection");
+            Equal(0, f.Map.Ground.Count, "no leftovers at workbench");
+            Equal(0, job.placedThings?.Count ?? 0, "rejected batch leaves no placed ingredients");
+            Equal(0, f.Network.Claims.Count, "release network claims");
+            Equal(0, f.Map.reservationManager.Claims.Count, "release prior stack reservations");
+            Equal(0, f.Map.physicalInteractionReservationManager.Claims.Count, "release prior physical claims");
+            // A new work search uses the restored stacks, which may have merged up to their limits.
+            var retry = f.Job();
+            int remaining = 175;
+            foreach (var stack in f.Unit.Inventory.Contents)
+            {
+                int count = Math.Min(remaining, stack.stackCount);
+                retry.targetQueueB.Add(stack);
+                retry.countQueue.Add(count);
+                remaining -= count;
+                if (remaining == 0) break;
+            }
+            Equal(true, Start(f, Attach(f, retry)), "new job succeeds once rejection clears");
+            Equal(10, f.StockCount, "retry charges once");
+        }
+        GenSpawn.AfterSpawn = null;
     }
 
     private static void SplitDeliveryAndRollback()
@@ -254,11 +294,54 @@ internal static class VanillaBillSupplyTests
         Call("BeginSearch", begin);
         try
         {
-            var args = new object[] { bill, local, false };
-            Call("AddCandidates", args);
-            return (List<Thing>)args[1];
+            Call("RememberGround", new object[] { bill, local, target.Position });
+            var last = local;
+            WorkGiver_DoBill.Choose = candidates => { last = candidates; return false; };
+            Call("TryStorageFallback", new object[] { bill, f.Pawn, target, null, null, begin[3], false });
+            return last;
         }
         finally { Call("EndSearch", new[] { begin[3], null }); }
+    }
+
+    private static void SourcePriority()
+    {
+        Check(110, 120, true, "");
+        Check(70, 120, true, "warehouse");
+        Check(70, 40, true, "warehouse,mixed");
+        Check(70, 20, false, "warehouse,mixed");
+
+        void Check(int groundCount, int stockCount, bool expected, string attempts)
+        {
+            var f = new Fixture();
+            var stock = f.Stock(stockCount);
+            var first = new Thing { stackCount = 10 };
+            var ground = new List<Thing> { first };
+            object[] begin = { f.Bill, f.Pawn, f.Table, null };
+            Call("BeginSearch", begin);
+            try
+            {
+                Call("RememberGround", new object[] { f.Bill, ground, f.Table.Position });
+                ground.Add(new Thing { stackCount = groundCount - 10 });
+                Call("RememberGround", new object[] { f.Bill, ground, f.Table.Position });
+                bool groundEnough = ground.Sum(t => t.stackCount) >= 100;
+                ground.Clear(); // Native traversal releases its candidate buffer.
+                var calls = new List<string>();
+                WorkGiver_DoBill.Choose = candidates =>
+                {
+                    Equal(true, candidates.Contains(stock), "fallback offers network stock");
+                    calls.Add(candidates.Contains(first) ? "mixed" : "warehouse");
+                    return candidates.Sum(t => t.stackCount) >= 100;
+                };
+                int stockChecks = 0;
+                f.Bill.Filter = item => { stockChecks++; return true; };
+                object[] args = { f.Bill, f.Pawn, f.Table, null, null, begin[3], groundEnough };
+                Call("TryStorageFallback", args);
+                Equal(expected, (bool)args[6], "whole bill availability");
+                Equal(attempts, string.Join(",", calls), "source order and early success");
+                Equal(!groundEnough, stockChecks > 0, "stock queried only after ground failure");
+            }
+            finally { Call("EndSearch", new[] { begin[3], null }); }
+        }
     }
 
     private static Job AttachSpecial(Fixture f, Bill bill, Thing target, Job job)
@@ -537,10 +620,13 @@ internal static class VanillaBillSupplyTests
         Equal(false, Start(f, job), "changed gestator contents invalidate queued deficit");
         Equal(20, f.StockCount, "stale deficit did not withdraw from network");
         inside.stackCount--;
+        f.Pawn.RejectReservation = item => !item.Spawned && item.holdingOwner == null;
         Equal(true, Start(f, job), "gathering job accepts six missing units");
         Equal(14, f.StockCount, "only missing units withdrawn");
         Equal(null, job.placedThings, "network materials not marked as delivered before hauling");
         Equal(true, job.targetQueueB[1].Thing.Spawned, "native driver receives a real stack to haul inside");
+        Equal(true, f.Map.reservationManager.ReservedBy(job.targetQueueB[1], f.Pawn, job), "gestator reserves spawned pickup");
+        Equal(false, f.Map.physicalInteractionReservationManager.IsReserved(job.targetQueueB[1]), "gestator leaves pickup for hauling");
         Equal(6, job.countQueue[1], "quantity passed to native driver");
         Equal(true, Start(f, job), "second reservation can reuse delivered stack");
         Equal(14, f.StockCount, "no duplicate withdrawal");
@@ -576,8 +662,8 @@ internal static class VanillaBillSupplyTests
     {
         try
         {
-            CandidateScopeAndPortRules(); NativeJobHandoff(); ContentionAndInvalidation(); SplitDeliveryAndRollback(); SavedPendingPlan();
-            FortifiedSupply(); ProductionDeliveryBeams(); MedicalSupply(); ThirdPartySurgery(); SurgeryMenuSupply(); GeneralMissingIngredients(); GestatorSupply();
+            SourcePriority(); CandidateScopeAndPortRules(); NativeJobHandoff(); ContentionAndInvalidation(); ReservationAfterSpawn(); SplitDeliveryAndRollback(); SavedPendingPlan();
+            MendAndRecycleSupply(); FortifiedSupply(); ProductionDeliveryBeams(); MedicalSupply(); ThirdPartySurgery(); SurgeryMenuSupply(); GeneralMissingIngredients(); GestatorSupply();
             Console.WriteLine("PASS: " + checks + " production supply assertions (actual supply/transfer code; controlled engine boundary).");
             return 0;
         }
@@ -608,6 +694,21 @@ internal static class VanillaBillSupplyTests
         var args = new object[] { new Fortified.JobDriver_DoAutonomousBill { pawn = f.Pawn, job = job }, true };
         FortifiedCall("Prepare", args);
         return (bool)args[1];
+    }
+
+    private static void MendAndRecycleSupply()
+    {
+        var f = new Fixture();
+        var module = new MendAndRecycleCompatibility();
+        Equal(false, CompatibilityDetection.IsLoaded("MissingMod.RecipeWorkerWithJob"), "unrelated namespace ignored");
+        Equal(true, CompatibilityDetection.IsLoaded(module.TargetTypeName), "worker detected without package metadata");
+        module.Apply(new HarmonyLib.Harmony("tests"));
+        f.Bill.recipe.workerClass = typeof(MendAndRecycle.RecipeWorkerWithJob_Mend);
+        Equal(false, VanillaBillStorage.Supports(f.Bill, f.Pawn, f.Table), "mending keeps its own ingredient queue");
+        f.Bill.recipe.workerClass = typeof(MendAndRecycle.RecipeWorkerWithJob_Recycle);
+        Equal(false, VanillaBillStorage.Supports(f.Bill, f.Pawn, f.Table), "recycling keeps its own ingredient queue");
+        f.Bill.recipe.workerClass = typeof(object);
+        Equal(true, VanillaBillStorage.Supports(f.Bill, f.Pawn, f.Table), "ordinary bills on the same table still supported");
     }
 
     private static void FortifiedSupply()

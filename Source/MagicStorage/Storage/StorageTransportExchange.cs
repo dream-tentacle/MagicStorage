@@ -60,13 +60,17 @@ namespace MagicStorage
 
         internal static List<StorageTransportRow> Snapshot(Building_TransportSupplier supplier, StorageNetwork network,
             Func<Thing, Thing, bool> canGroup = null)
+            => SnapshotContents(supplier.Contents, network, canGroup);
+
+        internal static List<StorageTransportRow> SnapshotContents(IEnumerable<Thing> contents, StorageNetwork network,
+            Func<Thing, Thing, bool> canGroup)
         {
             var rows = new List<StorageTransportRow>();
             var byDef = new Dictionary<ThingDef, List<StorageTransportRow>>();
             var stacks = new List<Thing>();
             network?.GetAllStacks(stacks);
             foreach (Thing item in stacks) Add(rows, byDef, item, true, network, canGroup);
-            foreach (Thing item in supplier.Contents) Add(rows, byDef, item, false, network, canGroup);
+            foreach (Thing item in contents) Add(rows, byDef, item, false, network, canGroup);
             return rows;
         }
 

@@ -19,9 +19,9 @@ namespace MagicStorage
             Total = Available = 0;
             foreach (Thing item in Stacks)
             {
-                if (item.Destroyed || !(item.holdingOwner?.Owner is Building_StorageUnit unit) || unit.Network != network) continue;
+                if (item.Destroyed) continue;
                 Total += item.stackCount;
-                Available += network.AvailableToWithdraw(item);
+                Available += StorageMaterialSources.Available(network, item);
             }
         }
 
@@ -51,6 +51,7 @@ namespace MagicStorage
             if (network == null) return result;
             var stacks = new List<Thing>();
             network.GetAllStacks(stacks);
+            StorageMaterialSources.GetShelfStacks(network, def => true, stacks, includeReserved: true);
             var byDef = new Dictionary<ThingDef, List<StorageItemRow>>();
             foreach (Thing item in stacks)
             {
@@ -113,18 +114,38 @@ namespace MagicStorage
                 foreach (Thing item in row.Stacks)
                 {
                     if (remaining == 0 || !core.CanWork || core.Network != expected) break;
-                    int amount = (int)Math.Min(remaining, expected.AvailableToWithdraw(item));
+                    int amount = (int)Math.Min(remaining, StorageMaterialSources.Available(expected, item));
                     if (amount <= 0) continue;
-                    int reserved = expected.ReserveOutgoing(claim, item, amount);
-                    if (reserved <= 0) continue;
-                    var moved = expected.TryWithdrawReserved(claim, item, reserved, batch.Contents, out _);
-                    result.Withdrawn += moved.Transferred;
-                    remaining -= moved.Transferred;
+                    int transferred;
+                    if (item.Spawned)
+                        transferred = TakeFromShelf(item, amount, batch.Contents);
+                    else
+                    {
+                        int reserved = expected.ReserveOutgoing(claim, item, amount);
+                        if (reserved <= 0) continue;
+                        transferred = expected.TryWithdrawReserved(claim, item, reserved, batch.Contents, out _).Transferred;
+                    }
+                    result.Withdrawn += transferred;
+                    remaining -= transferred;
                 }
             }
             core.Map.GetComponent<MapComponent_StorageNetworks>().ReleaseRecovery(batch);
             result.Pending = batch.PendingCount;
             return result;
+        }
+
+        private static int TakeFromShelf(Thing item, int count, ThingOwner destination)
+        {
+            Map map = item.Map;
+            IntVec3 cell = item.Position;
+            using (var transfer = new StorageMaterialTransaction(map, cell))
+            {
+                if (!transfer.Add(item, count) || !transfer.TryStage()) return 0;
+                var request = transfer.Requests[0];
+                transfer.Deliver(request, part => StorageTransfer.Move(part.holdingOwner, destination,
+                    part, count, map, cell, merge: false) == count);
+                return request.DeliveredCount;
+            }
         }
     }
 }

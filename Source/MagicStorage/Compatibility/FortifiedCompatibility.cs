@@ -10,11 +10,12 @@ namespace MagicStorage
     // DMS uses Fortified's worktables. No hard reference to either mod assembly.
     internal sealed class FortifiedCompatibility : IStorageCompatibility
     {
-        private static readonly Type tableType = AccessTools.TypeByName("Fortified.Building_WorkTableAutonomous");
+        private const string TableTypeName = "Fortified.Building_WorkTableAutonomous";
+        private static readonly Type tableType = AccessTools.TypeByName(TableTypeName);
         private static Type driverType;
         private static FieldInfo containerField;
         private static bool ready;
-        public string PackageId => "AOBA.Framework";
+        public string TargetTypeName => TableTypeName;
 
         internal static bool IsTable(Thing thing) => thing != null && tableType != null && tableType.IsInstanceOfType(thing);
         internal static bool CanSupply(Thing thing) => !IsTable(thing) || ready;

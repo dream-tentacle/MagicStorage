@@ -50,7 +50,12 @@ namespace RimWorld
     { public static bool IsBiocoded(Apparel item) => item.testBiocoded; public static bool IsBiocodedFor(Apparel item, Pawn pawn) => item.testOwner == pawn; }
     public static class ApparelUtility { public static bool HasPartsToWear(Pawn pawn, ThingDef def) => def.apparel.hasParts; }
     public interface IApparelSource : IThingHolder { Map Map { get; } bool ApparelSourceEnabled { get; } bool RemoveApparel(Apparel apparel); }
-    public static class JobDefOf { public static readonly JobDef Wear = new JobDef(); public static readonly JobDef RemoveApparel = new JobDef(); }
+    public static class JobDefOf
+    {
+        public static readonly JobDef Wear = new JobDef();
+        public static readonly JobDef RemoveApparel = new JobDef();
+        public static readonly JobDef LayDown = new JobDef();
+    }
     public class JobGiver_OptimizeApparel
     {
         private static NeededWarmth neededWarmth = NeededWarmth.Any;

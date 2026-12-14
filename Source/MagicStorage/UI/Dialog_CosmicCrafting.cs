@@ -1100,6 +1100,9 @@ namespace MagicStorage
 
     internal sealed class Dialog_CosmicRecipePicker : Window
     {
+        private readonly RecipeMaterialPreview materialPreview = new RecipeMaterialPreview();
+        private static readonly Color EnoughMaterials = new Color(0.27f, 0.76f, 0.35f, 0.24f);
+        private static readonly Color MissingMaterials = new Color(1f, 0.79f, 0.18f, 0.24f);
         private static readonly Texture2D CategoryModeIcon = ContentFinder<Texture2D>.Get("UI/Gizmos/MagicStorage/CategoryMode");
         private static Vector2? lastClosedPosition;
         private readonly Building_StorageCore core;
@@ -1152,6 +1155,7 @@ namespace MagicStorage
         public override void DoWindowContents(Rect rect)
         {
             if (!core.Spawned) { Close(); return; }
+            if (!Event.current.alt) materialPreview.Clear();
             string heading = workbench != null
                 ? "MS_Craft_WorkbenchRecipes".Translate(workbench.LabelCap) : "MS_Craft_AllRecipes".Translate();
             float compactX = Math.Min(Text.CalcSize(heading).x + 8f, rect.width - 90f);
@@ -1194,6 +1198,11 @@ namespace MagicStorage
             GUI.color = ColoredText.SubtleGrayColor;
             Widgets.Label(hintRect, addHint.Truncate(hintRect.width));
             TooltipHandler.TipRegion(hintRect, addHint);
+            hintRect.x = rect.width - hintRect.width;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            string materialHint = "MS_Craft_AltMaterialsHint".Translate();
+            Widgets.Label(hintRect, materialHint.Truncate(hintRect.width));
+            TooltipHandler.TipRegion(hintRect, materialHint);
             GUI.color = previousColor;
             Text.Anchor = previousAnchor;
             Text.Font = previousFont;
@@ -1364,6 +1373,9 @@ namespace MagicStorage
         private void DrawRecipeRow(Rect row, RecipePreview entry, int columns)
         {
             EnsurePreviewDetails(entry);
+            if (Event.current.type == EventType.Repaint && Event.current.alt)
+                Widgets.DrawBoxSolid(row, materialPreview.HasMaterials(core.Network, entry.Recipe)
+                    ? EnoughMaterials : MissingMaterials);
             Widgets.DrawHighlightIfMouseover(row);
             float iconSize = CompactMode ? 24f : 38f;
             var iconRect = new Rect(row.x + 5, row.y + (row.height - iconSize) / 2f, iconSize, iconSize);

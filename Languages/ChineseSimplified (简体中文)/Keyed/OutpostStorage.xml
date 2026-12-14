@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MS_Outpost_Open>据点存取</MS_Outpost_Open>
+  <MS_Outpost_Description>在本机连接的魔法存储网络和玩家据点之间调拨物资。</MS_Outpost_Description>
+  <MS_Outpost_None>没有可用的玩家据点</MS_Outpost_None>
+  <MS_Outpost_Title>据点存取 · {0}</MS_Outpost_Title>
+  <MS_Outpost_Network>存储网络</MS_Outpost_Network>
+  <MS_Outpost_Stock>据点库存</MS_Outpost_Stock>
+  <MS_Outpost_Receive>接收</MS_Outpost_Receive>
+  <MS_Outpost_Send>送出</MS_Outpost_Send>
+  <MS_Outpost_NoNetworkStock>网络中没有更多可送出的物资。</MS_Outpost_NoNetworkStock>
+  <MS_Outpost_NoSiteStock>据点中没有更多可接收的物资。</MS_Outpost_NoSiteStock>
+  <MS_Outpost_Full>网络存储已满，部分物品未成功接收。</MS_Outpost_Full>
+  <MS_Outpost_Rejected>存储筛选规则拒绝接收该物品，剩余物资已留在据点。</MS_Outpost_Rejected>
+  <MS_Outpost_Changed>网络、据点或可用库存发生变化，物资调拨已停止。</MS_Outpost_Changed>
+</LanguageData>

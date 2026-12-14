@@ -7,6 +7,25 @@ using Verse;
 
 namespace MagicStorage
 {
+    // One picker, one Alt hold. Cache only the verdict, never the stacks or allocations.
+    internal sealed class RecipeMaterialPreview
+    {
+        private readonly Dictionary<RecipeDef, bool> results = new Dictionary<RecipeDef, bool>();
+
+        internal void Clear() => results.Clear();
+
+        internal bool HasMaterials(StorageNetwork network, RecipeDef recipe)
+        {
+            if (!results.TryGetValue(recipe, out bool enough))
+            {
+                var preview = new CraftingOrder(0, recipe);
+                enough = CraftingServices.Materials.TryPlan(network, preview, out _);
+                results.Add(recipe, enough);
+            }
+            return enough;
+        }
+    }
+
     internal interface ICraftingMaterialPolicy
     {
         bool TryPlan(StorageNetwork network, CraftingOrder order, out Dictionary<Thing, int> allocations,

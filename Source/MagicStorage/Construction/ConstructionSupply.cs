@@ -36,8 +36,13 @@ namespace MagicStorage
         }
 
         private static bool InRange(Building_ConstructionSupplyUnit supplier, Thing target) =>
-            target != null && target.Spawned && target.Map == supplier.Map &&
-            target.Position.DistanceToSquared(supplier.Position) <= Building_ConstructionSupplyUnit.SupplyRadius * Building_ConstructionSupplyUnit.SupplyRadius;
+            target != null && target.Spawned && target.Map == supplier.Map && InRange(supplier, target.Position);
+
+        internal static bool InRange(Building_ConstructionSupplyUnit supplier, IntVec3 cell)
+        {
+            float radius = Building_ConstructionSupplyUnit.SupplyRadius;
+            return cell.DistanceToSquared(supplier.Position) <= radius * radius;
+        }
 
         internal static int DeliverTo(Building_ConstructionSupplyUnit supplier, Thing target)
         {

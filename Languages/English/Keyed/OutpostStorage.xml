@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MS_Outpost_Open>Outpost storage</MS_Outpost_Open>
+  <MS_Outpost_Description>Exchange items between this storage network and a player outpost.</MS_Outpost_Description>
+  <MS_Outpost_None>No player outposts</MS_Outpost_None>
+  <MS_Outpost_Title>Outpost storage — {0}</MS_Outpost_Title>
+  <MS_Outpost_Network>Storage network</MS_Outpost_Network>
+  <MS_Outpost_Stock>Outpost stock</MS_Outpost_Stock>
+  <MS_Outpost_Receive>Receive</MS_Outpost_Receive>
+  <MS_Outpost_Send>Send</MS_Outpost_Send>
+  <MS_Outpost_NoNetworkStock>No more items available in the storage network.</MS_Outpost_NoNetworkStock>
+  <MS_Outpost_NoSiteStock>No more items available at the outpost.</MS_Outpost_NoSiteStock>
+  <MS_Outpost_Full>Network storage is full. Some items could not be received.</MS_Outpost_Full>
+  <MS_Outpost_Rejected>A storage filter rejected the item. The remaining items stayed at the outpost.</MS_Outpost_Rejected>
+  <MS_Outpost_Changed>The network, outpost, or available stock changed. Transfer stopped.</MS_Outpost_Changed>
+</LanguageData>

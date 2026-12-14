@@ -60,7 +60,7 @@ internal static class StorageSupplyShelfTests
         PresetClipboard();
         Configuration(); Restocking(); RestockLimits(); StackVariants(); Reservations(); ConfigurationChanges(); NetworkAndPlacement(); Removal(); Filters(); Warnings(); WarningReports();
         StreamingRefill(); StreamingRollback(); StreamingNetworkChange();
-        StockSelectionCommands();
+        StockSelectionCommands(); QuickFoodMenu();
         DuplicateSlots(); SharedFilterRestocking(); DistinctFilterRestocking(); ModeSwitchReturns(); ManualRecall(); SharedFilterPresets();
         ConfigurableSlotCounts(); DifferentSizePresets();
         return assertions;
@@ -446,6 +446,32 @@ internal static class StorageSupplyShelfTests
         Equal(true, other.Shelf.SharedFilter.Allows(f.X), "pasted filter is independent of reusable clipboard");
     }
 
+    private static void QuickFoodMenu()
+    {
+        var previousGame = Current.Game;
+        try
+        {
+            Current.Game = new Game();
+            var f = new Fixture();
+            var command = PresetCommand(f.Shelf, "MS_Shelf_QuickFood");
+            var policy = new FoodPolicy { label = "Fine or below" };
+            policy.filter.SetAllow(f.X, true);
+            Current.Game.foodRestrictionDatabase.AllFoodRestrictions.Add(policy);
+            var option = command.RightClickFloatMenuOptions.Single();
+            Equal(policy.label, option.Label, "right click shows the current policy name");
+            Equal(false, f.Shelf.FilterMode, "opening the menu leaves shelf mode alone");
+            option.action();
+            Equal(true, f.Shelf.FilterMode, "selecting a policy switches to filter mode");
+            Equal(true, f.Shelf.SharedFilter.Allows(f.X), "policy selection copies allowed food");
+            policy.filter.SetAllow(f.Y, true);
+            Equal(false, f.Shelf.SharedFilter.Allows(f.Y), "later policy edits do not change the shelf");
+            command.action();
+            Equal(ThingCategoryDefOf.Foods.DescendantThingDefs.Contains(f.X), f.Shelf.SharedFilter.Allows(f.X),
+                "left click restores the foods category");
+        }
+        finally { Current.Game = previousGame; }
+    }
+
     private static void StockSelectionCommands()
     {
         var previousSelection = Find.Selector.Selected;
@@ -766,8 +792,34 @@ internal static class StorageSupplyShelfTests
         Equal(0L, blocked.Pending(), "cleanup recovery retried");
         Equal(false, blocked.Map.Ground.Any(t => t.Position == blocked.Shelf.Position), "retry still excludes shelf cell");
     }
+    private static void SleepReservations()
+    {
+        var f = new Fixture();
+        f.Shelf.SetSelection(0, f.X);
+        f.Store(f.X, 30);
+        var jobs = new List<Verse.AI.JobDef> { JobDefOf.LayDown };
+        f.Map.reservationManager.CellJobs[f.Shelf.Position] = jobs;
+        f.Map.ShelfBlocked = true; f.Tick();
+        Equal(30L, f.Core.Network.GetTotalCount(f.X), "sleep does not bypass a physical blocker");
+        f.Map.ShelfBlocked = false; f.Tick();
+        Thing stock = f.Stock(f.X);
+        Equal(30, stock.stackCount, "sleep alone permits a new stack");
+        f.Store(f.X, 15);
+        var haul = new Verse.AI.JobDef();
+        jobs.Add(haul); f.Tick();
+        Equal(30, stock.stackCount, "mixed reservations block top-up");
+        jobs.Remove(JobDefOf.LayDown); f.Tick();
+        Equal(15L, f.Core.Network.GetTotalCount(f.X), "hauling alone prevents withdrawal");
+        jobs.Clear(); jobs.Add(JobDefOf.LayDown);
+        f.Map.reservationManager.Reserved.Add(stock); f.Tick();
+        Equal(30, stock.stackCount, "sleep does not bypass item reservations");
+        f.Map.reservationManager.Reserved.Clear(); f.Tick();
+        Equal(45, stock.stackCount, "sleep alone permits top-up");
+    }
+
     private static void NetworkAndPlacement()
     {
+        SleepReservations();
         var f = new Fixture(); f.Shelf.SetSelection(0, f.X); f.Store(f.X, 60);
         f.Map.ShelfBlocked = true; f.Tick();
         Equal(60L, f.Core.Network.GetTotalCount(f.X), "blocked shelf does not withdraw");

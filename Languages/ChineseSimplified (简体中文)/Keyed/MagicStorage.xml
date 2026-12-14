@@ -42,6 +42,9 @@
   <MS_UI_Result>已落地：{0}；等待落地：{1}；未取出：{2}。等待落地的物品会保存并自动重试。</MS_UI_Result>
   <MS_UI_Refreshed>网络或库存已变化，已刷新列表并重置取出数量。</MS_UI_Refreshed>
   <MS_UI_NegativeWithdraw>负数表示取出</MS_UI_NegativeWithdraw>
+  <MS_UI_InstallOutOfRange>建筑只能放在建筑供给单元的范围以内</MS_UI_InstallOutOfRange>
+  <MS_UI_InstallUnavailable>这件建筑当前无法从库存取出。</MS_UI_InstallUnavailable>
+  <MS_UI_InstallFailed>无法在这里安装这件建筑。</MS_UI_InstallFailed>
   <MS_UI_SelectedColumn>取出</MS_UI_SelectedColumn>
   <MS_UI_TotalTip>网络内保存的总数量。</MS_UI_TotalTip>
   <MS_UI_AvailableTip>当前可以取出的数量，不包括搬运和取货任务预约的部分。</MS_UI_AvailableTip>
@@ -61,6 +64,7 @@
   <MS_SettingsShowConstructionSupplyBeams>显示建筑供给单元激光</MS_SettingsShowConstructionSupplyBeams>
   <MS_SettingsShowProductionOutputBeams>显示生产输出口激光</MS_SettingsShowProductionOutputBeams>
   <MS_SettingsShowStorageReceiverBeams>显示存储接收器激光</MS_SettingsShowStorageReceiverBeams>
+  <MS_SettingsShowOutpostAccessRings>显示据点远程存取器光环</MS_SettingsShowOutpostAccessRings>
   <MS_SettingsAllowAllMaterials>允许全部材料</MS_SettingsAllowAllMaterials>
   <MS_SettingsAllowAllMaterialsHelp>如果开启后仍然无法识别全部材质，则必定发生了mod冲突，请自我检查已安装mod列表是否有建筑UI或逻辑mod</MS_SettingsAllowAllMaterialsHelp>
   <MS_SettingsForceCompatBuildMaterials>强行兼容：建造材料识别</MS_SettingsForceCompatBuildMaterials>

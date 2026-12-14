@@ -11,15 +11,22 @@ namespace Verse
     public partial class MapPawns { public int ColonistCount = 1; }
     public static partial class Find
     {
+        public static readonly RoutePlannerStub WorldRoutePlanner = new RoutePlannerStub();
         public static readonly WorldSelector WorldSelector = new WorldSelector();
         public static readonly WorldObjectsHolder WorldObjects = new WorldObjectsHolder();
     }
 }
 namespace RimWorld.Planet
 {
+    public class RoutePlannerStub
+    {
+        public void Start(Dialog_FormCaravan dialog) { }
+        public void TryAddWaypoint(PlanetTile tile) { }
+    }
     public class WorldObject { public PlanetTile Tile; public Faction Faction = Faction.OfPlayer; }
     public class MapParent : WorldObject
     {
+        public string LabelCap => "Settlement";
         public Map Map; public FormCaravanComp Forming = new FormCaravanComp();
         public bool HasMap => Map != null;
         public T GetComponent<T>() where T : class => Forming as T;
@@ -45,6 +52,7 @@ namespace RimWorld.Planet
     {
         private static readonly List<object> tmpObjectsList = new List<object>();
         private static readonly List<MapParent> settlements = new List<MapParent>();
+        private static readonly List<MapParent> possible = settlements;
         public static Command_Action NativeCommand;
         public static bool Available, TilePickerActive;
         public static List<object> Drawn;

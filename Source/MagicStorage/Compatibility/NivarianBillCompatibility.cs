@@ -11,11 +11,11 @@ namespace MagicStorage
         private static FieldInfo recipeField, modeField, targetField;
         private static object targetMode;
         private static bool reportedFailure;
-        public string PackageId => "keeptpa.NivarianRace";
+        public string TargetTypeName => "Nivarian.NivarianBill";
 
         public void Apply(Harmony harmony)
         {
-            Type bill = AccessTools.TypeByName("Nivarian.NivarianBill") ??
+            Type bill = AccessTools.TypeByName(TargetTypeName) ??
                 throw new TypeLoadException("Nivarian.NivarianBill");
             MethodInfo method = AccessTools.Method(bill, "ShouldDoNow", new[] { typeof(Map) });
             if (method == null || method.IsStatic || method.ReturnType != typeof(bool))

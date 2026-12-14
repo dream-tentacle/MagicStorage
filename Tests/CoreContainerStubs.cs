@@ -6,7 +6,7 @@ namespace Verse
     public static class ContentFinder<T> where T : new()
     { public static T Get(string path, bool reportFailure = true) => new T(); }
     public interface IThingHolderTickable { bool ShouldTickContents { get; } }
-    public class Gizmo
+    public partial class Gizmo
     {
         public float Order { get; set; }
         public bool disabled;

@@ -15,7 +15,7 @@ namespace MagicStorage
         private static bool reportedFailure;
         private static bool reportedSnapshotFailure;
         internal static bool Ready => api != null;
-        public string PackageId => "keeptpa.NivarianRace";
+        public string TargetTypeName => "Nivarian_Race.Code.Comps.BuildingComps.CompCannonNode";
 
         public void Apply(Harmony harmony)
         {

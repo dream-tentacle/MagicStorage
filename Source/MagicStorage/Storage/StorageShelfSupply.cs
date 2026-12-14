@@ -142,8 +142,11 @@ namespace MagicStorage
                 int available = network.AvailableToWithdraw(source);
                 if (available < source.stackCount) reservedStock = true;
                 if (available <= 0) continue;
+                // Check physical placement separately so sleeping on the cell does not block restocking.
                 if ((stock == null && shelf.GetSlotGroup().HeldThingsCount >= shelf.SlotCount) ||
-                    !StoreUtility.IsGoodStoreCell(shelf.Position, shelf.Map, source, null, shelf.Faction)) continue;
+                    !StoreUtility.IsGoodStoreCell(shelf.Position, shelf.Map, source, null, null)) continue;
+                if (!shelf.Map.reservationManager.OnlyReservationsForJobDef(shelf.Position, JobDefOf.LayDown))
+                    return StorageShelfFailureReason.NoSpace;
                 placeable = true;
                 int count = Math.Min(missing, available);
                 if (count <= 0) continue;
@@ -181,7 +184,7 @@ namespace MagicStorage
             return StorageShelfFailureReason.NoStock;
         }
 
-        private static bool PlaceStock(Building_StorageSupplyShelf shelf, ThingOwner holder, Thing received, ref Thing stock)
+        internal static bool PlaceStock(Building_StorageSupplyShelf shelf, ThingOwner holder, Thing received, ref Thing stock)
         {
             bool couldMergeIntoAnotherSlot = false;
             foreach (Thing existing in shelf.GetSlotGroup().HeldThings)

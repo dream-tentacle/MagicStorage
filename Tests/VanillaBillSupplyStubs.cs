@@ -29,6 +29,7 @@ namespace HarmonyLib
 }
 namespace Verse
 {
+    public struct ThingCount { }
     public sealed class StaticConstructorOnStartupAttribute : Attribute { }
     public interface IExposable { void ExposeData(); }
     public interface IThingHolder { }
@@ -123,8 +124,10 @@ namespace Verse
     {
         public bool Dead; public float MaxMedicinePotency = 100;
         public Job CurJob;
+        public Predicate<Thing> RejectReservation;
         public bool CanReserve(LocalTargetInfo target) => target.Thing == null ? !Map.Blocked.Contains(target.Cell) :
-            !Map.reservationManager.Claims.TryGetValue(target.Thing, out var claim) || claim.Worker == this;
+            RejectReservation?.Invoke(target.Thing) != true &&
+            (!Map.reservationManager.Claims.TryGetValue(target.Thing, out var claim) || claim.Worker == this);
         public bool CanReach(IntVec3 cell, PathEndMode mode, Danger danger) => !Map.Blocked.Contains(cell);
         public bool Reserve(LocalTargetInfo target, Job job, int maxPawns, int count, object layer, bool error)
         {
@@ -341,7 +344,9 @@ namespace RimWorld
     {
         public static MedicalCareCategory GetMedicalCareCategory(Pawn patient) => new MedicalCareCategory { MaxPotency = patient.MaxMedicinePotency };
         private static bool TryFindBestBillIngredients() => false;
-        private static bool TryFindBestBillIngredientsInSet() => false;
+        internal static Predicate<List<Thing>> Choose;
+        private static bool TryFindBestBillIngredientsInSet(List<Thing> available, Bill bill, List<ThingCount> chosen,
+            IntVec3 rootCell, bool sorted, List<IngredientCount> missing) => Choose(available);
         public static Job TryStartNewDoBillJob() => null;
     }
     public static class JobDefOf { public static readonly JobDef DoBill = new JobDef { driverClass = typeof(JobDriver_DoBill) }; }
@@ -371,6 +376,13 @@ namespace Verse.AI
         { if (job.placedThings == null) job.placedThings = new List<ThingCountClass>(); job.placedThings.Add(new ThingCountClass(item,count)); }
     }
 }
+namespace MendAndRecycle
+{
+    public abstract class RecipeWorkerWithJob { }
+    public class RecipeWorkerWithJob_Mend : RecipeWorkerWithJob { }
+    public class RecipeWorkerWithJob_Recycle : RecipeWorkerWithJob { }
+}
+
 namespace Fortified
 {
     public class Building_WorkTableAutonomous : RimWorld.Building_WorkTable, IThingHolder

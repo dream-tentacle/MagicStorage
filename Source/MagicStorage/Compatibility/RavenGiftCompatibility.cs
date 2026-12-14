@@ -46,11 +46,11 @@ namespace MagicStorage
         private static Type traderType;
         private static FieldInfo traderMap, pageSession, pageGroups;
         private static MethodInfo sessionMap, sessionReport, colonyThings;
-        public string PackageId => "ZuoYao.RavenRace";
+        public string TargetTypeName => "RavenRace.Features.Operator.UI.RadioGiftTrader";
 
         public void Apply(Harmony harmony)
         {
-            Type trader = AccessTools.TypeByName("RavenRace.Features.Operator.UI.RadioGiftTrader");
+            Type trader = AccessTools.TypeByName(TargetTypeName);
             Type page = AccessTools.TypeByName("RavenRace.Features.Operator.UI.RadioGiftPage");
             Type session = AccessTools.TypeByName("RavenRace.Features.FusangOrganization.UI.RadioSession");
             Type actions = AccessTools.TypeByName("RavenRace.Features.Operator.UI.RadioGiftActions");

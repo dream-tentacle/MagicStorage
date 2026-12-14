@@ -62,6 +62,7 @@ namespace MagicStorage
 
         private bool CanReleaseAt(Thing item, IntVec3 cell, Map map)
         {
+            if (map.haulDestinationManager.SlotGroupParentAt(cell) is Building_StorageSupplyShelf) return false;
             // Forbiddable does not participate in CanStackWith. Do not change existing stacks' flags.
             foreach (Thing other in cell.GetThingList(map))
                 if (other.CanStackWith(item) &&

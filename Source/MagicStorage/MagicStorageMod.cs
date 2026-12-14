@@ -93,6 +93,7 @@ namespace MagicStorage
             listing.CheckboxLabeled("MS_SettingsShowConstructionSupplyBeams".Translate(), ref Settings.ShowConstructionSupplyBeams);
             listing.CheckboxLabeled("MS_SettingsShowProductionOutputBeams".Translate(), ref Settings.ShowProductionOutputBeams);
             listing.CheckboxLabeled("MS_SettingsShowStorageReceiverBeams".Translate(), ref Settings.ShowStorageReceiverBeams);
+            listing.CheckboxLabeled("MS_SettingsShowOutpostAccessRings".Translate(), ref Settings.ShowOutpostAccessRings);
         }
 
         private void DrawGeneralSettings(Listing_Standard listing)

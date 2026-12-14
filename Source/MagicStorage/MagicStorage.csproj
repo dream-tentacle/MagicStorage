@@ -112,8 +112,11 @@
     <Compile Include="UI\Dialog_UpdateNotice.cs" />
     <Compile Include="Compatibility\IStorageCompatibility.cs" />
     <Compile Include="Compatibility\FortifiedCompatibility.cs" />
+    <Compile Include="Compatibility\MendAndRecycleCompatibility.cs" />
     <Compile Include="Compatibility\FortifiedBillSupplyPlan.cs" />
     <Compile Include="Compatibility\CompatibilityManager.cs" />
+    <Compile Include="Compatibility\QualityBuilderCompatibility.cs" />
+    <Compile Include="Compatibility\RimWikiCompatibility.cs" />
     <Compile Include="Compatibility\VehicleFrameworkCompatibility.cs" />
     <Compile Include="Compatibility\LogicalFloorsCompatibility.cs" />
     <Compile Include="Compatibility\LogicalFloorsApi.cs" />
@@ -132,6 +135,8 @@
     <Compile Include="Buildings\Building_NivarianCannonExtractor.cs" />
     <Compile Include="Buildings\Building_TransportSupplier.cs" />
     <Compile Include="Buildings\Building_CaravanTeleporter.cs" />
+    <Compile Include="Buildings\Building_OutpostAccess.cs" />
+    <Compile Include="UI\Dialog_OutpostExchange.cs" />
     <Compile Include="UI\Dialog_StorageCaravan.cs" />
     <Compile Include="Storage\StorageCaravanPatches.cs" />
     <Compile Include="Storage\StoragePawnScanPatches.cs" />
@@ -145,6 +150,7 @@
     <Compile Include="Buildings\Building_FuelSupplier.cs" />
     <Compile Include="Storage\StorageFuelSupply.cs" />
     <Compile Include="Storage\StorageTransportExchange.cs" />
+    <Compile Include="Storage\OutpostExchange.cs" />
     <Compile Include="Storage\StorageTransportGroups.cs" />
     <Compile Include="Storage\StorageTransportGroupPatches.cs" />
     <Compile Include="Storage\StorageTransportPreview.cs" />
@@ -196,6 +202,8 @@
     <Compile Include="Crafting\CraftingRunPolicy.cs" />
     <Compile Include="Crafting\CosmicWorkbenchRoomRoles.cs" />
     <Compile Include="Crafting\CraftingRecipeCatalog.cs" />
+    <Compile Include="Crafting\CraftingOrderLinks.cs" />
+    <Compile Include="UI\InfoCardOrderLink.cs" />
     <Compile Include="Crafting\CraftingWorkbenchUnlocks.cs" />
     <Compile Include="Crafting\GameComponent_WorkbenchUnlocks.cs" />
     <Compile Include="UI\Dialog_WorkbenchUnlock.cs" />
@@ -227,6 +235,7 @@
     <Compile Include="Storage\StorageBuildMaterialPatches.cs" />
     <Compile Include="Storage\StorageWithdrawal.cs" />
     <Compile Include="UI\Dialog_StorageInventory.cs" />
+    <Compile Include="UI\Designator_InstallFromStorage.cs" />
     <Compile Include="UI\StorageItemFilterPanel.cs" />
     <Compile Include="UI\StorageNativeItemFilters.cs" />
     <Compile Include="UI\Dialog_StorageInventoryRule.cs" />

@@ -2,6 +2,8 @@
 <LanguageData>
   <MS_Caravan_Open>组建远行队</MS_Caravan_Open>
   <MS_Caravan_WorldOpen>魔法存储组建远行队</MS_Caravan_WorldOpen>
+  <MS_Caravan_WorldSend>通过魔法存储派出远行队</MS_Caravan_WorldSend>
+  <MS_Caravan_NoDeparturePoint>可达的殖民地中没有可用的远行队传送器。</MS_Caravan_NoDeparturePoint>
   <MS_Caravan_NoTeleporter>该网络未建立远行队传送器</MS_Caravan_NoTeleporter>
   <MS_Caravan_CorePosition>存储核心位置：({0}, {1})</MS_Caravan_CorePosition>
   <MS_Caravan_OpenDesc>选择远行队成员和连接的魔法存储网络中的物资。确认后，人员和物资立即在大地图上形成远行队。</MS_Caravan_OpenDesc>

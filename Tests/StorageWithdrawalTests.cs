@@ -34,8 +34,44 @@ internal static class StorageWithdrawalTests
     public static int Run()
     {
         Grouping(); MealTradeGrouping(); ReservationsAndPartial(); Revalidation(); PendingAndFlags(); LongCounts();
-        TradeQuantityEditing(); MinifiedPresentation(); FilterGrouping(); FailedGrouping(); InvalidInventoryItems();
+        TradeQuantityEditing(); MinifiedPresentation(); FilterGrouping(); FailedGrouping(); InvalidInventoryItems(); ShelfWithdrawal();
         return assertions;
+    }
+
+    private static void ShelfWithdrawal()
+    {
+        var f = new Fixture();
+        var shelf = new Building_StorageSupplyShelf { Map = f.Map, Spawned = true,
+            Position = new IntVec3(1, 0), Faction = f.Core.Faction };
+        shelf.node = new CompStorageNode { parent = shelf };
+        var manager = f.Map.GetComponent<MapComponent_StorageNetworks>();
+        manager.Register(shelf.node);
+        manager.EnsureCurrent();
+        f.Map.haulDestinationManager.SlotParents[shelf.Position] = shelf;
+        var def = new ThingDef();
+        f.Add(def, 6);
+        var stock = new Thing { Map = f.Map, Spawned = true, Position = shelf.Position, def = def, stackCount = 5 };
+        f.Map.Ground.Add(stock);
+        f.Map.reservationManager.Reserved.Add(stock);
+        var row = StorageWithdrawal.Snapshot(f.Net).Single();
+        Equal(11L, row.Total, "reserved shelf stock included in total");
+        Equal(6L, row.Available, "reserved shelf stock excluded from withdrawal");
+        f.Map.reservationManager.Reserved.Remove(stock);
+        row = StorageWithdrawal.Snapshot(f.Net).Single();
+        row.SetRequested(8);
+        var result = StorageWithdrawal.Execute(f.Core, f.Net, new[] { row }, false);
+        Equal(8L, result.Withdrawn, "unit stock used before shelf stock");
+        Equal(3, shelf.GetSlotGroup().HeldThings.Single().stackCount, "partial stack stays at shelf");
+        row = StorageWithdrawal.Snapshot(f.Net).Single();
+        row.SetRequested(3);
+        f.Map.DropBudget = 0;
+        result = StorageWithdrawal.Execute(f.Core, f.Net, new[] { row }, false);
+        Equal(0, shelf.GetSlotGroup().HeldThingsCount, "whole stack leaves shelf");
+        Equal(3L, result.Pending, "whole stack held until release");
+        Equal(true, f.Pending().Contents.Contains(stock), "delivery holds original whole stack");
+        f.Map.DropBudget = 100;
+        f.Pending().TryRelease(f.Map, 8);
+        Equal(11, f.Map.Ground.Where(t => t.Position == f.Core.Position).Sum(t => t.stackCount), "all goods land at core");
     }
 
     private static void InvalidInventoryItems()

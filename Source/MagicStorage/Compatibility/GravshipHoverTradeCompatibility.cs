@@ -17,11 +17,11 @@ namespace MagicStorage
         private static Func<Gravship, Pawn> bestNegotiator;
         private static Func<Gravship, Dictionary<Thing, PositionData>> getThings;
         private static ConstructorInfo traderConstructor;
-        public string PackageId => "memer.gravshiphovertrade";
+        public string TargetTypeName => "GravshipHoverTrade.GravshipHoverUtility";
 
         public void Apply(Harmony harmony)
         {
-            Type utility = AccessTools.TypeByName("GravshipHoverTrade.GravshipHoverUtility");
+            Type utility = AccessTools.TypeByName(TargetTypeName);
             Type proxy = AccessTools.TypeByName("GravshipHoverTrade.GravshipTradeProxy");
             Type cargoPatch = AccessTools.TypeByName("GravshipHoverTrade.Patch_TradeDeal_AddAllTradeables");
             Type cargoType = AccessTools.TypeByName("GravshipHoverTrade.GravshipCargo");

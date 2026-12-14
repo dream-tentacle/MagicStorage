@@ -1,0 +1,45 @@
+# 建议为 RimWiki 的制作区提供按钮注册接口
+
+希望 RimWiki 在物品和配方页面的“添加制作单”旁边，允许其他 Mod 追加自己的按钮。以魔法存储为例，玩家在百科里选好配方和材质后，可以点“添加制作单”交给工作台，也可以点“添加到魔法存储核心”交给存储核心。两种方式都能沿用页面上选好的材质。
+
+## 建议的接口
+
+公开一个静态注册方法。每个 Mod 在初始化时为自己的按钮调用一次，RimWiki 按注册顺序保存每一对回调。此处命名仅参考。
+
+```csharp
+public static void RegisterProductionButton(
+    Func<Map, RecipeDef, string> getLabel,
+    Action<Map, RecipeDef, ThingFilter> onClick);
+```
+
+- `getLabel(map, recipe)` 返回本地化按钮文字；返回 `null` 表示该按钮在当前地图和配方下隐藏。预览和绘制阶段都可能调用它，适合只做轻量查询。
+- `onClick(map, recipe, ingredientFilter)` 在玩家点击这一项时调用。配方和材料过滤器取自同一个页面预览。`ingredientFilter` 可以为 `null`，表示沿用配方默认设置。扩展若要保存材质选择，应把过滤条件复制到自己的订单中。
+
+## RimWiki 的两个接入位置
+
+**1. 在 `BuildProductionPreview` 中允许扩展接单。** 目前，某张配方找不到能接单的工作台时，会被跳过。建议在原判断处加一个条件，保留现有的配方筛选、材质过滤和库存预览逻辑。
+
+```csharp
+if (!hasWorkbench &&
+    !registeredButtons.Any(button => button.GetLabel(map, recipe) != null))
+{
+    continue;
+}
+```
+
+把已有的 `hasWorkbench` 判断结果随该配方的预览一起保存。这样，地图上只有存储核心、没有原版工作台时仍能生成有效预览，原工作台按钮也能正确置灰。
+
+**2. 在 `DrawProductionControl` 中绘制扩展按钮。** 原“添加制作单”按钮按工作台接单状态启用，点击后照常调用 `AddProductionBill`。对有配方的预览，遍历已注册项，为每个返回文字的项绘制一个按钮，空间不足时换行。点击后调用这一项自己的回调。
+
+```csharp
+foreach (var button in registeredButtons)
+{
+    string label = button.GetLabel(map, preview.Recipe);
+    if (label == null)
+        continue;
+
+    // NextButtonRect 代表制作区给下一个按钮分配的位置。
+    if (Widgets.ButtonText(NextButtonRect(label), label))
+        button.OnClick(map, preview.Recipe, preview.IngredientFilter);
+}
+```

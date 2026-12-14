@@ -188,6 +188,7 @@ internal static class RecipeCatalogTests
         primary.cachedPossibleBuildings.Clear();
         Check(!CraftingRecipeCatalog.PreceptsFor(sculptureRecipe).Any(), "Removed building precepts stop creating new options.");
         Faction.OfPlayer.ideos.AllIdeos.Clear();
+        assertions += InfoCardOrderTests.Run(pants, vanillaProduct, electric, hand);
         assertions += RecipeCategoryTests.Run();
         Console.WriteLine("PASS: " + assertions + " recipe catalog and category assertions.");
     }
@@ -198,14 +199,19 @@ namespace Verse
 {
     public static class Translation
     {
-        public static string Translate(this string key, string product) => key == "RecipeMake" ? "制作" + product : key;
+        public static string Translate(this string key, string product) => key == "RecipeMake" ? "制作" + product : key + product;
         public static string CapitalizeFirst(this string text) => string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0]) + text.Substring(1);
     }
     public static class DefDatabase<T>
-    { public static readonly List<T> AllDefsListForReading = new List<T>(); }
-    public sealed class ThingDef
     {
-        public string defName, label;
+        public static readonly List<T> AllDefsListForReading = new List<T>();
+        public static T GetNamed(string name) => AllDefsListForReading.Single(d => ((Def)(object)d).defName == name);
+    }
+    public class Def { public string defName, label; public string LabelCap => label; }
+    public sealed class ThingDef : Def
+    {
+        public ThingCategory category = ThingCategory.Item;
+        public List<ResearchProjectDef> researchPrerequisites;
         public Type thingClass;
         public bool IsResearchFinished = true;
         private List<RecipeDef> allRecipes = new List<RecipeDef>();
@@ -219,10 +225,14 @@ namespace Verse
         public string defName, label;
         public ThingCategoryDef parent;
     }
-    public sealed class RecipeDef
+    public sealed class RecipeDef : Def
     {
-        public string defName;
-        public string label = "recipe";
+        public RecipeDef() { label = "recipe"; }
+        public ResearchProjectDef researchPrerequisite;
+        public List<ResearchProjectDef> researchPrerequisites;
+        public bool productHasIngredientStuff;
+        public List<IngredientCount> ingredients = new List<IngredientCount>();
+        public ThingFilter fixedIngredientFilter = new ThingFilter();
         public List<ThingDefCountClass> products = new List<ThingDefCountClass>();
         public ThingDef ProducedThingDef => products?.FirstOrDefault(p => p?.thingDef != null)?.thingDef;
         private bool availableNow = true;

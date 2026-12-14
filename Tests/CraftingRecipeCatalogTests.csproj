@@ -9,6 +9,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" /><Reference Include="System.Core" />
+    <Reference Include="0Harmony">
+      <HintPath>C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\2009463077\1.6\Assemblies\0Harmony.dll</HintPath>
+    </Reference>
+    <Compile Include="InfoCardOrderTests.cs" />
+    <Compile Include="..\Source\MagicStorage\Crafting\CraftingOrderLinks.cs" />
+    <Compile Include="..\Source\MagicStorage\UI\InfoCardOrderLink.cs" />
     <Compile Include="RecipeCatalogTests.cs" />
     <Compile Include="RecipeCategoryTests.cs" />
     <Compile Include="..\Source\MagicStorage\Crafting\CraftingRecipeCatalog.cs" />

@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <MS_WikiAddOrder>Add to magic storage core</MS_WikiAddOrder>
+  <MS_InfoOrder_Blocked>{0} ({1})</MS_InfoOrder_Blocked>
+  <MS_InfoOrder_Research>Research required</MS_InfoOrder_Research>
+  <MS_InfoOrder_Locked>Locked</MS_InfoOrder_Locked>
+  <MS_InfoOrder_NoCore>No core</MS_InfoOrder_NoCore>
+  <MS_InfoOrder_Material>Wrong material</MS_InfoOrder_Material>
+  <MS_InfoOrder_Unavailable>Unavailable</MS_InfoOrder_Unavailable>
+  <MS_InfoOrder_ResearchTip>Complete the following research first: {0}.</MS_InfoOrder_ResearchTip>
+  <MS_InfoOrder_LockedTip>Unlock {0} in the crafting window of a magic storage core.</MS_InfoOrder_LockedTip>
+  <MS_InfoOrder_NoCoreTip>Build a magic storage core on this map first.</MS_InfoOrder_NoCoreTip>
+  <MS_InfoOrder_MaterialTip>No supported recipe for this item accepts {0}.</MS_InfoOrder_MaterialTip>
+  <MS_InfoOrder_UnavailableTip>The requirements for this recipe have not been met.</MS_InfoOrder_UnavailableTip>
+  <MS_InfoOrder_AddTip>Add a production order for {0}.</MS_InfoOrder_AddTip>
+  <MS_WikiCoreAt>Magic storage core ({0}, {1})</MS_WikiCoreAt>
+  <MS_WikiOrderAdded>Added {0} to {1}.</MS_WikiOrderAdded>
   <MS_Craft_PresetsTitle>Local lists</MS_Craft_PresetsTitle>
   <MS_Craft_PresetsHint>Save the core's full production queue, order, groups and settings for use at other cores or in other saves. Work progress, prepared materials and assigned colonists are not saved.</MS_Craft_PresetsHint>
   <MS_Craft_PresetSave>Save list</MS_Craft_PresetSave>
@@ -82,6 +97,7 @@
   <MS_Craft_HaulingTabHint>Vanilla crematorium bills are hauling work. Surprising, right?</MS_Craft_HaulingTabHint>
   <MS_Craft_AllRecipes>All recipes</MS_Craft_AllRecipes>
   <MS_Craft_ContinuousAddHint>Hold Ctrl to add tasks continuously</MS_Craft_ContinuousAddHint>
+  <MS_Craft_AltMaterialsHint>Hold Alt to check material availability</MS_Craft_AltMaterialsHint>
   <MS_Craft_ModFilter>Mod: {0}</MS_Craft_ModFilter>
   <MS_Craft_WorkbenchFilter>Workbench: {0}</MS_Craft_WorkbenchFilter>
   <MS_Craft_SourceFilter>Source: {0}</MS_Craft_SourceFilter>

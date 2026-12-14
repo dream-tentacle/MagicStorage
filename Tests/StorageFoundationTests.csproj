@@ -114,6 +114,7 @@
     <Compile Include="..\Source\MagicStorage\Storage\StorageFuelSupply.cs" />
     <Compile Include="..\Source\MagicStorage\Buildings\Building_TransportSupplier.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageTransportExchange.cs" />
+    <Compile Include="..\Source\MagicStorage\Storage\OutpostExchange.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageTransportGroups.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageTransportPreview.cs" />
     <Compile Include="StorageWithdrawalTests.cs" />

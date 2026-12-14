@@ -119,6 +119,7 @@ namespace MagicStorage
         internal readonly ThingCategoryDef Category;
         internal readonly StorageInventoryRule Rule;
         internal StorageInventoryFilterMode Mode;
+        internal object ModeKey => (object)Rule ?? Category;
 
         internal StorageInventoryFilterOption(ThingCategoryDef category) { Category = category; }
         internal StorageInventoryFilterOption(StorageInventoryRule rule) { Rule = rule; }

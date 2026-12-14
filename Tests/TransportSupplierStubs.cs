@@ -26,6 +26,7 @@ namespace Verse
     }
     public sealed class FloatMenu
     {
+        public bool absorbInputAroundWindow;
         public readonly List<FloatMenuOption> options;
         public FloatMenu(List<FloatMenuOption> options) { this.options = options; }
     }

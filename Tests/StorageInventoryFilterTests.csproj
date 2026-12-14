@@ -13,6 +13,7 @@
   <ItemGroup>
     <Compile Include="InventoryFilterStubs.cs" />
     <Compile Include="StorageInventoryFilterTests.cs" />
+    <Compile Include="..\Source\MagicStorage\StoredFilterGuard.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageInventoryFilters.cs" />
     <Compile Include="..\Source\MagicStorage\MagicStorageSettings.cs" />
   </ItemGroup>

@@ -14,6 +14,7 @@ namespace MagicStorage
     internal static class StorageCaravanWorldGizmos
     {
         private static readonly FieldInfo settlementsField = AccessTools.Field(typeof(WorldGizmoUtility), "settlements");
+        private static readonly FieldInfo possibleField = AccessTools.Field(typeof(WorldGizmoUtility), "possible");
 
         internal static IEnumerable<CodeInstruction> InsertCommands(IEnumerable<CodeInstruction> instructions)
         {
@@ -45,22 +46,32 @@ namespace MagicStorage
 
         private static void AppendCommands(Gizmo original, List<object> objects)
         {
-            if (!(original is Command_Action command) || command.defaultLabel != "CommandFormCaravan".Translate()) return;
-            Map map = SourceMap();
-            if (map != null) objects.AddRange(CommandsFor(map));
+            if (!(original is Command_Action command)) return;
+            Settlement settlement = SelectedSettlement(out PlanetTile tile);
+            if (command.defaultLabel == "CommandFormCaravan".Translate())
+            {
+                Map map = SourceMap(settlement, tile);
+                if (map != null) objects.AddRange(CommandsFor(map));
+            }
+            else if (command.defaultLabel == "CommandSendCaravan".Translate() ||
+                command.defaultLabel == "CommandSendCaravanMultiple".Translate())
+                objects.Add(SendCommand(command, settlement?.Tile ?? tile));
         }
 
-        private static Map SourceMap()
+        private static Settlement SelectedSettlement(out PlanetTile tile)
         {
-            // Match TryGetCaravanGizmo's source selection, including its no-selection fallback.
-            PlanetTile tile = Find.WorldSelector.SelectedTile;
+            tile = Find.WorldSelector.SelectedTile;
             Settlement settlement = null;
             foreach (WorldObject selected in Find.WorldSelector.SelectedObjects)
             {
                 if (selected is Settlement candidate) settlement = candidate;
                 if (!tile.Valid) tile = selected.Tile;
             }
-            settlement = settlement ?? Find.WorldObjects.SettlementAt(tile);
+            return settlement ?? Find.WorldObjects.SettlementAt(tile);
+        }
+
+        private static Map SourceMap(Settlement settlement, PlanetTile tile)
+        {
             if (settlement != null) return settlement.Faction == Faction.OfPlayer ? settlement.Map : null;
             MapParent parent = Find.WorldObjects.MapParentAt(tile);
             FormCaravanComp forming = parent?.GetComponent<FormCaravanComp>();
@@ -71,7 +82,38 @@ namespace MagicStorage
             return settlements.Count > 0 ? settlements[0].Map : null;
         }
 
-        internal static IEnumerable<Command_Action> CommandsFor(Map map)
+        private static Command_Action SendCommand(Command_Action original, PlanetTile destination)
+        {
+            var command = new Command_Action
+            {
+                defaultLabel = "MS_Caravan_WorldSend".Translate(),
+                defaultDesc = "MS_Caravan_OpenDesc".Translate(),
+                icon = original.icon
+            };
+            if (original.Disabled)
+            {
+                command.Disable(original.disabledReason);
+                return command;
+            }
+
+            var options = new List<FloatMenuOption>();
+            foreach (MapParent origin in (List<MapParent>)possibleField.GetValue(null))
+            {
+                Map map = origin.Map;
+                foreach (Building_StorageCore core in WorkingCores(map))
+                {
+                    if (FindTeleporter(core) == null) continue;
+                    string label = origin.LabelCap + " — " + "MS_Caravan_CorePosition".Translate(core.Position.x, core.Position.z);
+                    options.Add(new FloatMenuOption(label, () => Open(core, map, destination)));
+                }
+            }
+            if (options.Count == 0) command.Disable("MS_Caravan_NoDeparturePoint".Translate());
+            else if (options.Count == 1) command.action = options[0].action;
+            else command.action = () => Find.WindowStack.Add(new FloatMenu(options) { absorbInputAroundWindow = true });
+            return command;
+        }
+
+        private static IEnumerable<Building_StorageCore> WorkingCores(Map map)
         {
             var manager = map.GetComponent<MapComponent_StorageNetworks>();
             manager.EnsureCurrent();
@@ -79,6 +121,14 @@ namespace MagicStorage
             {
                 if (!core.Spawned || core.Map != map || core.Faction != Faction.OfPlayer ||
                     !core.CanWork || core.Network.Core != core) continue;
+                yield return core;
+            }
+        }
+
+        internal static IEnumerable<Command_Action> CommandsFor(Map map)
+        {
+            foreach (Building_StorageCore core in WorkingCores(map))
+            {
                 Building_CaravanTeleporter teleporter = FindTeleporter(core);
                 var command = new Command_Action
                 {
@@ -106,7 +156,7 @@ namespace MagicStorage
             return result;
         }
 
-        private static void Open(Building_StorageCore core, Map map)
+        private static void Open(Building_StorageCore core, Map map, PlanetTile? destination = null)
         {
             map.GetComponent<MapComponent_StorageNetworks>().EnsureCurrent();
             if (!core.Spawned || core.Map != map || core.Faction != Faction.OfPlayer || !core.CanWork || core.Network.Core != core)
@@ -116,7 +166,14 @@ namespace MagicStorage
             { Dialog_StorageCaravan.Reject("MS_Caravan_NoTeleporter"); return; }
             if (!map.Tile.LayerDef.canFormCaravans)
             { Dialog_StorageCaravan.Reject("MS_Caravan_LayerUnavailable"); return; }
-            Find.WindowStack.Add(new Dialog_StorageCaravan(teleporter));
+            var dialog = new Dialog_StorageCaravan(teleporter);
+            Find.WindowStack.Add(dialog);
+            if (destination.HasValue)
+            {
+                var planner = Find.WorldRoutePlanner;
+                planner.Start(dialog);
+                planner.TryAddWaypoint(destination.Value);
+            }
         }
     }
 }

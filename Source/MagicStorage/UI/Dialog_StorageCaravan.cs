@@ -55,9 +55,10 @@ namespace MagicStorage
             if (!Usable) return;
             var stacks = new List<Thing>();
             Network.GetAllStacks(stacks);
+            StorageMaterialSources.GetShelfStacks(Network, def => true, stacks);
             foreach (Thing item in stacks)
             {
-                if (item.Destroyed || item.def.category != ThingCategory.Item || Network.AvailableToWithdraw(item) <= 0) continue;
+                if (item.def.category != ThingCategory.Item || StorageMaterialSources.Available(Network, item) <= 0) continue;
                 var candidates = MagicStorageMod.Settings.CaravanItemFilters
                     ? transferables.Where(candidate => StorageInventoryFilters.CanGroup(item, candidate.AnyThing,
                         MagicStorageMod.Settings.InventoryFilters)).ToList() : transferables;
@@ -107,7 +108,7 @@ namespace MagicStorage
             get
             {
                 long count = 0;
-                foreach (Thing item in things) count += Network.AvailableToWithdraw(item);
+                foreach (Thing item in things) count += StorageMaterialSources.Available(Network, item);
                 return (int)Math.Min(int.MaxValue, count);
             }
         }

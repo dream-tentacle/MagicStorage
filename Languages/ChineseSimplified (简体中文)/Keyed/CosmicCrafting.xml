@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <MS_WikiAddOrder>添加到魔法存储核心</MS_WikiAddOrder>
+  <MS_InfoOrder_Blocked>{0}（{1}）</MS_InfoOrder_Blocked>
+  <MS_InfoOrder_Research>未研究</MS_InfoOrder_Research>
+  <MS_InfoOrder_Locked>未解锁</MS_InfoOrder_Locked>
+  <MS_InfoOrder_NoCore>无核心</MS_InfoOrder_NoCore>
+  <MS_InfoOrder_Material>材质不符</MS_InfoOrder_Material>
+  <MS_InfoOrder_Unavailable>暂不可用</MS_InfoOrder_Unavailable>
+  <MS_InfoOrder_ResearchTip>请先完成研究「{0}」。</MS_InfoOrder_ResearchTip>
+  <MS_InfoOrder_LockedTip>请在魔法存储核心的制作界面解锁工作台「{0}」。</MS_InfoOrder_LockedTip>
+  <MS_InfoOrder_NoCoreTip>请先在当前地图建造魔法存储核心。</MS_InfoOrder_NoCoreTip>
+  <MS_InfoOrder_MaterialTip>该物品可用的制作配方均不支持材质「{0}」。</MS_InfoOrder_MaterialTip>
+  <MS_InfoOrder_UnavailableTip>尚未满足该配方的使用条件。</MS_InfoOrder_UnavailableTip>
+  <MS_InfoOrder_AddTip>添加生产订单「{0}」。</MS_InfoOrder_AddTip>
+  <MS_WikiCoreAt>魔法存储核心（{0}, {1}）</MS_WikiCoreAt>
+  <MS_WikiOrderAdded>已将“{0}”添加到{1}。</MS_WikiOrderAdded>
   <MS_Craft_PresetsTitle>本地清单</MS_Craft_PresetsTitle>
   <MS_Craft_PresetsHint>将核心的全部制作任务、顺序、分组和设置保存为本地清单，可在其他核心或存档中载入。不保存制作进度、已备材料和指定殖民者。</MS_Craft_PresetsHint>
   <MS_Craft_PresetSave>保存清单</MS_Craft_PresetSave>
@@ -82,6 +97,7 @@
   <MS_Craft_HaulingTabHint>原版的火化炉任务是搬运类型，很神奇吧？</MS_Craft_HaulingTabHint>
   <MS_Craft_AllRecipes>全部配方</MS_Craft_AllRecipes>
   <MS_Craft_ContinuousAddHint>按住Ctrl可连续添加任务</MS_Craft_ContinuousAddHint>
+  <MS_Craft_AltMaterialsHint>按住Alt可查看制作材料是否充足</MS_Craft_AltMaterialsHint>
   <MS_Craft_ModFilter>Mod：{0}</MS_Craft_ModFilter>
   <MS_Craft_WorkbenchFilter>工作台：{0}</MS_Craft_WorkbenchFilter>
   <MS_Craft_SourceFilter>来源：{0}</MS_Craft_SourceFilter>

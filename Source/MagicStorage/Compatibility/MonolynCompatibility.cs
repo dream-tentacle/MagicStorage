@@ -12,11 +12,11 @@ namespace MagicStorage
     internal sealed class MonolynCompatibility : IStorageCompatibility
     {
         private static FieldInfo lanternTransfer;
-        public string PackageId => "ASEL.MonolynRace";
+        public string TargetTypeName => "ASEL.PlaceWorker_LightBuilder";
 
         public void Apply(Harmony harmony)
         {
-            Type worker = AccessTools.TypeByName("ASEL.PlaceWorker_LightBuilder");
+            Type worker = AccessTools.TypeByName(TargetTypeName);
             MethodInfo destroy = worker == null ? null : AccessTools.Method(worker, "DestroyResources",
                 new[] { typeof(Map), typeof(BuildableDef) });
             if (destroy == null || destroy.ReturnType != typeof(bool))

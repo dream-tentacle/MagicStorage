@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -13,6 +14,8 @@ namespace MagicStorage
     public sealed class Dialog_StorageInventory : Window
     {
         private static readonly Texture2D DirectionArrow = ContentFinder<Texture2D>.Get("UI/Widgets/TradeArrow");
+        private static readonly ConditionalWeakTable<Building_StorageCore, Dictionary<object, StorageInventoryFilterMode>> FilterModesByCore =
+            new ConditionalWeakTable<Building_StorageCore, Dictionary<object, StorageInventoryFilterMode>>();
         private readonly Building_StorageCore core;
         private readonly QuickSearchWidget search = new QuickSearchWidget();
         private StorageNetwork network;
@@ -26,8 +29,10 @@ namespace MagicStorage
         private Vector2 scroll;
         private bool forbid;
         private string feedback = "";
+        private float installColumnWidth;
         private const float RowHeight = 30f;
         private const float QuantityWidth = 240f;
+        private const float InstallButtonWidth = 50f;
         public override Vector2 InitialSize => new Vector2(Math.Min(1340f, UI.screenWidth), UI.screenHeight);
         public override QuickSearchWidget CommonSearchWidget => search;
 
@@ -42,7 +47,19 @@ namespace MagicStorage
             soundClose = SoundDefOf.CommsWindow_Close;
         }
 
-        public override void PostOpen() { base.PostOpen(); Refresh(); }
+        public override void PostOpen()
+        {
+            base.PostOpen();
+            if (FilterModesByCore.TryGetValue(core, out var modes)) filters.RestoreModes(modes);
+            Refresh();
+        }
+
+        public override void PostClose()
+        {
+            filters.SaveModes(FilterModesByCore.GetOrCreateValue(core));
+            base.PostClose();
+        }
+
         public override void Notify_CommonSearchChanged() { ApplyFilter(); }
 
         protected override Rect QuickSearchWidgetRect(Rect winRect, Rect inRect)
@@ -59,7 +76,7 @@ namespace MagicStorage
                     long remaining = row.Requested;
                     foreach (Thing item in row.Stacks)
                     {
-                        long count = Math.Min(remaining, network.AvailableToWithdraw(item));
+                        long count = Math.Min(remaining, StorageMaterialSources.Available(network, item));
                         selectedStacks[item] = count;
                         remaining -= count;
                     }
@@ -86,6 +103,7 @@ namespace MagicStorage
                 .ThenBy(entry => entry.ThingDef.label)
                 .ThenBy(entry => entry.AnyThing.TryGetQuality(out var quality) ? (int)quality : -1)
                 .ThenBy(entry => entry.AnyThing.HitPoints).ToList();
+            installColumnWidth = visible.Any(entry => CanInstallFromUnit(entry.Row)) ? InstallButtonWidth : 0f;
             search.noResultsMatched = visible.Count == 0;
             scroll = Vector2.zero;
         }
@@ -153,7 +171,8 @@ namespace MagicStorage
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Anchor = TextAnchor.MiddleRight;
             Widgets.Label(new Rect(0, 29, rect.width, 27), "MS_UI_Capacity".Translate(network?.UnitCount ?? 0, network?.UsedSlots ?? 0, network?.SlotCapacity ?? 0));
-            float quantityX = rect.width - 16f - 175f - QuantityWidth;
+            float selectedX = rect.width - 16f - 175f;
+            float quantityX = selectedX - QuantityWidth - installColumnWidth;
             Text.Font = GameFont.Tiny;
             Text.Anchor = TextAnchor.MiddleLeft;
             Widgets.Label(new Rect(80, 59, Math.Max(0, quantityX - 175 - 80), 26), "MS_UI_Item".Translate());
@@ -162,8 +181,8 @@ namespace MagicStorage
             Text.Anchor = TextAnchor.MiddleCenter;
             Widgets.Label(new Rect(quantityX, 59, QuantityWidth, 26), "MS_UI_NegativeWithdraw".Translate());
             Text.Anchor = TextAnchor.MiddleRight;
-            Widgets.Label(new Rect(quantityX + QuantityWidth, 59, 95, 26), "MS_UI_SelectedColumn".Translate());
-            Widgets.Label(new Rect(quantityX + QuantityWidth + 100, 59, 75, 26), "MS_UI_Remaining".Translate());
+            Widgets.Label(new Rect(selectedX, 59, 95, 26), "MS_UI_SelectedColumn".Translate());
+            Widgets.Label(new Rect(selectedX + 100, 59, 75, 26), "MS_UI_Remaining".Translate());
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
             Widgets.DrawLineHorizontal(0, 86, rect.width - 16);
@@ -190,7 +209,8 @@ namespace MagicStorage
             try
             {
                 StorageItemRow row = entry.Row;
-                float quantityX = rect.width - 175f - QuantityWidth;
+                float selectedX = rect.width - 175f;
+                float quantityX = selectedX - QuantityWidth - installColumnWidth;
                 float infoWidth = quantityX - 175f;
                 Rect info = new Rect(0, 0, infoWidth, RowHeight);
                 Widgets.DrawHighlightIfMouseover(info);
@@ -204,7 +224,7 @@ namespace MagicStorage
                 DrawCount(new Rect(infoWidth, 0, 75, RowHeight), row.Total, "MS_UI_TotalTip".Translate(), false);
                 DrawCount(new Rect(infoWidth + 75, 0, 100, RowHeight), row.Available, "MS_UI_AvailableTip".Translate(), false);
                 DrawQuantity(new Rect(quantityX, 0, QuantityWidth, RowHeight), row);
-                DrawCount(new Rect(quantityX + QuantityWidth, 0, 100, RowHeight), row.Requested, "MS_UI_SelectedTip".Translate(), true);
+                DrawCount(new Rect(selectedX, 0, 100, RowHeight), row.Requested, "MS_UI_SelectedTip".Translate(), true);
                 DrawCount(new Rect(rect.width - 75, 0, 75, RowHeight), row.Total - row.Requested, "MS_UI_RemainingTip".Translate(), true);
             }
             finally { Text.Anchor = TextAnchor.UpperLeft; Widgets.EndGroup(); }
@@ -260,6 +280,30 @@ namespace MagicStorage
                 GUI.DrawTexture(new Rect(amount.center.x - DirectionArrow.width / 2f, amount.center.y - DirectionArrow.height / 2f,
                     DirectionArrow.width, DirectionArrow.height), DirectionArrow);
             TooltipHandler.TipRegion(rect, "MS_UI_QuantityTip".Translate());
+            if (CanInstallFromUnit(row))
+            {
+                Rect install = new Rect(amount.xMax + 64f, rect.y + 2f, InstallButtonWidth, rect.height - 4f);
+                if (Widgets.ButtonText(install, "CommandInstall".Translate(), active: interactive)) BeginInstall(row);
+            }
+        }
+
+        private static bool CanInstallFromUnit(StorageItemRow row) =>
+            !row.Representative.Spawned && Designator_InstallFromStorage.CanInstall(row.Representative);
+
+        private void BeginInstall(StorageItemRow row)
+        {
+            Thing item = row.Stacks.FirstOrDefault(stack =>
+                Designator_InstallFromStorage.CanInstall(stack) && network.AvailableToWithdraw(stack) > 0);
+            if (!(item is MinifiedThing minified))
+            {
+                feedback = "MS_UI_InstallUnavailable".Translate();
+                SoundDefOf.ClickReject.PlayOneShotOnCamera();
+                return;
+            }
+
+            var designator = new Designator_InstallFromStorage(core, network, minified);
+            Close();
+            Find.DesignatorManager.Select(designator);
         }
 
         private void DrawFooter(Rect rect)

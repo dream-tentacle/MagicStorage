@@ -38,6 +38,19 @@ namespace MagicStorage
         internal bool Allows(Thing item) => StorageInventoryFilters.Allows(item, filterOptions, selectedSource);
         internal bool CanGroup(Thing left, Thing right) => StorageInventoryFilters.CanGroup(left, right, customRules);
 
+        internal void RestoreModes(Dictionary<object, StorageInventoryFilterMode> modes)
+        {
+            foreach (var option in filterOptions)
+                option.Mode = modes.TryGetValue(option.ModeKey, out var mode) ? mode : StorageInventoryFilterMode.Off;
+        }
+
+        internal void SaveModes(Dictionary<object, StorageInventoryFilterMode> modes)
+        {
+            modes.Clear();
+            foreach (var option in filterOptions)
+                if (option.Mode != StorageInventoryFilterMode.Off) modes[option.ModeKey] = option.Mode;
+        }
+
         internal void Draw(Rect rect, IEnumerable<Thing> sourceItems = null)
         {
             GameFont font = Text.Font;

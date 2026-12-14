@@ -26,7 +26,7 @@ internal static class CosmicGestationTests
         { new ThingDefCountClass { thingDef = mech, count = 1 } }, ingredients = new List<IngredientCount>
         { new IngredientCount { filter = new ThingFilter(steel), Count = 10 } } };
     private static ThingDef Source(Type type, params RecipeDef[] recipes) => new ThingDef
-        { thingClass = type, AllRecipes = recipes.ToList() };
+        { thingClass = type, recipes = recipes.ToList() };
 
     private static void Main()
     {
@@ -44,12 +44,21 @@ internal static class CosmicGestationTests
         var customTableRecipe = Recipe();
         var customWorkerRecipe = Recipe(); customWorkerRecipe.Worker = new CustomWorker();
         var unfinished = Recipe(); unfinished.UsesUnfinishedThing = true;
-        var target = new ThingDef { defName = "MS_CosmicMechGestator" };
+        recipe.label = "Militor";
+        var target = new ThingDef { defName = "MS_CosmicMechGestator", recipes = new List<RecipeDef> { recipe } };
+        resurrect.recipeUsers = new List<ThingDef> { target };
+        DefDatabase<RecipeDef>.AllDefsListForReading.Add(resurrect);
+        var cachedBeforeImport = target.AllRecipes;
         var source = Source(typeof(Building_MechGestator), recipe, twoMaterials, resurrect, customWorkerRecipe, unfinished);
         DefDatabase<ThingDef>.AllDefsListForReading.AddRange(new[] { target, source,
             Source(typeof(CustomTable), customTableRecipe) });
         Check(CosmicGestationCatalog.Available(recipe), "Native source recipes are available.");
         Check(target.AllRecipes.Count == 3, "Import native production and resurrection only.");
+        var expected = new[] { recipe, twoMaterials, resurrect };
+        Check(expected.All(cachedBeforeImport.Contains), "Update the list obtained before registration.");
+        target.allRecipesCached = null;
+        Check(target.AllRecipes.Count == expected.Length && expected.All(target.AllRecipes.Contains),
+            "Rebuild the same recipes without duplicating Militor or recipes registered via recipeUsers.");
         Check(!target.AllRecipes.Contains(customTableRecipe), "Do not infer compatibility from a custom table subclass.");
         Check(!CosmicGestationCatalog.UsesNativePipeline(customWorkerRecipe), "Reject custom recipe workers.");
         Check(!CosmicGestationCatalog.UsesNativePipeline(new CustomRecipe()), "Reject custom recipe types.");
@@ -258,20 +267,27 @@ namespace Verse
 {
     public sealed class StaticConstructorOnStartupAttribute : Attribute { }
     public static class ModsConfig { public static bool BiotechActive = true; }
-    public static class DefDatabase<T> where T : ThingDef
+    public class ModContentPack { public string Name; }
+    public class Def { public string defName; public ModContentPack modContentPack; }
+    public static class DefDatabase<T> where T : Def
     {
         public static List<T> AllDefsListForReading = new List<T>();
         public static T GetNamedSilentFail(string name) => AllDefsListForReading.FirstOrDefault(d => d.defName == name);
     }
-    public class ThingDef
+    public class ThingDef : Def
     {
-        public string defName; public Type thingClass; public bool IsResearchFinished = true;
+        public Type thingClass; public bool IsResearchFinished = true;
         public string label => defName;
-        public List<RecipeDef> AllRecipes = new List<RecipeDef>(); public RaceProperties race; public int stackLimit = 100;
+        public List<RecipeDef> recipes, allRecipesCached;
+        public List<RecipeDef> AllRecipes => allRecipesCached ?? (allRecipesCached =
+            (recipes ?? Enumerable.Empty<RecipeDef>()).Concat(DefDatabase<RecipeDef>.AllDefsListForReading
+                .Where(r => r.recipeUsers?.Contains(this) == true)).ToList());
+        public RaceProperties race; public int stackLimit = 100;
     }
     public class RaceProperties { public bool IsMechanoid; }
-    public class RecipeDef
+    public class RecipeDef : Def
     {
+        public List<ThingDef> recipeUsers;
         public string label = "recipe"; public bool IsSurgery, UsesUnfinishedThing, mechResurrection;
         public bool mechanitorOnlyRecipe = true, AvailableNow = true, allowMixingIngredients;
         public bool interruptIfIngredientIsRotting, ignoreIngredientCountTakeEntireStacks;
@@ -332,6 +348,7 @@ namespace Verse
     public enum ThingPlaceMode { Direct }
     public class Thing
     {
+        public int thingIDNumber;
         public ThingDef def = new ThingDef(); public int stackCount = 1;
         public bool Destroyed, Spawned = true, IntervalDue = true; public ThingOwner holdingOwner;
         public Faction Faction; public Map Map;
@@ -361,7 +378,7 @@ namespace Verse
     { public static bool IsHashIntervalTick(this Thing thing, int interval) => thing.IntervalDue; }
     public class MechanitorTracker
     { public bool CanResurrect = true; public bool HasBandwidthToResurrect(Corpse corpse) => CanResurrect; }
-    public class Corpse : Thing { public Pawn InnerPawn; }
+    public class Corpse : Thing { public Pawn InnerPawn; public bool Bugged => InnerPawn == null; }
     public class ThingOwner : IEnumerable<Thing>
     {
         private List<Thing> items = new List<Thing>(); public object Owner; public int Capacity = int.MaxValue;
@@ -405,7 +422,11 @@ namespace Verse
         public List<Building_StorageSupplyShelf> Shelves = new List<Building_StorageSupplyShelf>();
         public object SlotGroupParentAt(IntVec3 cell) => Shelves.FirstOrDefault(s => s.Position == cell);
     }
-    public static class Log { public static void Error(string text) { throw new Exception(text); } }
+    public static class Log
+    {
+        public static void Error(string text) { throw new Exception(text); }
+        public static void WarningOnce(string text, int key) { Console.Error.WriteLine(text); }
+    }
 }
 namespace Verse.AI
 {

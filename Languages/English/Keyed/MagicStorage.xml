@@ -42,6 +42,9 @@
   <MS_UI_Result>Placed: {0}; awaiting placement: {1}; not withdrawn: {2}. Pending items are saved and retried automatically.</MS_UI_Result>
   <MS_UI_Refreshed>The network or inventory changed. The list was refreshed and withdrawal quantities were reset.</MS_UI_Refreshed>
   <MS_UI_NegativeWithdraw>Negative withdraws</MS_UI_NegativeWithdraw>
+  <MS_UI_InstallOutOfRange>Buildings can only be placed within range of a construction supply unit.</MS_UI_InstallOutOfRange>
+  <MS_UI_InstallUnavailable>This building is no longer available for withdrawal.</MS_UI_InstallUnavailable>
+  <MS_UI_InstallFailed>This building could not be installed here.</MS_UI_InstallFailed>
   <MS_UI_SelectedColumn>Withdraw</MS_UI_SelectedColumn>
   <MS_UI_TotalTip>Total quantity held in the storage network.</MS_UI_TotalTip>
   <MS_UI_AvailableTip>Quantity available for withdrawal, excluding hauling and collection reservations.</MS_UI_AvailableTip>
@@ -61,6 +64,7 @@
   <MS_SettingsShowConstructionSupplyBeams>Show construction supply unit beams</MS_SettingsShowConstructionSupplyBeams>
   <MS_SettingsShowProductionOutputBeams>Show production output port beams</MS_SettingsShowProductionOutputBeams>
   <MS_SettingsShowStorageReceiverBeams>Show storage receiver beams</MS_SettingsShowStorageReceiverBeams>
+  <MS_SettingsShowOutpostAccessRings>Show remote outpost storage access rings</MS_SettingsShowOutpostAccessRings>
   <MS_SettingsAllowAllMaterials>Allow all materials</MS_SettingsAllowAllMaterials>
   <MS_SettingsAllowAllMaterialsHelp>If some materials are still not recognized after enabling this option, a mod conflict is definitely occurring. Check your installed mod list for mods that modify the building UI or logic.</MS_SettingsAllowAllMaterialsHelp>
   <MS_SettingsForceCompatBuildMaterials>Force compatibility: build materials</MS_SettingsForceCompatBuildMaterials>

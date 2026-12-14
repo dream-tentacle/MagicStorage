@@ -42,6 +42,16 @@ internal static class StorageCaravanIntegrationTests
         }
         internal Thing Stock(ThingDef def, int count)
         { var item = new Thing { def = def, stackCount = count }; Unit.Inventory.Contents.TryAdd(item, false); return item; }
+        internal Thing ShelfStock(ThingDef def, int count, int slots, int x)
+        {
+            var shelf = new Building_StorageSupplyShelf();
+            shelf.def.building = new BuildingProperties { maxItemsInCell = slots };
+            Register(shelf, x);
+            Map.haulDestinationManager.SlotParents[shelf.Position] = shelf;
+            var item = GenSpawn.Spawn(new Thing { def = def, stackCount = count }, shelf.Position, Map, Rot4.North);
+            shelf.SetStock(shelf.SlotCount - 1, item);
+            return item;
+        }
         internal Dialog_StorageCaravan Open()
         {
             var dialog = new Dialog_StorageCaravan(Teleporter); dialog.PostOpen();
@@ -59,11 +69,62 @@ internal static class StorageCaravanIntegrationTests
             RuntimeHelpers.RunClassConstructor(typeof(StorageCaravanPatches).TypeHandle);
             ScopeAndAvailability(); SuccessfulDeparture(); CancellationAndReset(); ChangedSelection();
             OriginalChecks(); ActualStackMass(); FailedDelivery(); FailedWorldCreation(); CarriedThings(); IrreversibleException();
-            WorldCommands(); WorldSourceSelection();
+            WorldCommands(); WorldSourceSelection(); ShelfCargo();
             Console.WriteLine("PASS: " + checks + " caravan integration assertions (production Harmony hooks, storage claims, withdrawal and rollback; native UI and world creation boundaries stubbed).");
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+    }
+
+    private static void ShelfCargo()
+    {
+        var f = new Fixture(); var def = new ThingDef();
+        f.Stock(def, 2);
+        var first = f.ShelfStock(def, 4, 3, 3);
+        var second = f.ShelfStock(def, 7, 10, 4);
+        f.Register(new Building_StorageCore(), 12);
+        f.ShelfStock(def, 9, 3, 13);
+        f.Map.reservationManager.Reserved.Add(first);
+        var dialog = f.Open();
+        Equal(9, dialog.transferables.Single(r => r.ThingDef == def).MaxCount, "exclude reserved and remote shelves");
+        f.Select(dialog, def, 6);
+        f.Map.physicalInteractionReservationManager.Reserved.Add(second);
+        Equal(false, dialog.SendForTest(), "reject newly reserved shelf cargo");
+        Equal(2L, f.Network.GetTotalCount(def), "stale selection leaves unit untouched");
+        f.Map.physicalInteractionReservationManager.Reserved.Clear();
+        f.Map.reservationManager.Reserved.Clear();
+        dialog = f.Open();
+        Equal(13, dialog.transferables.Single(r => r.ThingDef == def).MaxCount, "group unit and both shelves");
+        f.Select(dialog, def, 8);
+        CaravanExitMapUtility.ReturnNull = true;
+        Equal(false, dialog.SendForTest(), "world creation failure rolls back mixed cargo");
+        Equal(0L, f.CargoCount(def), "no shelf cargo retained");
+        Equal(2L, f.Network.GetTotalCount(def), "unit restored");
+        Equal(true, first.Spawned && first.stackCount == 4, "full shelf stack restored");
+        Equal(true, second.Spawned && second.stackCount == 7, "partial shelf stack restored");
+        CaravanExitMapUtility.ReturnNull = false;
+        dialog = f.Open(); f.Select(dialog, def, 8);
+        Equal(true, dialog.SendForTest(), "mixed cargo departs");
+        Equal(8L, f.CargoCount(def), "exact cargo delivered");
+        Equal(0L, f.Network.GetTotalCount(def), "unit used first");
+        Equal(5, (first.Spawned ? first.stackCount : 0) + (second.Spawned ? second.stackCount : 0), "exact shelf remainder");
+
+        f = new Fixture();
+        first = f.ShelfStock(def, 6, 100, 3);
+        second = GenSpawn.Spawn(new Thing { def = def, stackCount = 3 }, first.Position, f.Map, Rot4.North);
+        second.forbidden = true;
+        dialog = f.Open();
+        Equal(6, dialog.transferables.Single(r => r.ThingDef == def).MaxCount, "exclude forbidden duplicate in same cell");
+        f.Select(dialog, def, 6);
+        f.Pawn.inventory.innerContainer = new LimitedInventory();
+        Equal(false, dialog.SendForTest(), "partial acceptance of shelf stack rolls back");
+        Equal(0L, f.CargoCount(def), "accepted part returned from inventory");
+        Equal(true, first.Spawned && first.stackCount == 6, "restore both pieces to original slot");
+        Equal(3, second.stackCount, "neighboring duplicate untouched");
+        f.Pawn.inventory.innerContainer = new ThingOwner(null);
+        dialog = f.Open(); f.Select(dialog, def, 6);
+        Equal(true, dialog.SendForTest(), "shelf-only departure succeeds");
+        Equal(6L, f.CargoCount(def), "shelf-only cargo delivered once");
     }
 
     private static void WorldCommands()
@@ -127,7 +188,7 @@ internal static class StorageCaravanIntegrationTests
         WorldGizmoUtility.WorldUIOnGUI(); command = (Command_Action)WorldGizmoUtility.Drawn[1]; command.action();
         Equal(second.Teleporter, ((Dialog_StorageCaravan)Find.WindowStack.Windows.Last()).Teleporter, "non-settlement parent uses native formation map");
         WorldGizmoUtility.NativeCommand.defaultLabel = "CommandSendCaravan";
-        WorldGizmoUtility.WorldUIOnGUI(); Equal(1, WorldGizmoUtility.Drawn.Count, "send-to-destination gizmo is not expanded");
+        WorldGizmoUtility.WorldUIOnGUI(); Equal(2, WorldGizmoUtility.Drawn.Count, "send-to-destination includes storage command");
         WorldGizmoUtility.Available = false;
         WorldGizmoUtility.WorldUIOnGUI(); Equal(0, WorldGizmoUtility.Drawn.Count, "no magic buttons when native caravan gizmo is absent");
         WorldGizmoUtility.Available = true; WorldGizmoUtility.TilePickerActive = true;

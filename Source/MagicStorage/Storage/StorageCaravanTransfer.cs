@@ -12,6 +12,8 @@ namespace MagicStorage
         {
             internal Thing Item, Received, Delivered;
             internal ThingOwner Source;
+            internal Building_StorageSupplyShelf Shelf;
+            internal IntVec3 Cell;
             internal int Count;
             internal bool Forbidden;
         }
@@ -34,16 +36,18 @@ namespace MagicStorage
                 int remaining = row.CountToTransfer;
                 foreach (Thing item in row.things)
                 {
-                    int count = Math.Min(remaining, network.AvailableToWithdraw(item));
+                    if (remaining == 0) break;
+                    int count = Math.Min(remaining, StorageMaterialSources.Available(network, item));
                     if (count > 0)
                     {
                         if (!seen.Add(item)) return Dialog_StorageCaravan.Reject("MS_Caravan_StockChanged");
                         moves.Add(new Move { Item = item, Source = item.holdingOwner, Count = count,
+                            Shelf = item.Spawned ? (Building_StorageSupplyShelf)map.haulDestinationManager.SlotGroupParentAt(item.Position) : null,
+                            Cell = item.Position,
                             Forbidden = item.IsForbidden(Faction.OfPlayer) });
                         selected.Add(new ThingCount(item, count));
                         remaining -= count;
                     }
-                    if (remaining == 0) break;
                 }
                 if (remaining != 0) return Dialog_StorageCaravan.Reject("MS_Caravan_StockChanged");
             }
@@ -55,14 +59,26 @@ namespace MagicStorage
             bool departing = false;
             try
             {
-                // Each physical stack has its own claim; reserve everything before collecting.
+                // Reserve unit stacks first. Spawned stock uses the map's reservations.
                 foreach (Move move in moves)
-                    if (network.ReserveOutgoing(move, move.Item, move.Count, dialog.Teleporter,
+                    if (move.Shelf == null && network.ReserveOutgoing(move, move.Item, move.Count, dialog.Teleporter,
                         usable: () => dialog.Usable) != move.Count)
                         return Dialog_StorageCaravan.Reject("MS_Caravan_StockChanged");
                 foreach (Move move in moves)
-                    if (!network.TryWithdrawReserved(move, move.Item, move.Count, staging.Contents,
+                {
+                    if (move.Shelf != null)
+                    {
+                        if (!dialog.Usable || !move.Item.Spawned || move.Item.Position != move.Cell ||
+                            map.haulDestinationManager.SlotGroupParentAt(move.Cell) != move.Shelf ||
+                            StorageMaterialSources.Available(network, move.Item) < move.Count)
+                            return Dialog_StorageCaravan.Reject("MS_Caravan_StockChanged");
+                        move.Received = move.Item.SplitOff(move.Count);
+                        if (move.Received == null || !staging.Contents.TryAdd(move.Received, false))
+                            return Dialog_StorageCaravan.Reject("MS_Caravan_TransferFailed");
+                    }
+                    else if (!network.TryWithdrawReserved(move, move.Item, move.Count, staging.Contents,
                         out move.Received).Complete) return Dialog_StorageCaravan.Reject("MS_Caravan_StockChanged");
+                }
                 foreach (Move move in moves)
                 {
                     // Use the same inventory recipient selection as native instant/reformed caravans.
@@ -108,7 +124,8 @@ namespace MagicStorage
             }
             finally
             {
-                foreach (Move move in moves) network.ReleaseOutgoing(move);
+                foreach (Move move in moves)
+                    if (move.Shelf == null) network.ReleaseOutgoing(move);
                 if (!departing)
                     foreach (Move move in moves)
                     {
@@ -123,7 +140,24 @@ namespace MagicStorage
 
         private static void Restore(Thing item, Move move, ThingOwner recovery, Map map, IntVec3 cell)
         {
-            if (item == null || item.Destroyed || item.holdingOwner == null || item.holdingOwner == move.Source) return;
+            if (item == null || item.Destroyed || item.Spawned) return;
+            if (move.Shelf != null)
+            {
+                if (item.holdingOwner == null && !recovery.TryAdd(item, false))
+                {
+                    map.GetComponent<MapComponent_StorageNetworks>().PreserveLooseThing(item, move.Cell);
+                    return;
+                }
+                if (item.holdingOwner != recovery)
+                    StorageTransfer.Move(item.holdingOwner, recovery, item, item.stackCount, map, cell, false);
+                if (!recovery.Contains(item) || !move.Shelf.Spawned ||
+                    map.haulDestinationManager.SlotGroupParentAt(move.Cell) != move.Shelf) return;
+                // Keep duplicate shelf slots separate, including a partially accepted delivery.
+                Thing stock = move.Item.Spawned && move.Item.Map == map && move.Item.Position == move.Cell ? move.Item : null;
+                StorageShelfSupply.PlaceStock(move.Shelf, recovery, item, ref stock);
+                return;
+            }
+            if (item.holdingOwner == null || item.holdingOwner == move.Source) return;
             item.SetForbidden(move.Forbidden, false);
             // A partial withdrawal leaves its original stack in a possibly full storage unit.
             // Merge back into that exact stack so rollback needs no extra slot and touches no other claim.

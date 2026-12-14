@@ -2,6 +2,126 @@
 <Defs>
   <!-- Add one Def per release and match version to About/About.xml's modVersion. -->
   <MagicStorage.UpdateNoticeDef>
+    <defName>MS_UpdateNotice_1_2_23</defName>
+    <label>Version log</label>
+    <version>1.2.23</version>
+    <sections>
+      <li>
+        <heading>&lt;color=#78D06B&gt;Experience improvements&lt;/color&gt;</heading>
+        <entries>
+          <li>Hold Alt in the recipe picker to see whether you have enough materials for each recipe.</li>
+        </entries>
+      </li>
+    </sections>
+  </MagicStorage.UpdateNoticeDef>
+  <MagicStorage.UpdateNoticeDef>
+    <defName>MS_UpdateNotice_1_2_22</defName>
+    <label>Version log</label>
+    <version>1.2.22</version>
+    <sections>
+      <li>
+        <heading>&lt;color=#78D06B&gt;Experience improvements&lt;/color&gt;</heading>
+        <entries>
+          <li>When forming a caravan through Magic Storage, you can now take items from restocking shelves unless another task has reserved them.</li>
+          <li>Restocking shelves can now replenish their stock even when a pawn is sleeping in the same cell.</li>
+          <li>You can now add production orders to a magic storage core directly from the vanilla info cards for items and recipes.</li>
+        </entries>
+      </li>
+      <li>
+        <heading>&lt;color=#6FA8FF&gt;Compatibility&lt;/color&gt;</heading>
+        <entries>
+          <li>Added RimWiki integration. Production recipes can now be added directly to the Magic Storage Core from wiki pages.</li>
+        </entries>
+      </li>
+      <li>
+        <heading>&lt;color=#FF6B6B&gt;Bug fixes&lt;/color&gt;</heading>
+        <entries>
+          <li>Fixed a bug that could prevent pawns from reserving items delivered by a production output port.</li>
+        </entries>
+      </li>
+    </sections>
+  </MagicStorage.UpdateNoticeDef>
+  <MagicStorage.UpdateNoticeDef>
+    <defName>MS_UpdateNotice_1_2_21</defName>
+    <label>Version log</label>
+    <version>1.2.21</version>
+    <sections>
+      <li>
+        <heading>&lt;color=#6FA8FF&gt;Compatibility&lt;/color&gt;</heading>
+        <entries>
+          <li>Fixed a compatibility issue when using the Mend and Recycle workbench.</li>
+          <li>Improved how Magic Storage detects supported mods. Please report any cases where it applies a compatibility patch to the wrong mod.</li>
+        </entries>
+      </li>
+    </sections>
+  </MagicStorage.UpdateNoticeDef>
+  <MagicStorage.UpdateNoticeDef>
+    <defName>MS_UpdateNotice_1_2_20</defName>
+    <label>Version log</label>
+    <version>1.2.20</version>
+    <sections>
+      <li>
+        <heading>&lt;color=#6FA8FF&gt;Compatibility&lt;/color&gt;</heading>
+        <entries>
+          <li>Added compatibility with QualityBuilder.</li>
+          <li>Improved how the cosmic mech gestator loads its recipes.</li>
+        </entries>
+      </li>
+      <li>
+        <heading>&lt;color=#78D06B&gt;Experience improvements&lt;/color&gt;</heading>
+        <entries>
+          <li>Right-click Quick food setup on a supply shelf to choose a food policy from the current game.</li>
+        </entries>
+      </li>
+    </sections>
+  </MagicStorage.UpdateNoticeDef>
+  <MagicStorage.UpdateNoticeDef>
+    <defName>MS_UpdateNotice_1_2_19</defName>
+    <label>Version log</label>
+    <version>1.2.19</version>
+    <sections>
+      <li>
+        <heading>&lt;color=#78D06B&gt;Experience improvements&lt;/color&gt;</heading>
+        <entries>
+          <li>You can now select a destination on the world map and form a caravan via magic storage.</li>
+          <li>Improved compatibility when both a local copy and a Steam Workshop copy of the same mod are installed.</li>
+        </entries>
+      </li>
+    </sections>
+  </MagicStorage.UpdateNoticeDef>
+  <MagicStorage.UpdateNoticeDef>
+    <defName>MS_UpdateNotice_1_2_18</defName>
+    <label>Version log</label>
+    <version>1.2.18</version>
+    <sections>
+      <li>
+        <heading>&lt;color=#6FA8FF&gt;Compatibility&lt;/color&gt;</heading>
+        <entries>
+          <li>Added remote outpost storage access for Dream's Outposts Expanded. Requires Basic Magic Storage and Fabrication.</li>
+        </entries>
+      </li>
+    </sections>
+  </MagicStorage.UpdateNoticeDef>
+  <MagicStorage.UpdateNoticeDef>
+    <defName>MS_UpdateNotice_1_2_17</defName>
+    <label>Version log</label>
+    <version>1.2.17</version>
+    <sections>
+      <li>
+        <heading>&lt;color=#BB88FF&gt;Content update&lt;/color&gt;</heading>
+        <entries>
+          <li>The storage core item list now has an Install button for uninstalled buildings, allowing you to place them directly within range of a construction supply unit.</li>
+        </entries>
+      </li>
+      <li>
+        <heading>&lt;color=#78D06B&gt;Experience improvements&lt;/color&gt;</heading>
+        <entries>
+          <li>The storage core window now remembers its filter rule modes when you close it.</li>
+        </entries>
+      </li>
+    </sections>
+  </MagicStorage.UpdateNoticeDef>
+  <MagicStorage.UpdateNoticeDef>
     <defName>MS_UpdateNotice_1_2_16</defName>
     <label>Version log</label>
     <version>1.2.16</version>

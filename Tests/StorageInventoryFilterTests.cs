@@ -44,9 +44,10 @@ internal static class StorageInventoryFilterTests
         Equal(StorageInventoryFilterMode.Exclude, c.Mode, "opposite mouse button changes mode");
         c.Toggle(false);
         Equal(StorageInventoryFilterMode.Include, c.Mode, "switch back to whitelist");
-        Equal(true, StorageInventoryFilters.Allows(new Thing { Inner = weapon }, options), "custom filter handles minified contents");
+        var minifiedWeapon = new Thing { def = new ThingDef(), Inner = weapon };
+        Equal(true, StorageInventoryFilters.Allows(minifiedWeapon, options), "custom filter handles minified contents");
         c.Toggle(false); b.Toggle(false);
-        Equal(true, StorageInventoryFilters.Allows(new Thing { Inner = weapon }, options), "category filter handles minified contents");
+        Equal(true, StorageInventoryFilters.Allows(minifiedWeapon, options), "category filter handles minified contents");
         Equal(false, StorageInventoryFilters.Allows(new Thing { def = gun, Quality = 0 },
             new[] { new StorageInventoryFilterOption(rule) { Mode = StorageInventoryFilterMode.Include } }), "custom rule uses individual quality");
         Equal(true, StorageInventoryFilters.CanGroup(meal, new Thing { def = food }, new StorageInventoryRule[0]), "same source without rule differences can group");

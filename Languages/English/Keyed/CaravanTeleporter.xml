@@ -2,6 +2,8 @@
 <LanguageData>
   <MS_Caravan_Open>Form caravan</MS_Caravan_Open>
   <MS_Caravan_WorldOpen>Form magic storage caravan</MS_Caravan_WorldOpen>
+  <MS_Caravan_WorldSend>Send caravan via magic storage</MS_Caravan_WorldSend>
+  <MS_Caravan_NoDeparturePoint>No reachable colony has an available caravan teleporter.</MS_Caravan_NoDeparturePoint>
   <MS_Caravan_NoTeleporter>This network has no caravan teleporter.</MS_Caravan_NoTeleporter>
   <MS_Caravan_CorePosition>Storage core position: ({0}, {1})</MS_Caravan_CorePosition>
   <MS_Caravan_OpenDesc>Choose caravan members and supplies from the connected magic storage network. The caravan departs immediately after confirmation.</MS_Caravan_OpenDesc>
