@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MS_CoreResize>切换尺寸</MS_CoreResize>
+  <MS_CoreResizeDesc>切换为{0}。切换后，未与核心相连的设备将断网。</MS_CoreResizeDesc>
+  <MS_CoreExpand>向{0}扩展至 3×3</MS_CoreExpand>
+  <MS_CoreKeep>保留{0}的 2×2 区域</MS_CoreKeep>
+  <MS_CoreCornerNW>左上方</MS_CoreCornerNW>
+  <MS_CoreCornerNE>右上方</MS_CoreCornerNE>
+  <MS_CoreCornerSW>左下方</MS_CoreCornerSW>
+  <MS_CoreCornerSE>右下方</MS_CoreCornerSE>
+  <MS_CoreResizeTitle>切换存储核心尺寸</MS_CoreResizeTitle>
+  <MS_CoreResizeWarning>此操作具有一定风险，建议先保存游戏后再尝试</MS_CoreResizeWarning>
+  <MS_CoreResizeConfirm>确定</MS_CoreResizeConfirm>
+  <MS_CoreResizeBusy>核心正在使用中或已指定其他操作</MS_CoreResizeBusy>
+  <MS_CoreResizeComps>两种尺寸的核心组件不兼容</MS_CoreResizeComps>
+  <MS_CoreResizeFailed>切换核心尺寸失败，请检查核心和存储网络。</MS_CoreResizeFailed>
+</LanguageData>

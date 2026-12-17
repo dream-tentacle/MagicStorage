@@ -14,16 +14,17 @@ namespace MagicStorage
     public sealed class CompStorageNode : ThingComp
     {
         public StorageNetwork Network { get; internal set; }
+        internal bool ChangingFootprint;
 
         public override void PostSpawnSetup(bool respawningAfterLoad)
         {
             base.PostSpawnSetup(respawningAfterLoad);
-            parent.Map.GetComponent<MapComponent_StorageNetworks>().Register(this);
+            if (!ChangingFootprint) parent.Map.GetComponent<MapComponent_StorageNetworks>().Register(this);
         }
 
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
-            map.GetComponent<MapComponent_StorageNetworks>().Unregister(this);
+            if (!ChangingFootprint) map.GetComponent<MapComponent_StorageNetworks>().Unregister(this);
             base.PostDeSpawn(map, mode);
         }
 

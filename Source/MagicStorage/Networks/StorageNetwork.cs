@@ -16,6 +16,7 @@ namespace MagicStorage
         private readonly Dictionary<ThingDef, long> counts = new Dictionary<ThingDef, long>();
         private bool current;
         private bool transferring;
+        internal bool Transferring => transferring;
         private readonly StorageIncomingReservations incoming;
         private readonly StorageOutgoingReservations outgoing;
         private readonly HashSet<Thing> nodes = new HashSet<Thing>();

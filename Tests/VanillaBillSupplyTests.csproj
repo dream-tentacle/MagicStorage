@@ -10,6 +10,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="VanillaBillSupplyStubs.cs" />
+    <Compile Include="..\Source\MagicStorage\Compatibility\IsekaiForgeSupply.cs" />
+    <Compile Include="..\Source\MagicStorage\Crafting\FacilitySupply.cs" />
     <Compile Include="VanillaBillSupplyTests.cs" />
     <Compile Include="..\Source\MagicStorage\StoredFilterGuard.cs" />
     <Compile Include="..\Source\MagicStorage\Compatibility\IStorageCompatibility.cs" />

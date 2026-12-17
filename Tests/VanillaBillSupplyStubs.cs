@@ -10,13 +10,19 @@ using Verse.AI;
 
 namespace HarmonyLib
 {
+    public class CodeInstruction
+    {
+        public CodeInstruction(System.Reflection.Emit.OpCode code) {}
+        public bool Calls(MethodInfo method) => false;
+        public static CodeInstruction Call(Type type, string name) => new CodeInstruction(System.Reflection.Emit.OpCodes.Call);
+    }
     public static class Priority { public const int Last = 0; }
     public class HarmonyMethod { public int priority; public HarmonyMethod(Type type, string name) { } }
     public class Harmony
     {
         public Harmony(string id) { }
         public void Patch(MethodInfo target, HarmonyMethod prefix = null, HarmonyMethod postfix = null,
-            HarmonyMethod finalizer = null) { if (target == null) throw new Exception("Missing fixture patch target"); }
+            HarmonyMethod finalizer = null, HarmonyMethod transpiler = null) { if (target == null) throw new Exception("Missing fixture patch target"); }
     }
     public static class AccessTools
     {
@@ -29,7 +35,12 @@ namespace HarmonyLib
 }
 namespace Verse
 {
-    public struct ThingCount { }
+    public struct ThingCount
+    {
+        public Thing Thing;
+        public int Count;
+        public ThingCount(Thing thing, int count) { Thing = thing; Count = count; }
+    }
     public sealed class StaticConstructorOnStartupAttribute : Attribute { }
     public interface IExposable { void ExposeData(); }
     public interface IThingHolder { }
@@ -46,6 +57,10 @@ namespace Verse
         public int x, z;
         public IntVec3(int x, int z) { this.x = x; this.z = z; }
         public static readonly IntVec3 Invalid = new IntVec3(-1000, -1000);
+        public bool IsValid => this != Invalid;
+        public object GetRegion(Map map) => map;
+        public bool Standable(Map map) => true;
+        public bool IsForbidden(Pawn pawn) => false;
         public int DistanceToSquared(IntVec3 other) => (x-other.x)*(x-other.x)+(z-other.z)*(z-other.z);
         public bool InBounds(Map map) => x >= 0 && z >= 0;
         public bool Fogged(Map map) => map.Fog.Contains(this);
@@ -85,6 +100,8 @@ namespace Verse
         public float GetStatValue(object stat) => def.Potency;
         public ThingDef def = new ThingDef();
         public int thingIDNumber;
+        public object FacilityComp;
+        public T TryGetComp<T>() where T : class => FacilityComp as T;
         public int stackCount = 1;
         public string variant;
         public bool Spawned, Destroyed, Forbidden, Burning;
@@ -94,6 +111,8 @@ namespace Verse
         public Faction Faction = Faction.OfPlayer;
         public bool IsForbidden(Pawn pawn) => Forbidden;
         public bool IsForbidden(Faction faction) => Forbidden;
+        public bool InStorage = true;
+        public bool IsInValidStorage() => InStorage;
         public bool IsBurning() => Burning;
         public bool CanStackWith(Thing other) => !Destroyed && !other.Destroyed && other.def == def && other.variant == variant;
         public void DeSpawn() { Map?.Ground.Remove(this); Spawned = false; }
@@ -180,11 +199,20 @@ namespace Verse
         public ThingCountClass(Thing item, int count) { thing = item; Count = count; }
     }
     public class FloatMenuOption { }
-    public enum ThingRequestGroup { HaulableEver }
+    public enum ThingRequestGroup { HaulableEver, FoodSourceNotPlantOrTree }
+    public static class GenRadial
+    {
+        public static IEnumerable<IntVec3> RadialCellsAround(IntVec3 cell, float radius, bool center)
+        { yield return new IntVec3(cell.x + 1, cell.z); }
+        public static float GetStatValueAbstract(this ThingDef def, object stat) => def.Potency;
+        public static bool Includes(this ThingRequestGroup group, ThingDef def) => def.Potency > 0;
+        public static bool NullOrEmpty<T>(this List<T> list) => list == null || list.Count == 0;
+    }
     public class ListerThings
     {
         private readonly Map map;
         public ListerThings(Map map) { this.map = map; }
+        public List<Thing> ThingsOfDef(ThingDef def) => map.Ground.Where(t => t.def == def).ToList();
         public List<Thing> ThingsInGroup(ThingRequestGroup group) => map.Ground;
     }
     public class Map : IThingHolder
@@ -290,7 +318,44 @@ namespace RimWorld
     public class Recipe_Surgery { }
     public class Recipe_ExecuteByCut { }
     public class Recipe_RemoveBodyPart { }
-    public static class StatDefOf { public static object MedicalPotency; }
+    public static class StatDefOf { public static object MedicalPotency, Nutrition; }
+    public static class ThingDefOf { public static ThingDef Wort = new ThingDef(); }
+    public enum SubcoreScannerState { WaitingForIngredients }
+    public enum BiosculpterPodState { LoadingNutrition }
+    public class Building_SubcoreScanner : Building
+    {
+        public SubcoreScannerState State;
+        public ThingDef Required;
+        public int GetRequiredCountOf(ThingDef def) => def == Required ? 3 : 0;
+        public bool CanAcceptIngredient(Thing item) => item.def == Required;
+    }
+    public class Building_GrowthVat : Building
+    {
+        public float NutritionNeeded;
+        public bool Allow;
+        public bool CanAcceptNutrition(Thing item) => Allow;
+    }
+    public class CompBiosculpterPod
+    {
+        public Thing parent;
+        public bool PowerOn;
+        public BiosculpterPodState State;
+        public float RequiredNutritionRemaining;
+        public bool CanAcceptNutrition(Thing item) => true;
+    }
+    public class CompAtomizer
+    {
+        public int SpaceLeft;
+        public CompAtomizer Props => this;
+        public ThingDef thingDef;
+    }
+    public class Building_FermentingBarrel : Building { public bool Fermented; public int SpaceLeftForWort; }
+    public class WorkGiver_HaulToSubcoreScanner { public void FindIngredients() {} }
+    public class WorkGiver_HaulToGrowthVat { public void FindNutrition() {} }
+    public class WorkGiver_HaulToBiosculpterPod { public void FindNutrition() {} }
+    public class WorkGiver_FillFermentingBarrel { public void FindWort() {} }
+    public class WorkGiver_HaulToAtomizer { public void HasJobOnThing() {} public void JobOnThing() {} }
+    public class JobDriver_FillFermentingBarrel : JobDriver_DoBill { }
     public class MedicalCareCategory
     {
         public float MaxPotency;
@@ -343,13 +408,18 @@ namespace RimWorld
     public class WorkGiver_DoBill
     {
         public static MedicalCareCategory GetMedicalCareCategory(Pawn patient) => new MedicalCareCategory { MaxPotency = patient.MaxMedicinePotency };
+        private static IntVec3 GetBillGiverRootCell(Thing giver, Pawn pawn) => giver.Position;
         private static bool TryFindBestBillIngredients() => false;
         internal static Predicate<List<Thing>> Choose;
         private static bool TryFindBestBillIngredientsInSet(List<Thing> available, Bill bill, List<ThingCount> chosen,
             IntVec3 rootCell, bool sorted, List<IngredientCount> missing) => Choose(available);
         public static Job TryStartNewDoBillJob() => null;
     }
-    public static class JobDefOf { public static readonly JobDef DoBill = new JobDef { driverClass = typeof(JobDriver_DoBill) }; }
+    public static class JobDefOf
+    {
+        public static readonly JobDef DoBill = new JobDef { driverClass = typeof(JobDriver_DoBill) };
+        public static readonly JobDef HaulToContainer = new JobDef(), HaulToAtomizer = new JobDef(), FillFermentingBarrel = new JobDef();
+    }
 }
 namespace Verse.AI
 {
@@ -358,7 +428,8 @@ namespace Verse.AI
     {
         public JobDef def = RimWorld.JobDefOf.DoBill;
         public RimWorld.Bill bill;
-        public LocalTargetInfo targetA;
+        public LocalTargetInfo targetA, targetB;
+        public int count;
         public List<LocalTargetInfo> targetQueueB = new List<LocalTargetInfo>();
         public List<int> countQueue = new List<int>();
         public List<ThingCountClass> placedThings;
@@ -367,11 +438,14 @@ namespace Verse.AI
         public void ExposeData() { }
     }
     public class JobDriver { public Pawn pawn; public Job job; }
+    public class JobDriver_HaulToContainer : JobDriver_DoBill { }
+    public class JobDriver_HaulToAtomizer : JobDriver_DoBill { }
     public class JobDriver_DoBill : JobDriver { public bool TryMakePreToilReservations(bool error) => true; }
     public static class Toils_JobTransforms
     { private static IEnumerable<IntVec3> IngredientPlaceCellsInOrder(Thing table) => table is RimWorld.Building_WorkTable workTable ? workTable.Cells : new List<IntVec3> { table.Position, new IntVec3(table.Position.x + 1, table.Position.z) }; }
     public static class HaulAIUtility
     {
+        public static void FindFixedIngredientCount() {}
         public static void UpdateJobWithPlacedThings(Job job, Thing item, int count)
         { if (job.placedThings == null) job.placedThings = new List<ThingCountClass>(); job.placedThings.Add(new ThingCountClass(item,count)); }
     }
@@ -402,7 +476,7 @@ namespace Fortified
 namespace MagicStorage
 {
     internal static class MagicStorageMod { internal static readonly MagicStorageSettings Settings = new MagicStorageSettings(); }
-    internal sealed class MagicStorageSettings { public bool ShowProductionOutputBeams = true; }
+    internal sealed class MagicStorageSettings { public bool ShowProductionOutputBeams = true, PreferProductionNetwork; }
     public sealed class Building_CosmicMechGestator : RimWorld.Building_MechGestator { }
     public class CompStorageNode { public StorageNetwork Network; public Thing parent; }
     public class Inventory { public ThingOwner Contents; public void RefreshStack(Thing item) { } }
@@ -429,6 +503,7 @@ namespace MagicStorage
             int moved = StorageTransfer.Move(item.holdingOwner,destination,item,count,Core.Map,Core.Position,out received,false);
             Claims.Remove(owner); return new StorageTransferResult(count,moved,StorageFailure.None);
         }
+        public void GetStacks(ThingDef def, List<Thing> result) => GetMatchingStacks(d => d == def, result);
         public void GetMatchingStacks(Predicate<ThingDef> filter,List<Thing> result)
         { foreach (var unit in Units) foreach (var item in unit.Inventory.Contents) if (filter(item.def)) result.Add(item); }
     }

@@ -24,10 +24,10 @@ namespace MagicStorage
         private static readonly FieldInfo writeStuffField = AccessTools.Field(typeof(Designator_Build), "writeStuff");
         private static readonly MethodInfo checkCanInteract = AccessTools.Method(typeof(Designator), "CheckCanInteract");
 
-        // First so this fix is not preempted: in Harmony a prefix that returns false stops every
-        // later prefix from running, so a lower priority could be silently bypassed.
+        // The count mod must mark the click before our replacement opens its menu.
         private static readonly HarmonyMethod prefixPatch =
-            new HarmonyMethod(typeof(StorageBuildMaterialPatches), nameof(UseStoredMaterials)) { priority = Priority.First };
+            new HarmonyMethod(typeof(StorageBuildMaterialPatches), nameof(UseStoredMaterials))
+            { priority = Priority.First, after = new[] { "bp.show.buildable.material.count" } };
         private static readonly HarmonyMethod transpilerPatch =
             new HarmonyMethod(typeof(StorageBuildMaterialPatches), nameof(IncludeStoredMaterials)) { priority = Priority.First };
 
@@ -65,6 +65,7 @@ namespace MagicStorage
                 if (!CanInteract(__instance)) return true;
 
                 if (!(__instance.PlacingDef is ThingDef building) || !building.MadeFromStuff) return true;
+                if (BetterArchitectCompatibility.HasSelectedMaterial(building)) return true;
                 Map map = __instance.Map;
                 if (map == null) return true;
 
@@ -224,13 +225,43 @@ namespace MagicStorage
         private static int MaterialCountForBuild(ListerThings lister, ThingDef def) =>
             MagicStorageMod.Settings.AllowAllMaterials ? 1 : ThingsOfDefForBuild(lister, def).Count;
 
+        // Restrict optional menu integrations to a single, read-only presence test.
+        internal static void PatchMaterialQuery(Harmony harmony, Type type, string name)
+        {
+            var method = AccessTools.Method(type, name);
+            if (method == null)
+            {
+                Log.Warning("[MagicStorage] Missing material menu method: " + type.FullName + "." + name);
+                return;
+            }
+            harmony.Patch(method, transpiler: new HarmonyMethod(typeof(StorageBuildMaterialPatches), nameof(MenuPresence)));
+        }
+
+        private static IEnumerable<CodeInstruction> MenuPresence(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
+        {
+            var code = instructions.ToList();
+            var query = AccessTools.Method(typeof(ListerThings), nameof(ListerThings.ThingsOfDef), new[] { typeof(ThingDef) });
+            int index = code.FindIndex(c => c.Calls(query));
+            int next = index + 1;
+            while (next < code.Count && code[next].opcode == OpCodes.Nop) next++;
+            if (index >= 0 && index == code.FindLastIndex(c => c.Calls(query)) && next < code.Count &&
+                (code[next].Calls(AccessTools.PropertyGetter(typeof(List<Thing>), "Count")) ||
+                 (code[next].opcode == OpCodes.Call && code[next].operand is MethodInfo test &&
+                  test.Name == "Any" && test.ReturnType == typeof(bool) && test.GetParameters().Length == 1)))
+            {
+                code[index].opcode = OpCodes.Call;
+                code[index].operand = AccessTools.Method(typeof(StorageBuildMaterialPatches), nameof(ThingsOfDefForBuild));
+            }
+            else Log.Warning("[MagicStorage] Leaving changed material menu untouched: " + __originalMethod);
+            return code;
+        }
+
         private static List<Thing> ThingsOfDefForBuild(ListerThings lister, ThingDef def)
         {
             List<Thing> ground = lister.ThingsOfDef(def);
             if (ground.Count > 0) return ground;
 
-            // Designator.Map also resolves Find.CurrentMap. This replacement is confined
-            // to ProcessInput; ordinary map queries must never expose container contents.
+            // Only the current map's material menus may see container contents.
             Map map = Find.CurrentMap;
             if (map == null || !ReferenceEquals(lister, map.listerThings)) return ground;
             var manager = map.GetComponent<MapComponent_StorageNetworks>();
@@ -244,7 +275,7 @@ namespace MagicStorage
                 Thing stored = unit.Inventory.StackAt(def, 0);
                 if (stored == null || stored.Destroyed || stored.stackCount <= 0 ||
                     stored.holdingOwner != unit.Inventory.Contents) continue;
-                // The guarded call site only checks Count. One real stack establishes
+                // The guarded call site only checks Count or Any. One real stack establishes
                 // presence without copying the inventory or altering the map's own list.
                 return new List<Thing> { stored };
             }

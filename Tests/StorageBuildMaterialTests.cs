@@ -7,6 +7,8 @@ using HarmonyLib;
 using MagicStorage;
 using RimWorld;
 using Verse;
+using ShowBuildableMaterialCount;
+using Floors = BetterArchitect.ArchitectCategoryTab_DesignationTabOnGUI_Patch;
 
 internal static class StorageBuildMaterialTests
 {
@@ -34,7 +36,12 @@ internal static class StorageBuildMaterialTests
             return item;
         }
         internal Designator_Build Open()
-        { var build = new Designator_Build(); build.ProcessInput(new UnityEngine.Event()); return build; }
+        {
+            var build = new Designator_Build();
+            Find.WindowStack.OnAdd = menu => build.Options.AddRange(menu.Options.Select(o => o.Item));
+            build.ProcessInput(new UnityEngine.Event());
+            return build;
+        }
     }
 
     public static int Main()
@@ -43,7 +50,7 @@ internal static class StorageBuildMaterialTests
         {
             RuntimeHelpers.RunClassConstructor(typeof(StorageBuildMaterialPatches).TypeHandle);
             Equal(0, Log.Errors.Count, "production patch matched the native-shaped call site");
-            StoredAndGround(); Eligibility(); NativeRules(); AllMaterials(); GuardedRewrite();
+            StoredAndGround(); Eligibility(); NativeRules(); AllMaterials(); MenuCompatibility(); GuardedRewrite();
             Console.WriteLine("PASS: " + checks + " build material assertions (production Harmony transpiler executed; game UI and inventory boundaries stubbed).");
             return 0;
         }
@@ -154,6 +161,39 @@ internal static class StorageBuildMaterialTests
             MagicStorageMod.Settings.AllowAllMaterials = false;
             DefDatabase<ThingDef>.AllDefsListForReading.Clear();
         }
+    }
+
+    private static void MenuCompatibility()
+    {
+        var f = new Fixture();
+        var harmony = new Harmony("fixture.materialmenus");
+        new BetterArchitectCompatibility().Apply(harmony);
+        new ShowBuildableMaterialCountCompatibility().Apply(harmony);
+        new Harmony("bp.show.buildable.material.count").Patch(
+            AccessTools.Method(typeof(Designator_Build), "ProcessInput"),
+            prefix: new HarmonyMethod(typeof(Buildables), "Prefix"));
+        Equal(0, Log.Errors.Count, "optional menu queries match");
+        Equal(false, Floors.PopulateMaterials(f.Material), "missing floor material stays hidden");
+        f.Store(f.Unit, f.Material, 8);
+        f.Map.resourceCounter.AllCountedAmounts[f.Material] = 8;
+        Equal(true, Floors.PopulateMaterials(f.Material), "stored floor material via Any");
+        Equal(true, Floors.GetStuffFrom(f.Material), "stored material via Count");
+        Equal(8, Buildables.doBuildable(f.Material), "storage-only resource count");
+        Equal(0, f.Map.listerThings.ThingsOfDef(f.Material).Count, "no global material injection");
+        f.Map.listerThings.ByDef[f.Material] = new List<Thing> { new Thing { def = f.Material } };
+        f.Map.resourceCounter.AllCountedAmounts[f.Material] = 9;
+        Equal(9, Buildables.doBuildable(f.Material), "mixed inventory counted once");
+        MagicStorageMod.Settings.ForceCompatBuildMaterials = true;
+        bool marked = false;
+        Find.WindowStack.OnAdd = menu => marked = Buildables.Clicked;
+        new Designator_Build().ProcessInput(new UnityEngine.Event());
+        Equal(true, marked, "count mod prefix runs before forced menu opens");
+        BetterArchitect.Designator_Build_ProcessInput_Transpiler.shouldSkipFloatMenu = true;
+        Floors.selectedMaterial = new BetterArchitect.MaterialInfo { def = f.Material };
+        marked = false;
+        new Designator_Build().ProcessInput(new UnityEngine.Event());
+        Equal(false, marked, "floor selection passes through the forced menu");
+        MagicStorageMod.Settings.ForceCompatBuildMaterials = false;
     }
 
     private static void GuardedRewrite()

@@ -309,6 +309,15 @@ internal static class VanillaBillSupplyTests
         Check(70, 120, true, "warehouse");
         Check(70, 40, true, "warehouse,mixed");
         Check(70, 20, false, "warehouse,mixed");
+        MagicStorageMod.Settings.PreferProductionNetwork = true;
+        try
+        {
+            Check(200, 120, true, "warehouse");
+            Check(200, 80, true, "warehouse,ground");
+            Check(70, 40, true, "warehouse,ground,mixed");
+            Check(70, 20, false, "warehouse,ground,mixed");
+        }
+        finally { MagicStorageMod.Settings.PreferProductionNetwork = false; }
 
         void Check(int groundCount, int stockCount, bool expected, string attempts)
         {
@@ -316,15 +325,10 @@ internal static class VanillaBillSupplyTests
             var stock = f.Stock(stockCount);
             var first = new Thing { stackCount = 10 };
             var ground = new List<Thing> { first };
-            object[] begin = { f.Bill, f.Pawn, f.Table, null };
-            Call("BeginSearch", begin);
+            bool prefer = MagicStorageMod.Settings.PreferProductionNetwork;
+            object[] begin = { f.Bill, f.Pawn, f.Table, new List<ThingCount>(), null, false };
             try
             {
-                Call("RememberGround", new object[] { f.Bill, ground, f.Table.Position });
-                ground.Add(new Thing { stackCount = groundCount - 10 });
-                Call("RememberGround", new object[] { f.Bill, ground, f.Table.Position });
-                bool groundEnough = ground.Sum(t => t.stackCount) >= 100;
-                ground.Clear(); // Native traversal releases its candidate buffer.
                 var calls = new List<string>();
                 WorkGiver_DoBill.Choose = candidates =>
                 {
@@ -334,13 +338,25 @@ internal static class VanillaBillSupplyTests
                 };
                 int stockChecks = 0;
                 f.Bill.Filter = item => { stockChecks++; return true; };
-                object[] args = { f.Bill, f.Pawn, f.Table, null, null, begin[3], groundEnough };
+                bool runNative = (bool)Call("SearchPreferredSource", begin);
+                bool success = (bool)begin[5];
+                if (runNative)
+                {
+                    if (prefer) calls.Add("ground");
+                    Call("RememberGround", new object[] { f.Bill, ground, f.Table.Position });
+                    ground.Add(new Thing { stackCount = groundCount - 10 });
+                    Call("RememberGround", new object[] { f.Bill, ground, f.Table.Position });
+                    success = ground.Sum(t => t.stackCount) >= 100;
+                    ground.Clear();
+                }
+                object[] args = { f.Bill, f.Pawn, f.Table, null, null, begin[4], success };
                 Call("TryStorageFallback", args);
                 Equal(expected, (bool)args[6], "whole bill availability");
                 Equal(attempts, string.Join(",", calls), "source order and early success");
-                Equal(!groundEnough, stockChecks > 0, "stock queried only after ground failure");
+                Equal(prefer || groundCount < 100, stockChecks > 0, "network queried when needed");
+                Equal(stockCount, f.StockCount, "selection does not withdraw");
             }
-            finally { Call("EndSearch", new[] { begin[3], null }); }
+            finally { Call("EndSearch", new[] { begin[4], null }); }
         }
     }
 
@@ -658,10 +674,155 @@ internal static class VanillaBillSupplyTests
         Equal(false, VanillaBillStorage.Supports(bill, f.Pawn, cosmic), "cosmic gestator keeps its own supply path");
     }
 
+    private static void FacilityJobs()
+    {
+        var f = new Fixture();
+        ThingCount Find(Thing target) => (ThingCount)typeof(FacilitySupply)
+            .GetMethod("Find", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { f.Pawn, target });
+        bool Prepare(Job pending)
+        {
+            var args = new object[] { new JobDriver { job = pending, pawn = f.Pawn }, true };
+            typeof(FacilitySupply).GetMethod("Prepare", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, args);
+            return (bool)args[1];
+        }
+        var scanner = new Building_SubcoreScanner { Map = f.Map, Spawned = true, Required = f.Steel };
+        var stock = f.Stock(10);
+        f.Network.HasProductionOutputPort = false;
+        Equal(null, Find(scanner).Thing, "scanner needs a port");
+        f.Network.HasProductionOutputPort = true;
+        Equal(3, Find(scanner).Count, "scanner caps deficit");
+        var job = new Job { def = JobDefOf.HaulToContainer, targetA = stock, targetB = scanner, count = 3 };
+        f.Pawn.Reserve(stock, job, 1, -1, null, false);
+        Equal(true, Prepare(job), "queued job remains valid");
+        Equal(10, f.StockCount, "no withdrawal during search or queueing");
+        f.Pawn.CurJob = job;
+        Equal(true, Prepare(job), "scanner collection");
+        Equal(7, f.StockCount, "scanner split");
+        Equal(true, job.targetA.Thing.Spawned, "native pickup targets a spawned stack");
+        Equal(false, f.Map.reservationManager.ReservedBy(stock, f.Pawn, job), "split releases remainder");
+        Equal(true, Prepare(job), "second reservation uses native job");
+        Equal(10, f.Total, "no duplication");
+        Equal(7, f.StockCount, "no second withdrawal");
+
+        f = new Fixture();
+        var vat = new Building_GrowthVat { Map = f.Map, Spawned = true, NutritionNeeded = 3.1f };
+        f.Stock(20, new ThingDef { Potency = 0.5f });
+        Equal(null, Find(vat).Thing, "vat respects filter");
+        vat.Allow = true;
+        Equal(7, Find(vat).Count, "vat nutrition rounds up");
+        vat.NutritionNeeded = 2.5f;
+        Equal(null, Find(vat).Thing, "do not displace selected embryo");
+        var pod = new CompBiosculpterPod { parent = f.Table, RequiredNutritionRemaining = 1.5f };
+        f.Table.FacilityComp = pod;
+        Equal(null, Find(f.Table).Thing, "unpowered pod");
+        pod.PowerOn = true;
+        Equal(3, Find(f.Table).Count, "pod nutrition");
+
+        f = new Fixture();
+        var barrel = new Building_FermentingBarrel { Map = f.Map, Spawned = true, SpaceLeftForWort = 4 };
+        var wort = f.Stock(9, ThingDefOf.Wort);
+        Equal(4, Find(barrel).Count, "wort capacity");
+        var localWort = new Thing { def = ThingDefOf.Wort };
+        var chooseWort = typeof(FacilitySupply).GetMethod("FindWort", BindingFlags.Static | BindingFlags.NonPublic);
+        object[] sources = { f.Pawn, barrel, localWort };
+        chooseWort.Invoke(null, sources);
+        Equal(localWort, sources[2], "facility defaults to ground");
+        MagicStorageMod.Settings.PreferProductionNetwork = true;
+        try
+        {
+            chooseWort.Invoke(null, sources);
+            Equal(wort, sources[2], "facility prefers network");
+            sources[2] = localWort;
+            f.Manager.Networks.Clear();
+            chooseWort.Invoke(null, sources);
+            Equal(localWort, sources[2], "facility retains local source without network");
+            f.Manager.Networks.Add(f.Network);
+        }
+        finally { MagicStorageMod.Settings.PreferProductionNetwork = false; }
+        job = new Job { def = JobDefOf.FillFermentingBarrel, targetA = barrel, targetB = wort };
+        f.Pawn.CurJob = job;
+        f.Pawn.Reserve(wort, job, 1, -1, null, false);
+        GenSpawn.AfterSpawn = _ => f.Pawn.CurJob = null;
+        Equal(false, Prepare(job), "interrupted wort spawn");
+        Equal(9, f.StockCount, "interruption restores wort");
+        Equal(9, f.Total, "no duplicate after rollback");
+
+        f = new Fixture();
+        f.Table.FacilityComp = new CompAtomizer { thingDef = f.Steel, SpaceLeft = 2 };
+        stock = f.Stock(6);
+        Equal(2, Find(f.Table).Count, "atomizer capacity");
+        job = new Job { def = JobDefOf.HaulToAtomizer, targetA = f.Table, count = 2 };
+        job.targetQueueB.Add(stock);
+        f.Pawn.CurJob = job;
+        Equal(false, Prepare(job), "atomizer requires source reservation");
+        f.Pawn.Reserve(stock, job, 1, -1, null, false);
+        Equal(true, Prepare(job), "atomizer queue");
+        Equal(true, job.targetQueueB[0].Thing.Spawned, "atomizer has physical pickup");
+        Equal(4, f.StockCount, "atomizer withdrawn once");
+    }
+
+    private static void ForgeSupply()
+    {
+        Thing Local(Fixture f, ThingDef def, int count)
+        {
+            var item = new Thing { Map = f.Map, Spawned = true, def = def, stackCount = count };
+            f.Map.Ground.Add(item);
+            return item;
+        }
+        void Check(bool prefer, int ground, int stored, bool success, int left)
+        {
+            MagicStorageMod.Settings.PreferProductionNetwork = prefer;
+            var f = new Fixture();
+            f.Stock(stored);
+            Local(f, f.Steel, ground);
+            Equal(ground + stored, IsekaiForgeSupply.Count(f.Map, f.Steel), "forge display");
+            Equal(success, IsekaiForgeSupply.Pay(f.Map, new Dictionary<ThingDef, int> { [f.Steel] = 100 }), "forge payment");
+            Equal(left, f.StockCount, "forge source priority");
+            Equal(ground + stored - (success ? 100 : 0), f.Total, "forge exact payment");
+            Equal(0, f.Network.Claims.Count, "forge releases reservations");
+        }
+        try
+        {
+            Check(false, 110, 120, true, 120);
+            Check(true, 110, 120, true, 20);
+            Check(true, 200, 80, true, 80);
+            Check(false, 80, 120, true, 20);
+            Check(true, 60, 70, true, 0);
+            Check(false, 60, 70, true, 30);
+            Check(true, 40, 50, false, 50);
+            var f = new Fixture();
+            var gear = f.Stock(1, new ThingDef());
+            var core = new ThingDef();
+            var steel = f.Stock(40);
+            Local(f, f.Steel, 40);
+            Local(f, core, 1);
+            Local(f, core, 2).InStorage = false;
+            Local(f, core, 2).Forbidden = true;
+            Equal(1, IsekaiForgeSupply.Count(f.Map, core), "forge ignores forbidden and loose items");
+            var needs = new Dictionary<ThingDef, int> { [f.Steel] = 40, [core] = 2 };
+            Equal(false, IsekaiForgeSupply.Pay(f.Map, needs), "missing secondary ingredient");
+            Equal(80, IsekaiForgeSupply.Count(f.Map, f.Steel), "no partial charge");
+            needs[core] = 1;
+            Equal(true, IsekaiForgeSupply.Pay(f.Map, needs), "complete local recipe");
+            Equal(40, steel.stackCount, "whole recipe beats per-material preference");
+            f.Network.ReserveOutgoing(new object(), steel, 12);
+            Equal(28, IsekaiForgeSupply.Count(f.Map, f.Steel), "reserved quantity excluded");
+            Equal(1, IsekaiForgeSupply.Available(f.Map, gear, f.Network), "gear stays in storage");
+            f.Network.ReserveOutgoing(new object(), gear, 1);
+            Equal(0, IsekaiForgeSupply.Available(f.Map, gear, f.Network), "claimed equipment blocked");
+            f.Network.HasProductionOutputPort = false;
+            Equal(false, IsekaiForgeSupply.Active(f.Map), "no port leaves original forge active");
+            Equal(0, IsekaiForgeSupply.Count(f.Map, f.Steel), "offline stock hidden");
+        }
+        finally { MagicStorageMod.Settings.PreferProductionNetwork = false; }
+    }
+
     public static int Main()
     {
         try
         {
+            ForgeSupply();
+            FacilityJobs();
             SourcePriority(); CandidateScopeAndPortRules(); NativeJobHandoff(); ContentionAndInvalidation(); ReservationAfterSpawn(); SplitDeliveryAndRollback(); SavedPendingPlan();
             MendAndRecycleSupply(); FortifiedSupply(); ProductionDeliveryBeams(); MedicalSupply(); ThirdPartySurgery(); SurgeryMenuSupply(); GeneralMissingIngredients(); GestatorSupply();
             Console.WriteLine("PASS: " + checks + " production supply assertions (actual supply/transfer code; controlled engine boundary).");

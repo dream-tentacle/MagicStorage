@@ -20,6 +20,7 @@ namespace MagicStorage
             internal SearchScope Previous;
             internal Bill Bill;
             internal List<Thing> Ground;
+            internal List<Thing> Stock;
             internal IntVec3 RootCell;
         }
 
@@ -27,6 +28,8 @@ namespace MagicStorage
             IntVec3 rootCell, bool sorted, List<IngredientCount> missing);
         private static readonly SelectIngredients selectIngredients = (SelectIngredients)AccessTools.Method(
             typeof(WorkGiver_DoBill), "TryFindBestBillIngredientsInSet").CreateDelegate(typeof(SelectIngredients));
+        private static readonly Func<Thing, Pawn, IntVec3> rootCell = (Func<Thing, Pawn, IntVec3>)AccessTools.Method(
+            typeof(WorkGiver_DoBill), "GetBillGiverRootCell").CreateDelegate(typeof(Func<Thing, Pawn, IntVec3>));
         private static readonly ConditionalWeakTable<Job, PlanHolder> plans = new ConditionalWeakTable<Job, PlanHolder>();
         [ThreadStatic] private static SearchScope search;
         private static bool reportedFailure;
@@ -36,7 +39,7 @@ namespace MagicStorage
             var harmony = new Harmony("mjcg.magicstorage.billSupply");
             SurgeryMenuStorage.Apply(harmony);
             harmony.Patch(AccessTools.Method(typeof(WorkGiver_DoBill), "TryFindBestBillIngredients"),
-                prefix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(BeginSearch)),
+                prefix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(SearchPreferredSource)),
                 postfix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(TryStorageFallback)),
                 finalizer: new HarmonyMethod(typeof(VanillaBillStorage), nameof(EndSearch)));
             harmony.Patch(AccessTools.Method(typeof(WorkGiver_DoBill), "TryFindBestBillIngredientsInSet"),
@@ -91,13 +94,38 @@ namespace MagicStorage
             catch (Exception exception) { Report(exception); }
         }
 
+        private static bool SearchPreferredSource(Bill bill, Pawn pawn, Thing billGiver, List<ThingCount> chosen,
+            out SearchScope __state, ref bool __result)
+        {
+            BeginSearch(bill, pawn, billGiver, out __state);
+            if (__state.Bill == null || !MagicStorageMod.Settings.PreferProductionNetwork) return true;
+            try
+            {
+                __state.RootCell = rootCell(billGiver, pawn);
+                if (__state.RootCell.GetRegion(pawn.Map) == null) return true;
+                __state.Stock = CollectIngredients(bill, pawn, billGiver);
+                if (__state.Stock.Count == 0) return true;
+                // Keep failed attempts out of vanilla's chosen and missing ingredient lists.
+                search = null;
+                var selected = new List<ThingCount>();
+                if (!SelectStock(__state, billGiver, selected, null)) return true;
+                chosen.Clear();
+                chosen.AddRange(selected);
+                __result = true;
+                return false;
+            }
+            catch (Exception exception) { Report(exception); return true; }
+            finally { search = __state; }
+        }
+
         private static Exception EndSearch(SearchScope __state, Exception __exception)
         {
             if (__state != null) search = __state.Previous;
             return __exception;
         }
 
-        internal static List<Thing> CollectStock(Map map, Pawn worker, Predicate<ThingDef> defFilter, Predicate<Thing> itemFilter)
+        internal static List<Thing> CollectStock(Map map, Pawn worker, Predicate<ThingDef> defFilter,
+            Predicate<Thing> itemFilter, bool firstOnly = false)
         {
             var result = new List<Thing>();
             var manager = map.GetComponent<MapComponent_StorageNetworks>();
@@ -119,7 +147,10 @@ namespace MagicStorage
                         !item.Destroyed && !item.Spawned && item.stackCount > 0 &&
                         network.AvailableToWithdraw(item) == item.stackCount &&
                         !Forbidden(item, worker) && (worker == null || worker.CanReserve(item)) && itemFilter(item))
+                    {
                         result.Add(item);
+                        if (firstOnly) return result;
+                    }
                 }
             }
             return result;
@@ -139,7 +170,7 @@ namespace MagicStorage
         internal static bool CanSupply(StorageNetwork network, Map map, Pawn pawn) =>
             pawn?.Faction == Faction.OfPlayer && CanSupplyMap(network, map);
 
-        private static bool CanSupplyMap(StorageNetwork network, Map map) =>
+        internal static bool CanSupplyMap(StorageNetwork network, Map map) =>
             network?.CanWork == true && network.HasProductionOutputPort && network.Core != null &&
             network.Core.Spawned && !network.Core.Destroyed && network.Core.Map == map &&
             network.Core.Faction == Faction.OfPlayer;
@@ -159,29 +190,42 @@ namespace MagicStorage
             List<IngredientCount> missingIngredients, SearchScope __state, ref bool __result)
         {
             if (__result || __state?.Ground == null) return;
-            List<Thing> stock;
-            try { stock = CollectStock(billGiver.Map, pawn, bill.IsFixedOrAllowedIngredient, item => AllowsIngredient(bill, item)); }
+            bool triedStock = __state.Stock != null;
+            try { if (!triedStock) __state.Stock = CollectIngredients(bill, pawn, billGiver); }
             catch (Exception exception) { Report(exception); return; }
-            if (stock.Count == 0) return;
+            if (__state.Stock.Count == 0) return;
             search = null; // Fallback solver calls must not append their inputs to Ground.
-            var ground = __state.Ground;
-            var gestator = billGiver as Building_MechGestator;
-            // Ingredients already inside the gestator have been delivered and must count in both attempts.
-            var warehouse = gestator == null ? stock : gestator.innerContainer.Concat(stock).ToList();
-            __result = Select(warehouse);
-            if (!__result && ground.Any(t => gestator == null || !gestator.innerContainer.Contains(t)))
-                __result = Select(ground.Union(stock).ToList());
-
-            bool Select(List<Thing> candidates)
+            if (!triedStock && SelectStock(__state, billGiver, chosen, missingIngredients))
             {
-                if (billGiver is Pawn patient)
-                    candidates = candidates.Where(t => !t.def.IsMedicine || AllowsIngredient(bill, t))
-                        .OrderByDescending(t => t.def.IsMedicine)
-                        .ThenByDescending(t => t.def.IsMedicine ? t.GetStatValue(StatDefOf.MedicalPotency) : 0f)
-                        .ThenBy(t => t.PositionHeld.DistanceToSquared(patient.Position)).ToList();
-                return selectIngredients(candidates, bill, chosen, __state.RootCell,
-                    billGiver is Pawn || gestator != null, missingIngredients);
+                __result = true;
+                return;
             }
+            var gestator = billGiver as Building_MechGestator;
+            if (__state.Ground.Any(t => gestator == null || !gestator.innerContainer.Contains(t)))
+                __result = Select(__state, billGiver, __state.Ground.Union(__state.Stock).ToList(), chosen, missingIngredients);
+        }
+
+        private static List<Thing> CollectIngredients(Bill bill, Pawn pawn, Thing giver) =>
+            CollectStock(giver.Map, pawn, bill.IsFixedOrAllowedIngredient, item => AllowsIngredient(bill, item));
+
+        private static bool SelectStock(SearchScope state, Thing giver, List<ThingCount> chosen, List<IngredientCount> missing)
+        {
+            // Ingredients already inside the gestator have been delivered and must count in both attempts.
+            var warehouse = giver is Building_MechGestator gestator
+                ? gestator.innerContainer.Concat(state.Stock).ToList() : state.Stock;
+            return Select(state, giver, warehouse, chosen, missing);
+        }
+
+        private static bool Select(SearchScope state, Thing giver, List<Thing> candidates,
+            List<ThingCount> chosen, List<IngredientCount> missing)
+        {
+            if (giver is Pawn patient)
+                candidates = candidates.Where(t => !t.def.IsMedicine || AllowsIngredient(state.Bill, t))
+                    .OrderByDescending(t => t.def.IsMedicine)
+                    .ThenByDescending(t => t.def.IsMedicine ? t.GetStatValue(StatDefOf.MedicalPotency) : 0f)
+                    .ThenBy(t => t.PositionHeld.DistanceToSquared(patient.Position)).ToList();
+            return selectIngredients(candidates, state.Bill, chosen, state.RootCell,
+                giver is Pawn || giver is Building_MechGestator, missing);
         }
 
         private static void AttachPlan(Pawn pawn, Bill bill, IBillGiver giver, ref Job __result)

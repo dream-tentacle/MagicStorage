@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MS_CoreResize>Resize core</MS_CoreResize>
+  <MS_CoreResizeDesc>Switch to {0}. Devices that lose their connection to the core will go offline.</MS_CoreResizeDesc>
+  <MS_CoreExpand>Expand to 3×3 toward the {0}</MS_CoreExpand>
+  <MS_CoreKeep>Keep the {0} 2×2 area</MS_CoreKeep>
+  <MS_CoreCornerNW>top left</MS_CoreCornerNW>
+  <MS_CoreCornerNE>top right</MS_CoreCornerNE>
+  <MS_CoreCornerSW>bottom left</MS_CoreCornerSW>
+  <MS_CoreCornerSE>bottom right</MS_CoreCornerSE>
+  <MS_CoreResizeTitle>Resize storage core</MS_CoreResizeTitle>
+  <MS_CoreResizeWarning>Resizing the core carries some risk. We recommend saving your game before proceeding.</MS_CoreResizeWarning>
+  <MS_CoreResizeConfirm>Confirm</MS_CoreResizeConfirm>
+  <MS_CoreResizeBusy>The core is busy or marked for another operation</MS_CoreResizeBusy>
+  <MS_CoreResizeComps>The two core sizes have incompatible components</MS_CoreResizeComps>
+  <MS_CoreResizeFailed>Could not resize the core. Check the core and its storage network.</MS_CoreResizeFailed>
+</LanguageData>

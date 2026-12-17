@@ -109,7 +109,7 @@
   <MS_Guide_Enabled>Enabled</MS_Guide_Enabled>
   <MS_Guide_Disabled>Disabled</MS_Guide_Disabled>
   <MS_Guide_AdvancedStatusScope>A network connection alone does not make a gestation bill ready. Check mechanitor and bill requirements at the gestator.</MS_Guide_AdvancedStatusScope>
-  <MS_Guide_AdvancedProductionOutputBody>Build just one to supply the entire map.\n\nConnect a production output port to a storage network. Its materials can then go directly to workbenches across the map, with no hauling or storage lines to the workbenches.</MS_Guide_AdvancedProductionOutputBody>
+  <MS_Guide_AdvancedProductionOutputBody>Connect one production output port to the network to supply workbenches across the map without running lines to them.\n\nThe port also supplies subcore ripscanners, subcore softscanners, growth vats, biosculpter pods, fermenting barrels and wastepack atomizers. The port delivers them near the facility for colonists to load. Embryos still need to be hauled to growth vats separately.\n\nBy default, colonists prefer items on the map. To use the network first, enable “Prefer stored items for production output ports” in the General tab of the mod settings.</MS_Guide_AdvancedProductionOutputBody>
   <MS_Guide_AdvancedProductionOutputTips>Production jobs only. Ensure the network is working, enough materials are stocked, and the bill allows those ingredients.</MS_Guide_AdvancedProductionOutputTips>
   <MS_Guide_AdvancedWorkbenchBody>Produces items directly using materials in magic storage.</MS_Guide_AdvancedWorkbenchBody>
   <MS_Guide_AdvancedWorkbenchTips>With workbench unlock mode enabled in mod settings, spend construction materials to unlock a workbench's recipes. Unlocks are shared within the save.</MS_Guide_AdvancedWorkbenchTips>

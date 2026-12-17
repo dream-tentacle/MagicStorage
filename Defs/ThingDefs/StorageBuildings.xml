@@ -28,10 +28,14 @@
     </statBases>
   </ThingDef>
 
-  <ThingDef ParentName="MS_StorageBuildingBase">
-    <defName>MS_StorageCore</defName>
+  <DesignatorDropdownGroupDef>
+    <defName>MS_StorageCoreSizes</defName>
+    <iconSource>Placed</iconSource>
+  </DesignatorDropdownGroupDef>
+
+  <ThingDef Name="MS_StorageCoreBase" ParentName="MS_StorageBuildingBase" Abstract="True">
+    <designatorDropdown>MS_StorageCoreSizes</designatorDropdown>
     <researchPrerequisites><li>MS_BasicMagicStorage</li></researchPrerequisites>
-    <label>storage control core</label>
     <description>The control core of magic storage, coordinating operations within the network. Each network supports only one control core.</description>
     <thingClass>MagicStorage.Building_StorageCore</thingClass>
     <statBases>
@@ -39,13 +43,11 @@
     </statBases>
     <minifiedDef>MinifiedThing</minifiedDef>
     <thingCategories><li>BuildingsMisc</li></thingCategories>
-    <size>(2,2)</size>
     <rotatable>false</rotatable>
     <surfaceType>None</surfaceType>
     <graphicData>
       <texPath>Things/Building/StorageCore/StorageCore</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(2.125,2.125)</drawSize>
       <color>(1,1,1)</color>
       <drawRotated>false</drawRotated>
       <drawOffset>(0,0,0)</drawOffset>
@@ -57,6 +59,20 @@
     <inspectorTabs><li>ITab_Storage</li></inspectorTabs>
     <costList><Steel>80</Steel><ComponentIndustrial>4</ComponentIndustrial></costList>
     <uiOrder>3100</uiOrder>
+  </ThingDef>
+
+  <ThingDef ParentName="MS_StorageCoreBase">
+    <defName>MS_StorageCore</defName>
+    <label>storage control core (2×2)</label>
+    <size>(2,2)</size>
+    <graphicData><drawSize>(2.125,2.125)</drawSize></graphicData>
+  </ThingDef>
+  <ThingDef ParentName="MS_StorageCoreBase">
+    <defName>MS_StorageCoreLarge</defName>
+    <label>storage control core (3×3)</label>
+    <size>(3,3)</size>
+    <graphicData><drawSize>(3.1875,3.1875)</drawSize></graphicData>
+    <uiOrder>3100.5</uiOrder>
   </ThingDef>
 
   <ThingDef ParentName="MS_StorageBuildingBase">

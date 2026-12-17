@@ -8,7 +8,8 @@ namespace MagicStorage
     internal static class CompatibilityManager
     {
         private static readonly IStorageCompatibility[] modules =
-        { new FortifiedCompatibility(), new MendAndRecycleCompatibility(), new MonolynCompatibility(), new NivarianCannonCompatibility(), new NivarianBillCompatibility(), new DynamicTradeInterfaceCompatibility(), new CeleTechTradeCompatibility(), new TraderShipsCompatibility(), new GravshipHoverTradeCompatibility(), new RatkinRadioCompatibility(), new RavenGiftCompatibility(), new LogicalFloorsCompatibility(), new VehicleFrameworkCompatibility(), new QualityBuilderCompatibility(), new RimWikiCompatibility() };
+        { new BetterArchitectCompatibility(), new ShowBuildableMaterialCountCompatibility(), new IsekaiForgeCompatibility(),
+          new FortifiedCompatibility(), new MendAndRecycleCompatibility(), new MonolynCompatibility(), new NivarianCannonCompatibility(), new NivarianBillCompatibility(), new DynamicTradeInterfaceCompatibility(), new CeleTechTradeCompatibility(), new TraderShipsCompatibility(), new GravshipHoverTradeCompatibility(), new RatkinRadioCompatibility(), new RavenGiftCompatibility(), new LogicalFloorsCompatibility(), new VehicleFrameworkCompatibility(), new QualityBuilderCompatibility(), new RimWikiCompatibility() };
 
         static CompatibilityManager()
         {

@@ -111,7 +111,7 @@
   <MS_Guide_Enabled>开启</MS_Guide_Enabled>
   <MS_Guide_Disabled>关闭</MS_Guide_Disabled>
   <MS_Guide_AdvancedStatusScope>网络已连接不代表可以开始培育；机械师和任务条件仍需在培育器上检查。</MS_Guide_AdvancedStatusScope>
-  <MS_Guide_AdvancedProductionOutputBody>只需要制造一个，即可全图供料。\n\n将生产输出口接入存储网络，该网络的材料便可直接供给全图工作台，无需搬运，也无需给工作台接线。</MS_Guide_AdvancedProductionOutputBody>
+  <MS_Guide_AdvancedProductionOutputBody>将一个生产输出口接入存储网络，即可为全图工作台直接供料，无需给工作台接线。\n\n输出口还可为裂解扫描仪、差分扫描仪、培育舱、塑形舱、发酵桶和垃圾分解器供料。输出口会将物资送到设施附近，由殖民者装入。培育舱的胚胎仍需单独搬运。\n\n默认优先从地面取料。可在模组设置的“通用”页开启“生产输出口优先使用存储网络内的物品”。</MS_Guide_AdvancedProductionOutputBody>
   <MS_Guide_AdvancedProductionOutputTips>仅限生产任务。请确保网络可用、材料充足，且生产任务允许使用这些材料。</MS_Guide_AdvancedProductionOutputTips>
   <MS_Guide_AdvancedWorkbenchBody>直接使用魔法存储中的材料生产。</MS_Guide_AdvancedWorkbenchBody>
   <MS_Guide_AdvancedWorkbenchTips>模组设置中的工作台解锁模式开启后，需要消耗建造材料解锁对应工作台的配方；解锁记录在当前存档中共享。</MS_Guide_AdvancedWorkbenchTips>

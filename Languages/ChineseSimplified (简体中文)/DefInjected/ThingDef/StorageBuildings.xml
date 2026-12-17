@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <LanguageData>
 
-  <MS_StorageCore.label>存储控制核心</MS_StorageCore.label>
+  <MS_StorageCore.label>存储控制核心（2×2）</MS_StorageCore.label>
+  <MS_StorageCoreLarge.label>存储控制核心（3×3）</MS_StorageCoreLarge.label>
+  <MS_StorageCoreLarge.description>魔法存储的管理核心，在此进行网络内的调度。同一网络只能有一个控制核心。</MS_StorageCoreLarge.description>
   <MS_StorageCore.description>魔法存储的管理核心，在此进行网络内的调度。同一网络只能有一个控制核心。</MS_StorageCore.description>
 
   <MS_StorageUnit.label>存储单元</MS_StorageUnit.label>

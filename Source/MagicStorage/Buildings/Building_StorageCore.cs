@@ -5,7 +5,7 @@ using Verse;
 namespace MagicStorage
 {
     // No IHaulSource: supply shelves place real items outside the unit containers.
-    public sealed class Building_StorageCore : Building, IStoreSettingsParent, IThingHolder, IThingHolderTickable, ISuspendableThingHolder
+    public sealed partial class Building_StorageCore : Building, IStoreSettingsParent, IThingHolder, IThingHolderTickable, ISuspendableThingHolder
     {
         private StorageSettings settings;
         private StorageSettings fixedSettings;
@@ -100,6 +100,8 @@ namespace MagicStorage
         public override IEnumerable<Gizmo> GetGizmos()
         {
             foreach (Gizmo gizmo in base.GetGizmos()) yield return gizmo;
+            if (Spawned && Faction == Faction.OfPlayer && (def.defName == "MS_StorageCore" || def.defName == "MS_StorageCoreLarge"))
+                yield return ResizeCommand();
             if (Spawned && Faction == Faction.OfPlayer)
                 yield return new Command_Action
                 {

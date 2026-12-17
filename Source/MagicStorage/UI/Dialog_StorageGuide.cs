@@ -63,9 +63,8 @@ namespace MagicStorage
 
         private IEnumerable<Building_StorageCore> CoresOnMap()
         {
-            return Map == null ? Enumerable.Empty<Building_StorageCore>() : Map.listerThings
-                .ThingsOfDef(DefDatabase<ThingDef>.GetNamed("MS_StorageCore"))
-                .OfType<Building_StorageCore>().Where(c => c.Spawned && c.Faction == Faction.OfPlayer);
+            return Map == null ? Enumerable.Empty<Building_StorageCore>() : Map.GetComponent<MapComponent_StorageNetworks>()
+                .StorageCores.Where(c => c.Spawned && c.Faction == Faction.OfPlayer);
         }
 
         private void Refresh()

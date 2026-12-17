@@ -36,6 +36,11 @@
       <drawRotated>false</drawRotated>
       <drawOffset>(0,0,0)</drawOffset>
     </graphicData>
+    <modExtensions>
+      <li Class="PipeSystem.FactoryHopperExtension" MayRequire="VanillaExpanded.VFEFactory">
+        <isfactoryHopper>true</isfactoryHopper>
+      </li>
+    </modExtensions>
     <comps>
       <li Class="MagicStorage.CompProperties_StorageNode" />
       <!-- VNPE grinders discover hoppers through this component, not isHopper. -->

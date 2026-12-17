@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <MS_UpdateNotice_1_3_0.label>版本日志</MS_UpdateNotice_1_3_0.label>
+  <MS_UpdateNotice_1_3_0.sections.0.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_3_0.sections.0.heading>
+  <MS_UpdateNotice_1_3_0.sections.0.entries.0>允许在设置中调整生产输出口的取料优先级。默认优先采用原版方式，从地面取料。</MS_UpdateNotice_1_3_0.sections.0.entries.0>
+  <MS_UpdateNotice_1_3_0.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_3_0.sections.1.heading>
+  <MS_UpdateNotice_1_3_0.sections.1.entries.0>与ISEKAI RPG LEVELING兼容。接入生产输出口后，精炼锻造炉可以直接使用存储网络中的材料，也可以直接精炼和修复存储网络中的装备。</MS_UpdateNotice_1_3_0.sections.1.entries.0>
+  <MS_UpdateNotice_1_2_24.label>版本日志</MS_UpdateNotice_1_2_24.label>
+  <MS_UpdateNotice_1_2_24.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_24.sections.0.heading>
+  <MS_UpdateNotice_1_2_24.sections.0.entries.0>生产输出口现在可以为裂解扫描仪、差分扫描仪、发酵桶和垃圾分解器供料，也可以为培育舱和塑形舱提供食物。</MS_UpdateNotice_1_2_24.sections.0.entries.0>
+  <MS_UpdateNotice_1_2_24.sections.0.entries.1>存储控制核心新增 3×3 尺寸。选中已建造的核心，点击“切换尺寸”即可在 2×2 和 3×3 之间切换。</MS_UpdateNotice_1_2_24.sections.0.entries.1>
+  <MS_UpdateNotice_1_2_24.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_24.sections.1.heading>
+  <MS_UpdateNotice_1_2_24.sections.1.entries.0>补货架现在与 Vanilla Furniture Expanded - Factory 兼容，可以直接作为工厂进料口。</MS_UpdateNotice_1_2_24.sections.1.entries.0>
+  <MS_UpdateNotice_1_2_24.sections.1.entries.1>与 Show Buildable Material Count 兼容，建造菜单显示的材料数量包含魔法存储中的库存。</MS_UpdateNotice_1_2_24.sections.1.entries.1>
+  <MS_UpdateNotice_1_2_24.sections.1.entries.2>与 Better Architect Menu 兼容，自定义地板菜单现在可以识别魔法存储中的材料。</MS_UpdateNotice_1_2_24.sections.1.entries.2>
   <MS_UpdateNotice_1_2_23.label>版本日志</MS_UpdateNotice_1_2_23.label>
   <MS_UpdateNotice_1_2_23.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_23.sections.0.heading>
   <MS_UpdateNotice_1_2_23.sections.0.entries.0>允许在添加配方页面按住Alt查看当前材料是否充足。</MS_UpdateNotice_1_2_23.sections.0.entries.0>

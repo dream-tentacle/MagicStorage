@@ -21,6 +21,9 @@
     <Reference Include="0Harmony"><HintPath>$(HarmonyAssemblyPath)</HintPath><Private>True</Private></Reference>
     <Compile Include="BuildMaterialStubs.cs" />
     <Compile Include="StorageBuildMaterialTests.cs" />
+    <Compile Include="..\Source\MagicStorage\Compatibility\IStorageCompatibility.cs" />
+    <Compile Include="..\Source\MagicStorage\Compatibility\BetterArchitectCompatibility.cs" />
+    <Compile Include="..\Source\MagicStorage\Compatibility\ShowBuildableMaterialCountCompatibility.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageBuildMaterialPatches.cs" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />

@@ -2,6 +2,47 @@
 <Defs>
   <!-- Add one Def per release and match version to About/About.xml's modVersion. -->
   <MagicStorage.UpdateNoticeDef>
+    <defName>MS_UpdateNotice_1_3_0</defName>
+    <label>Version log</label>
+    <version>1.3.0</version>
+    <sections>
+      <li>
+        <heading>&lt;color=#BB88FF&gt;Content update&lt;/color&gt;</heading>
+        <entries>
+          <li>You can now adjust the ingredient source priority for production output ports in the mod settings. By default, colonists look for materials on the ground first, as in the base game.</li>
+        </entries>
+      </li>
+      <li>
+        <heading>&lt;color=#6FA8FF&gt;Compatibility&lt;/color&gt;</heading>
+        <entries>
+          <li>Added compatibility with ISEKAI RPG LEVELING. Once a production output port is connected to the storage network, the Refinement Forge can use materials from the network and refine or repair stored equipment directly.</li>
+        </entries>
+      </li>
+    </sections>
+  </MagicStorage.UpdateNoticeDef>
+  <MagicStorage.UpdateNoticeDef>
+    <defName>MS_UpdateNotice_1_2_24</defName>
+    <label>Version log</label>
+    <version>1.2.24</version>
+    <sections>
+      <li>
+        <heading>&lt;color=#78D06B&gt;Experience improvements&lt;/color&gt;</heading>
+        <entries>
+          <li>Production output ports can now supply subcore ripscanners, subcore softscanners, fermenting barrels and wastepack atomizers, and deliver food for growth vats and biosculpter pods.</li>
+          <li>Storage control cores now come in 2×2 and 3×3 sizes. Select an existing core and click “Resize core” to switch between them.</li>
+        </entries>
+      </li>
+      <li>
+        <heading>&lt;color=#6FA8FF&gt;Compatibility&lt;/color&gt;</heading>
+        <entries>
+          <li>Restocking shelves are now compatible with Vanilla Furniture Expanded - Factory and can serve as factory input hoppers.</li>
+          <li>Added compatibility with Show Buildable Material Count. Material counts in the build menu now include items in magic storage.</li>
+          <li>Added compatibility with Better Architect Menu. Its custom floor menu now recognizes materials in magic storage.</li>
+        </entries>
+      </li>
+    </sections>
+  </MagicStorage.UpdateNoticeDef>
+  <MagicStorage.UpdateNoticeDef>
     <defName>MS_UpdateNotice_1_2_23</defName>
     <label>Version log</label>
     <version>1.2.23</version>

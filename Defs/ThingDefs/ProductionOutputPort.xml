@@ -3,7 +3,7 @@
   <ThingDef ParentName="MS_StorageBuildingBase">
     <defName>MS_ProductionOutputPort</defName>
     <label>production output port</label>
-    <description>Supplies materials from the storage network to workbenches from the base game and other mods. It also supplies medicine and implants for surgeries, and ingredients for mech gestation.</description>
+    <description>Supplies workbenches, surgeries and mech gestation from the storage network. It also delivers materials near subcore scanners, fermenting barrels and wastepack atomizers, and food near growth vats and biosculpter pods for workers to load.\n\nBy default, colonists look for materials on the ground first, as in the base game. You can change this priority in the General tab of the mod settings.</description>
     <thingClass>MagicStorage.Building_ProductionOutputPort</thingClass>
     <researchPrerequisites><li>MS_BasicMagicStorage</li></researchPrerequisites>
     <size>(1,1)</size>

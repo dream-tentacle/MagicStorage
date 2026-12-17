@@ -41,6 +41,7 @@ namespace MagicStorage
         public const int MaxRefreshSeconds = 60;
         public bool SimplifiedMode = true;
         public bool WorkbenchUnlockMode;
+        public bool PreferProductionNetwork;
         public bool NewWorkbenchOrdersFirst = true;
         public bool WorkbenchDefaultLocation = false;
         public bool AllowPrinterParameterChanges;
@@ -98,6 +99,7 @@ namespace MagicStorage
             ConstructionSupplyRadius = DefaultConstructionSupplyRadius;
             CosmicWorkbenchWorkSpeedPercent = DefaultCosmicWorkbenchWorkSpeedPercent;
             WorkbenchUnlockMode = false;
+            PreferProductionNetwork = false;
             NewWorkbenchOrdersFirst = true;
             WorkbenchDefaultLocation = false;
             AllowPrinterParameterChanges = false;
@@ -141,6 +143,7 @@ namespace MagicStorage
             CosmicWorkbenchWorkSpeedPercent = cosmicWorkbenchWorkSpeedPercent;
             Scribe_Values.Look(ref SimplifiedMode, "simplifiedMode", true);
             Scribe_Values.Look(ref WorkbenchUnlockMode, "workbenchUnlockMode", false);
+            Scribe_Values.Look(ref PreferProductionNetwork, "preferProductionNetwork", false);
             Scribe_Values.Look(ref NewWorkbenchOrdersFirst, "newWorkbenchOrdersFirst", true);
             Scribe_Values.Look(ref WorkbenchDefaultLocation, "workbenchDefaultLocation", false);
             Scribe_Values.Look(ref AllowPrinterParameterChanges, "allowPrinterParameterChanges", false);

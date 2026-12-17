@@ -81,6 +81,49 @@ namespace MagicStorage
             MarkDirty();
         }
 
+        // A resize retains the node, core and outstanding claims. Rebuild only if
+        // physical adjacency changed, after all cells reflect the final footprint.
+        internal void RefreshCoreFootprint(CompStorageNode node)
+        {
+            if (!node.parent.Spawned) { Unregister(node); return; }
+            if (!occupied.TryGetValue(node, out var cells)) { Register(node); return; }
+            var before = Neighbours(node, cells);
+            foreach (var cell in cells)
+            {
+                var list = grid[cell];
+                list.Remove(node);
+                if (list.Count == 0) grid.Remove(cell);
+                DirtyDrawing(cell);
+            }
+            cells.Clear();
+            foreach (var cell in node.parent.OccupiedRect())
+            {
+                cells.Add(cell);
+                if (!grid.TryGetValue(cell, out var list)) grid.Add(cell, list = new List<CompStorageNode>());
+                list.Add(node);
+                DirtyDrawing(cell);
+            }
+            if (!before.SetEquals(Neighbours(node, cells))) MarkDirty();
+            EnsureCurrent();
+        }
+
+        private HashSet<CompStorageNode> Neighbours(CompStorageNode node, List<IntVec3> cells)
+        {
+            var result = new HashSet<CompStorageNode>();
+            void Collect(IntVec3 cell)
+            {
+                if (!grid.TryGetValue(cell, out var list)) return;
+                foreach (var other in list)
+                    if (other != node && other.parent.Faction == node.parent.Faction) result.Add(other);
+            }
+            foreach (var cell in cells)
+            {
+                Collect(cell);
+                foreach (var direction in GenAdj.CardinalDirections) Collect(cell + direction);
+            }
+            return result;
+        }
+
         public void MarkDirty()
         {
             dirty = true;

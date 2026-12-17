@@ -36,7 +36,7 @@ internal static class StorageFoundationTests
 #if !LOGICAL_FLOORS_COMPATIBILITY_TESTS
             Equal<Type>(null, typeof(StorageNetwork).Assembly.GetType("LogicalFloors.API.FloorApi"), "ordinary test assembly contains no floor API");
 #endif
-            TenUnitCounts(); CapacityAndRollback(); Topology(); ProductionOutputTopology();
+            TenUnitCounts(); CapacityAndRollback(); Topology(); ProductionOutputTopology(); CoreFootprint();
             assertions += CosmicCraftingTests.Run();
 #if COSMIC_ROOM_ROLE_TESTS
             assertions += CosmicWorkbenchRoomRoleTests.Run();
@@ -83,6 +83,35 @@ internal static class StorageFoundationTests
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+    }
+
+    private static void CoreFootprint()
+    {
+        var map = NewMap();
+        var manager = map.GetComponent<MapComponent_StorageNetworks>();
+        var core = new Building_StorageCore { width = 2, height = 2 };
+        var node = Register(map, core, 2, 2);
+        var unit = Register(map, new Building_StorageUnit(), 1, 2);
+        manager.EnsureCurrent();
+        var initial = node.Network;
+        core.width = core.height = 3;
+        manager.RefreshCoreFootprint(node);
+        Equal(initial, node.Network, "same neighbours retain live network");
+        Equal(initial, unit.Network, "unit remains connected");
+        Equal(true, manager.HasNodeAt(new IntVec3(4,4), core), "expanded corner indexed");
+        var port = Register(map, new Building_ProductionOutputPort(), 5, 4);
+        manager.EnsureCurrent();
+        Equal(true, node.Network.HasProductionOutputPort, "new cells connect to conduit endpoints");
+        core.width = core.height = 2;
+        manager.RefreshCoreFootprint(node);
+        Equal(false, manager.HasNodeAt(new IntVec3(4,4), core), "removed corner disappears");
+        Equal(false, node.Network.HasProductionOutputPort, "disconnected port removed");
+        Equal(false, port.Network.CanWork, "disconnected endpoint goes offline");
+        Equal(core, unit.Network.Core, "same core retained");
+        core.width = core.height = 3;
+        manager.RefreshCoreFootprint(node);
+        Equal(core, port.Network.Core, "expansion reconnects endpoint");
+        Equal(1, manager.StorageCores.Count, "no duplicate core registration");
     }
 
     private static void ProductionOutputTopology()

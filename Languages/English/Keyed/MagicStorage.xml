@@ -80,6 +80,8 @@
   <MS_SettingsSilverStackLimit>Silver stack limit</MS_SettingsSilverStackLimit>
   <MS_SettingsSilverStackLimitWarning>Lowering this limit during a playthrough is not recommended. Do not enable this feature if another mod already changes stack limits. Lowering the stack limit may cause existing silver to be lost.</MS_SettingsSilverStackLimitWarning>
   <MS_SettingsWorkbenchUnlockMode>Workbench unlock mode</MS_SettingsWorkbenchUnlockMode>
+  <MS_SettingsPreferProductionNetwork>Prefer stored items for production output ports</MS_SettingsPreferProductionNetwork>
+  <MS_SettingsPreferProductionNetworkHelp>When enabled, prefer the storage network. Otherwise, prefer items on the map. If one source cannot fill the entire bill, try the other before combining them. Facilities choose a source for each haul.</MS_SettingsPreferProductionNetworkHelp>
   <MS_SettingsNewWorkbenchOrdersFirst>Add new workbench orders first</MS_SettingsNewWorkbenchOrdersFirst>
   <MS_SettingsNewWorkbenchOrdersFirstHelp>Affects the default priority of new orders, which remain in Ungrouped. When disabled, new orders are added last.</MS_SettingsNewWorkbenchOrdersFirstHelp>
   <MS_SettingsAllowPrinterParameterChanges>Allow printer parameter changes</MS_SettingsAllowPrinterParameterChanges>

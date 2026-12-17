@@ -39,6 +39,10 @@ namespace Verse
 }
 namespace MagicStorage
 {
+    public sealed partial class Building_StorageCore
+    {
+        private Verse.Command_Action ResizeCommand() => new Verse.Command_Action();
+    }
     public static class StorageKeyBindingDefOf
     {
         public static readonly object MS_ViewItems = new object();

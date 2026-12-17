@@ -119,6 +119,10 @@
     <Compile Include="Compatibility\RimWikiCompatibility.cs" />
     <Compile Include="Compatibility\VehicleFrameworkCompatibility.cs" />
     <Compile Include="Compatibility\LogicalFloorsCompatibility.cs" />
+    <Compile Include="Compatibility\BetterArchitectCompatibility.cs" />
+    <Compile Include="Compatibility\IsekaiForgeCompatibility.cs" />
+    <Compile Include="Compatibility\IsekaiForgeSupply.cs" />
+    <Compile Include="Compatibility\ShowBuildableMaterialCountCompatibility.cs" />
     <Compile Include="Compatibility\LogicalFloorsApi.cs" />
     <Compile Include="Compatibility\LogicalFloorsStoragePatches.cs" />
     <Compile Include="Compatibility\MonolynCompatibility.cs" />
@@ -246,6 +250,7 @@
     <Compile Include="Storage\StorageMaterialTransaction.cs" />
     <Compile Include="Buildings\Building_ProductionOutputPort.cs" />
     <Compile Include="Crafting\VanillaBillStorage.cs" />
+    <Compile Include="Crafting\FacilitySupply.cs" />
     <Compile Include="Crafting\SurgeryMenuStorage.cs" />
     <Compile Include="Crafting\BillStorageSupplyPlan.cs" />
     <Compile Include="Storage\StorageBeggarGifts.cs" />
@@ -265,6 +270,7 @@
     <Compile Include="Networks\StoragePlanGraphics.cs" />
     <Compile Include="Networks\MapComponent_StorageNetworks.cs" />
     <Compile Include="Buildings\Building_StorageCore.cs" />
+    <Compile Include="Buildings\StorageCoreResize.cs" />
     <Compile Include="Buildings\Building_StorageUnit.cs" />
     <Compile Include="Buildings\StorageConduit.cs" />
     <Compile Include="Buildings\Designator_DeconstructStorageConduit.cs" />

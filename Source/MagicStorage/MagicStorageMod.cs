@@ -101,6 +101,8 @@ namespace MagicStorage
             if (listing.ButtonText("MS_Guide_Title".Translate()))
                 Find.WindowStack.Add(new Dialog_StorageGuide());
             listing.Gap();
+            listing.CheckboxLabeled("MS_SettingsPreferProductionNetwork".Translate(), ref Settings.PreferProductionNetwork,
+                "MS_SettingsPreferProductionNetworkHelp".Translate());
             listing.CheckboxLabeled("MS_SettingsNewWorkbenchOrdersFirst".Translate(), ref Settings.NewWorkbenchOrdersFirst,
                 "MS_SettingsNewWorkbenchOrdersFirstHelp".Translate());
             listing.Gap();

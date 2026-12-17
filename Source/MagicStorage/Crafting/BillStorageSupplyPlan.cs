@@ -155,29 +155,33 @@ namespace MagicStorage
 
         private void ShowDeliveryBeams(Thing target)
         {
-            if (target == null || !target.Spawned) return;
-            var beam = DefDatabase<ThingDef>.GetNamedSilentFail("MS_Mote_ConstructionSupplyBeam") ??
-                DefDatabase<ThingDef>.GetNamedSilentFail("MS_Mote_ProductionSupplyBeamFallback");
-            if (beam == null) return;
             var seen = new HashSet<StorageNetwork>();
             foreach (var entry in entries)
             {
                 var network = entry.Core?.Network;
-                if (network == null || !seen.Add(network)) continue;
-                Building_ProductionOutputPort nearest = null;
-                int distance = int.MaxValue;
-                foreach (var member in network.Members)
-                {
-                    if (!(member.parent is Building_ProductionOutputPort port) || !port.Spawned || port.Map != target.Map) continue;
-                    int squared = port.Position.DistanceToSquared(target.Position);
-                    if (squared < distance)
-                    {
-                        nearest = port;
-                        distance = squared;
-                    }
-                }
-                if (nearest != null) MoteMaker.MakeInteractionOverlay(beam, nearest, target);
+                if (network != null && seen.Add(network)) ShowDeliveryBeam(target, network);
             }
+        }
+
+        private static void ShowDeliveryBeam(Thing target, StorageNetwork network)
+        {
+            if (target == null || !target.Spawned) return;
+            var beam = DefDatabase<ThingDef>.GetNamedSilentFail("MS_Mote_ConstructionSupplyBeam") ??
+                DefDatabase<ThingDef>.GetNamedSilentFail("MS_Mote_ProductionSupplyBeamFallback");
+            if (beam == null) return;
+            Building_ProductionOutputPort nearest = null;
+            int distance = int.MaxValue;
+            foreach (var member in network.Members)
+            {
+                if (!(member.parent is Building_ProductionOutputPort port) || !port.Spawned || port.Map != target.Map) continue;
+                int squared = port.Position.DistanceToSquared(target.Position);
+                if (squared < distance)
+                {
+                    nearest = port;
+                    distance = squared;
+                }
+            }
+            if (nearest != null) MoteMaker.MakeInteractionOverlay(beam, nearest, target);
         }
 
         private bool PrepareOnMap(Job job, Pawn pawn)
