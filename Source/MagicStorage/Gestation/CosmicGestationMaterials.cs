@@ -99,7 +99,7 @@ namespace MagicStorage
                 {
                     foreach (var pair in plan.Where(p => !table.innerContainer.Contains(p.Key)))
                         if (!Allows(bill, pawn, pair.Key) || StorageMaterialSources.Available(network, pair.Key) < pair.Value ||
-                            !transfer.Add(pair.Key, pair.Value, pair.Key.Spawned ? null : network, table)) return false;
+                            !transfer.AddShared(pair.Key, pair.Value, network, table)) return false;
                     if (transfer.Requests.Count > 0 && !transfer.TryStage()) return false;
                     if (!table.NetworkReady || table.Network != network || bill.DeletedOrDereferenced ||
                         bill.suspended || !bill.PawnAllowedToStartAnew(pawn)) return false;

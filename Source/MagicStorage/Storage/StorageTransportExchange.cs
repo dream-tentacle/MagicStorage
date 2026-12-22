@@ -192,7 +192,7 @@ namespace MagicStorage
         private sealed class Move
         {
             internal Thing Item, Received;
-            internal ThingOwner Source;
+            internal StorageStackOrigin Origin;
             internal int Count;
             internal bool ToSupplier;
         }
@@ -223,7 +223,7 @@ namespace MagicStorage
                     if (count > 0)
                     {
                         if (!seen.Add(item)) return false;
-                        moves.Add(new Move { Item = item, Source = item.holdingOwner, Count = count, ToSupplier = row.Change >= 0 });
+                        moves.Add(new Move { Item = item, Origin = new StorageStackOrigin(item), Count = count, ToSupplier = row.Change >= 0 });
                         remaining -= count;
                     }
                     if (remaining == 0) break;
@@ -279,8 +279,7 @@ namespace MagicStorage
                 // Any exceptional failed restoration stays in the map's saved recovery buffer.
                 foreach (var move in moves)
                     if (move.Received != null && staging.Contents.Contains(move.Received))
-                        StorageTransfer.Move(staging.Contents, move.Source, move.Received, move.Received.stackCount,
-                            supplier.Map, supplier.Position);
+                        move.Origin.Restore(staging.Contents, move.Received);
                 manager.ReleaseRecovery(staging);
             }
         }

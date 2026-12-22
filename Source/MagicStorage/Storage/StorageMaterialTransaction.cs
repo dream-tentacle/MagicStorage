@@ -13,7 +13,8 @@ namespace MagicStorage
         {
             internal Thing Item, Received;
             internal ThingOwner Source;
-            internal StorageNetwork Network;
+            internal StorageNetwork Network, Shared;
+            internal Map SourceMap;
             internal Thing Endpoint;
             internal int Count;
             internal IntVec3 Cell;
@@ -40,12 +41,20 @@ namespace MagicStorage
             manager = map.GetComponent<MapComponent_StorageNetworks>();
         }
 
-        internal bool Add(Thing item, int count, StorageNetwork network = null, Thing endpoint = null)
+        // Native jobs keep the local-only Add path. Only direct network transfers
+        // may stage a remote stack, and never arbitrary ground stock.
+        internal bool AddShared(Thing item, int count, StorageNetwork network, Thing endpoint) =>
+            network != null && Add(item, count, item?.Spawned == true ? null : network, endpoint, network);
+
+        internal bool Add(Thing item, int count, StorageNetwork network = null, Thing endpoint = null) =>
+            Add(item, count, network, endpoint, null);
+
+        private bool Add(Thing item, int count, StorageNetwork network, Thing endpoint, StorageNetwork shared)
         {
             if (disposed || attempted || item == null || count <= 0) return false;
             if (byItem.TryGetValue(item, out var existing))
             {
-                if (existing.Network != network || existing.Endpoint != endpoint ||
+                if (existing.Shared != shared || existing.Network != network || existing.Endpoint != endpoint ||
                     (long)existing.Count + count > Available(existing)) return false;
                 existing.Count += count;
                 return true;
@@ -54,12 +63,14 @@ namespace MagicStorage
             // Ground items may belong to the map's spawned-things container. Their
             // rollback destination is the original cell, not a storage container.
             var request = new Request { Item = item, Source = network == null ? null : item.holdingOwner, Network = network,
+                Shared = shared, SourceMap = unit == null ? item.Map : unit.Map,
                 Endpoint = endpoint, Count = count, Cell = unit == null ? item.Position : unit.Position };
             if (Available(request) < count) return false;
             requests.Add(request); byItem.Add(item, request);
             return true;
         }
 
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         internal static bool GroundAvailable(Map map, Thing item, bool respectReservations = true) =>
             item != null && !item.Destroyed && item.Spawned && item.Map == map && item.stackCount > 0 &&
             (item.holdingOwner == null || ReferenceEquals(item.holdingOwner.Owner, map)) && (!respectReservations ||
@@ -68,10 +79,18 @@ namespace MagicStorage
 
         private int Available(Request request)
         {
+            if (request.SourceMap == null) return 0;
+            if (request.Shared != null)
+            {
+                if (!request.Shared.CanWork || !request.Shared.ContainsMap(map) || !request.Shared.ContainsNode(request.Endpoint) ||
+                    request.Endpoint?.Map != map || !request.Endpoint.Spawned) return 0;
+                if (request.Network == null && StorageMaterialSources.Available(request.Shared, request.Item) <= 0) return 0;
+            }
+            else if (request.SourceMap != map) return 0;
             if (request.Network == null)
-                return GroundAvailable(map, request.Item, respectGroundReservations) && request.Item.Position == request.Cell ? request.Item.stackCount : 0;
+                return GroundAvailable(request.SourceMap, request.Item, respectGroundReservations) && request.Item.Position == request.Cell ? request.Item.stackCount : 0;
             var unit = request.Source?.Owner as Building_StorageUnit;
-            if (unit == null || !unit.Spawned || unit.Destroyed || unit.Map != map || unit.Faction != Faction.OfPlayer ||
+            if (unit == null || !unit.Spawned || unit.Destroyed || unit.Map != request.SourceMap || unit.Faction != Faction.OfPlayer ||
                 unit.Network != request.Network || request.Item.holdingOwner != request.Source) return 0;
             return request.Network.AvailableToWithdraw(request.Item);
         }
@@ -88,7 +107,10 @@ namespace MagicStorage
             foreach (var request in requests)
                 if (request.Network != null && request.Network.ReserveOutgoing(request,
                     request.Item, request.Count, request.Endpoint) != request.Count) return false;
-            staging = manager.CreateRecovery(recoveryCell == IntVec3.Invalid ? requests[0].Cell : recoveryCell);
+            var first = requests[0];
+            IntVec3 origin = recoveryCell != IntVec3.Invalid ? recoveryCell :
+                first.SourceMap == map ? first.Cell : first.Endpoint.Position;
+            staging = manager.CreateRecovery(origin);
             foreach (var request in requests)
             {
                 if (request.Network != null)
@@ -135,7 +157,7 @@ namespace MagicStorage
                 {
                     if (consumed != request.Received && Held(request, 1)) request.Received.TryAbsorbStack(consumed, true);
                     if (!consumed.Destroyed && consumed.holdingOwner == null && !staging.Contents.TryAdd(consumed, false))
-                        manager.PreserveLooseThing(consumed, request.Cell);
+                        request.SourceMap.GetComponent<MapComponent_StorageNetworks>().PreserveLooseThing(consumed, request.Cell);
                 }
             }
         }
@@ -173,20 +195,20 @@ namespace MagicStorage
             Thing item = request.Received;
             if (item == null || item.Destroyed || item.Spawned) return;
             if (item.holdingOwner == null && !staging.Contents.TryAdd(item, false))
-            { manager.PreserveLooseThing(item, request.Cell); return; }
+            { request.SourceMap.GetComponent<MapComponent_StorageNetworks>().PreserveLooseThing(item, request.Cell); return; }
             if (!staging.Contents.Contains(item)) return;
             if (request.Source != null)
             {
                 var unit = request.Source.Owner as Building_StorageUnit;
-                if (unit != null && unit.Spawned && !unit.Destroyed && unit.Map == map)
-                    StorageTransfer.Move(staging.Contents, request.Source, item, item.stackCount, map, request.Cell);
+                if (unit != null && unit.Spawned && !unit.Destroyed && unit.Map == request.SourceMap)
+                    StorageTransfer.Move(staging.Contents, request.Source, item, item.stackCount, request.SourceMap, request.Cell);
             }
             else
             {
-                if (GroundAvailable(map, request.Item, respectGroundReservations) && request.Item.Position == request.Cell)
+                if (GroundAvailable(request.SourceMap, request.Item, respectGroundReservations) && request.Item.Position == request.Cell)
                     request.Item.TryAbsorbStack(item, true);
                 if (!item.Destroyed && staging.Contents.Contains(item))
-                    staging.Contents.TryDrop(item, request.Cell, map, ThingPlaceMode.Direct, out _, playDropSound: false);
+                    staging.Contents.TryDrop(item, request.Cell, request.SourceMap, ThingPlaceMode.Direct, out _, playDropSound: false);
             }
         }
 

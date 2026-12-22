@@ -51,7 +51,12 @@ namespace MagicStorage
         public void Notify_SettingsChanged()
         {
             // Existing inventory is retained; receivers use this shared filter.
-            if (Spawned) Map.GetComponent<MapComponent_StorageNetworks>().NotifyReceiverSettingsChanged();
+            if (!Spawned) return;
+            if (Network?.CanWork != true)
+                Map.GetComponent<MapComponent_StorageNetworks>().NotifyReceiverSettingsChanged();
+            else
+                foreach (var map in Network.Maps)
+                    map.GetComponent<MapComponent_StorageNetworks>().NotifyReceiverSettingsChanged();
         }
 
         public override void ExposeData()

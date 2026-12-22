@@ -102,8 +102,8 @@ namespace MagicStorage
                 Map map = origin.Map;
                 foreach (Building_StorageCore core in WorkingCores(map))
                 {
-                    if (FindTeleporter(core) == null) continue;
-                    string label = origin.LabelCap + " — " + "MS_Caravan_CorePosition".Translate(core.Position.x, core.Position.z);
+                    if (FindTeleporter(core, map) == null) continue;
+                    string label = origin.LabelCap + " — " + LocationLabel(core, map);
                     options.Add(new FloatMenuOption(label, () => Open(core, map, destination)));
                 }
             }
@@ -117,9 +117,10 @@ namespace MagicStorage
         {
             var manager = map.GetComponent<MapComponent_StorageNetworks>();
             manager.EnsureCurrent();
-            foreach (Building_StorageCore core in manager.StorageCores.OrderBy(core => core.thingIDNumber))
+            foreach (Building_StorageCore core in manager.Networks.Where(n => n.CanWork && n.ContainsMap(map))
+                .Select(n => n.Core).OrderBy(core => core.thingIDNumber))
             {
-                if (!core.Spawned || core.Map != map || core.Faction != Faction.OfPlayer ||
+                if (!core.Spawned || core.Faction != Faction.OfPlayer ||
                     !core.CanWork || core.Network.Core != core) continue;
                 yield return core;
             }
@@ -129,12 +130,12 @@ namespace MagicStorage
         {
             foreach (Building_StorageCore core in WorkingCores(map))
             {
-                Building_CaravanTeleporter teleporter = FindTeleporter(core);
+                Building_CaravanTeleporter teleporter = FindTeleporter(core, map);
                 var command = new Command_Action
                 {
                     defaultLabel = "MS_Caravan_WorldOpen".Translate(),
                     defaultDesc = "MS_Caravan_OpenDesc".Translate() + "\n\n" +
-                        "MS_Caravan_CorePosition".Translate(core.Position.x, core.Position.z),
+                        LocationLabel(core, map),
                     icon = FormCaravanComp.FormCaravanCommand,
                     // Identical labels must remain separate when a map has several networks.
                     groupable = false,
@@ -146,12 +147,19 @@ namespace MagicStorage
             }
         }
 
-        private static Building_CaravanTeleporter FindTeleporter(Building_StorageCore core)
+        private static string LocationLabel(Building_StorageCore core, Map map)
+        {
+            if (core.Map == map) return "MS_Caravan_CorePosition".Translate(core.Position.x, core.Position.z);
+            var terminal = FindTeleporter(core, map);
+            return terminal == null ? core.LabelCap.ToString() : terminal.LabelCap + " " + terminal.Position;
+        }
+
+        private static Building_CaravanTeleporter FindTeleporter(Building_StorageCore core, Map map)
         {
             Building_CaravanTeleporter result = null;
             foreach (CompStorageNode node in core.Network.Members)
                 if (node.parent is Building_CaravanTeleporter terminal && terminal.CanWork &&
-                    terminal.Map == core.Map && terminal.Network == core.Network &&
+                    terminal.Map == map && terminal.Network == core.Network &&
                     (result == null || terminal.thingIDNumber < result.thingIDNumber)) result = terminal;
             return result;
         }
@@ -159,9 +167,9 @@ namespace MagicStorage
         private static void Open(Building_StorageCore core, Map map, PlanetTile? destination = null)
         {
             map.GetComponent<MapComponent_StorageNetworks>().EnsureCurrent();
-            if (!core.Spawned || core.Map != map || core.Faction != Faction.OfPlayer || !core.CanWork || core.Network.Core != core)
+            if (!core.Spawned || core.Faction != Faction.OfPlayer || !core.CanWork || core.Network.Core != core)
             { Dialog_StorageCaravan.Reject("MS_Caravan_Unavailable"); return; }
-            Building_CaravanTeleporter teleporter = FindTeleporter(core);
+            Building_CaravanTeleporter teleporter = FindTeleporter(core, map);
             if (teleporter == null)
             { Dialog_StorageCaravan.Reject("MS_Caravan_NoTeleporter"); return; }
             if (!map.Tile.LayerDef.canFormCaravans)

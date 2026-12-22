@@ -93,13 +93,16 @@ namespace MagicStorage
         private static bool Eligible(StorageNetwork network, Map map) => network != null &&
             StorageTradeSession.PaymentCoreEligible(network.Core, map);
 
-        private static bool Stored(Thing item, Map map, out StorageNetwork network)
+        private static bool Stored(Thing item, Map map, out StorageNetwork network) =>
+            LocalStock(item, map, out network) && Eligible(network, map);
+
+        private static bool LocalStock(Thing item, Map map, out StorageNetwork network)
         {
             network = null;
             if (item == null || item.Destroyed || !(item.holdingOwner?.Owner is Building_StorageUnit unit) ||
                 !unit.Spawned || unit.Destroyed || unit.Map != map || unit.Faction != Faction.OfPlayer) return false;
             network = unit.Network;
-            return Eligible(network, map);
+            return network != null;
         }
 
         private static void Inventory(object __instance, ref IEnumerable<Thing> __result)
@@ -127,8 +130,9 @@ namespace MagicStorage
                 var stacks = new List<Thing>(); core.Network.GetAllStacks(stacks);
                 stacks.Sort((a, b) => a.thingIDNumber.CompareTo(b.thingIDNumber));
                 foreach (Thing item in stacks)
-                    if (item != null && !item.Destroyed && item.def.category == ThingCategory.Item &&
-                        core.Network.AvailableToWithdraw(item) > 0 && TradeUtility.PlayerSellableNow(item, trader) && seen.Add(item))
+                    if (LocalStock(item, map, out var network) && network == core.Network &&
+                        item.def.category == ThingCategory.Item && network.AvailableToWithdraw(item) > 0 &&
+                        TradeUtility.PlayerSellableNow(item, trader) && seen.Add(item))
                         yield return item;
             }
         }

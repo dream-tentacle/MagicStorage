@@ -11,13 +11,8 @@ using Verse.Sound;
 
 namespace MagicStorage
 {
-    [StaticConstructorOnStartup]
     internal static class StorageBuildMaterialPatches
     {
-        // The transpiler rewrites two call operands inside Designator_Build.ProcessInput and bails
-        // out when another mod's transpiler changed the instruction stream. The prefix below is the
-        // conflict-proof alternative: it replaces the whole method when a compatibility option asks
-        // for it, so a broken instruction match can never block construction again.
         private const string HarmonyId = "mjcg.magicstorage.buildmaterials";
 
         private static readonly FieldInfo stuffDefField = AccessTools.Field(typeof(Designator_Build), "stuffDef");
@@ -34,7 +29,8 @@ namespace MagicStorage
         private static readonly List<ThingDef> storedOrder = new List<ThingDef>();
         private static readonly HashSet<ThingDef> storedLookup = new HashSet<ThingDef>();
 
-        static StorageBuildMaterialPatches()
+        // Other menu integrations may touch this class before saved settings are loaded.
+        internal static void Install(MagicStorageSettings settings)
         {
             MethodInfo target = AccessTools.Method(typeof(Designator_Build), nameof(Designator_Build.ProcessInput));
             if (target == null)
@@ -44,7 +40,9 @@ namespace MagicStorage
             }
             if (stuffDefField == null || writeStuffField == null || checkCanInteract == null)
                 Log.Warning("[MagicStorage] Designator_Build internals changed; force-compat build materials will fall back to vanilla.");
-            new Harmony(HarmonyId).Patch(target, prefix: prefixPatch, transpiler: transpilerPatch);
+            // Harmony runs transpilers during patching even if a prefix skips the original at runtime.
+            bool replaceMenu = settings.ForceCompatBuildMaterials || settings.AllowAllMaterials;
+            new Harmony(HarmonyId).Patch(target, prefix: prefixPatch, transpiler: replaceMenu ? null : transpilerPatch);
         }
 
         // Full replacement of Designator_Build.ProcessInput, copied from vanilla, with two

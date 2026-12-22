@@ -39,6 +39,10 @@ namespace Verse
 }
 namespace MagicStorage
 {
+    internal static class StorageBuildMaterialPatches
+    {
+        internal static void Install(MagicStorageSettings settings) { }
+    }
     public sealed partial class Building_StorageCore
     {
         private Verse.Command_Action ResizeCommand() => new Verse.Command_Action();

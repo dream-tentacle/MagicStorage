@@ -12,6 +12,31 @@ namespace MagicStorage
         private static Dictionary<RecipeDef, List<ThingDef>> workbenches;
         private static Dictionary<ThingDef, Dictionary<RecipeDef, HashSet<WorkTypeDef>>> tableRecipes;
         private static List<WorkTypeDef> workTypes;
+        private static bool ProductionTable(ThingDef table) =>
+            table?.thingClass != null && typeof(Building_WorkTable).IsAssignableFrom(table.thingClass) &&
+            !typeof(Building_WorkTableAutonomous).IsAssignableFrom(table.thingClass);
+
+        private static bool ProductionRecipe(RecipeDef recipe, WorkTypeDef type) =>
+            recipe != null && !recipe.IsSurgery && recipe.gestationCycles <= 0 && recipe.formingTicks <= 0 &&
+            !recipe.mechResurrection && (recipe.requiredGiverWorkType == null || recipe.requiredGiverWorkType == type);
+
+        internal static List<WorkTypeDef> MissingWorkTypes(Func<ThingDef, IEnumerable<RecipeDef>> recipes)
+        {
+            var givers = DefDatabase<WorkGiverDef>.AllDefsListForReading;
+            var registered = new HashSet<WorkTypeDef>(givers.Where(g => g.giverClass == typeof(WorkGiver_CosmicCrafting))
+                .Select(g => g.workType));
+            var missing = new List<WorkTypeDef>();
+            foreach (var giver in givers)
+            {
+                var type = giver.workType;
+                if (type == null || registered.Contains(type) || giver.fixedBillGiverDefs == null) continue;
+                if (!giver.fixedBillGiverDefs.Any(t => ProductionTable(t) && recipes(t).Any(r => ProductionRecipe(r, type)))) continue;
+                registered.Add(type);
+                missing.Add(type);
+            }
+            return missing;
+        }
+
         private static void EnsureLoaded()
         {
             if (routes != null) return;
@@ -29,12 +54,10 @@ namespace MagicStorage
                 if (!types.Contains(giver.workType) || giver.fixedBillGiverDefs == null) continue;
                 foreach (var table in giver.fixedBillGiverDefs)
                 {
-                    if (table.thingClass == null || !typeof(Building_WorkTable).IsAssignableFrom(table.thingClass) ||
-                        typeof(Building_WorkTableAutonomous).IsAssignableFrom(table.thingClass)) continue;
+                    if (!ProductionTable(table)) continue;
                     foreach (var recipe in table.AllRecipes)
                     {
-                        if (recipe.IsSurgery || recipe.gestationCycles > 0 || recipe.formingTicks > 0 || recipe.mechResurrection ||
-                            (recipe.requiredGiverWorkType != null && recipe.requiredGiverWorkType != giver.workType)) continue;
+                        if (!ProductionRecipe(recipe, giver.workType)) continue;
                         if (!routes.TryGetValue(recipe, out var list)) routes.Add(recipe, list = new List<WorkGiverDef>());
                         if (!list.Contains(giver)) list.Add(giver);
                         if (!workbenches.TryGetValue(recipe, out var tables)) workbenches.Add(recipe, tables = new List<ThingDef>());

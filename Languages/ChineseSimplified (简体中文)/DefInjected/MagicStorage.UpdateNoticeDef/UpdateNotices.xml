@@ -2,17 +2,27 @@
 <LanguageData>
   <MS_UpdateNotice_1_3_0.label>版本日志</MS_UpdateNotice_1_3_0.label>
   <MS_UpdateNotice_1_3_0.sections.0.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_3_0.sections.0.heading>
-  <MS_UpdateNotice_1_3_0.sections.0.entries.0>允许在设置中调整生产输出口的取料优先级。默认优先采用原版方式，从地面取料。</MS_UpdateNotice_1_3_0.sections.0.entries.0>
+  <MS_UpdateNotice_1_3_0.sections.0.entries.0>生产输出口默认优先从存储网络取料。选中输出口可查看当前取料优先级，可在Mod选项中修改。</MS_UpdateNotice_1_3_0.sections.0.entries.0>
+  <MS_UpdateNotice_1_3_0.sections.0.entries.1>新增空间连接器，允许跨地图连接存储网络。</MS_UpdateNotice_1_3_0.sections.0.entries.1>
+  <MS_UpdateNotice_1_3_0.sections.0.entries.2>支持自定义频道名称，相同频道的连接器将自动连接。</MS_UpdateNotice_1_3_0.sections.0.entries.2>
+  <MS_UpdateNotice_1_3_0.sections.0.entries.3>在「平衡性」设置中新增“存储内物品计入财富”选项，默认开启。关闭后，存储单元内的物品不再计入殖民地财富。</MS_UpdateNotice_1_3_0.sections.0.entries.3>
+  <MS_UpdateNotice_1_3_0.sections.0.entries.4>宇宙打印机新增“仅制作单一品质物品”选项。开启后，可从下拉菜单中选择七档品质之一，所有有品质的产品都将按所选品质制作。</MS_UpdateNotice_1_3_0.sections.0.entries.4>
   <MS_UpdateNotice_1_3_0.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_3_0.sections.1.heading>
-  <MS_UpdateNotice_1_3_0.sections.1.entries.0>与ISEKAI RPG LEVELING兼容。接入生产输出口后，精炼锻造炉可以直接使用存储网络中的材料，也可以直接精炼和修复存储网络中的装备。</MS_UpdateNotice_1_3_0.sections.1.entries.0>
+  <MS_UpdateNotice_1_3_0.sections.1.entries.0>与ISEKAI RPG LEVELING兼容。接入生产输出口后，精炼锻造炉可以直接使用存储网络中的材料，也可以直接精炼和修复存储网络中的装备。符文工作台可以直接使用网络中的符文，也可以为网络中的装备镶嵌或移除符文。</MS_UpdateNotice_1_3_0.sections.1.entries.0>
+  <MS_UpdateNotice_1_3_0.sections.2.heading>&lt;color=#FF6B6B&gt;bug修复&lt;/color&gt;</MS_UpdateNotice_1_3_0.sections.2.heading>
+  <MS_UpdateNotice_1_3_0.sections.2.entries.0>修复了补货架或其他料斗的同一格内放有多堆食材时，营养膏机可能误判原料不足的问题。</MS_UpdateNotice_1_3_0.sections.2.entries.0>
+  <MS_UpdateNotice_1_3_0.sections.3.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_3_0.sections.3.heading>
+  <MS_UpdateNotice_1_3_0.sections.3.entries.0>优化配方所属工作筛选逻辑，并强化兼容性。</MS_UpdateNotice_1_3_0.sections.3.entries.0>
+  <MS_UpdateNotice_1_3_0.sections.3.entries.1>在设置中可调整燃料供给器的供应范围。</MS_UpdateNotice_1_3_0.sections.3.entries.1>
+  <MS_UpdateNotice_1_3_0.sections.3.entries.2>大幅优化了交易面板的性能。</MS_UpdateNotice_1_3_0.sections.3.entries.2>
   <MS_UpdateNotice_1_2_24.label>版本日志</MS_UpdateNotice_1_2_24.label>
   <MS_UpdateNotice_1_2_24.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_24.sections.0.heading>
   <MS_UpdateNotice_1_2_24.sections.0.entries.0>生产输出口现在可以为裂解扫描仪、差分扫描仪、发酵桶和垃圾分解器供料，也可以为培育舱和塑形舱提供食物。</MS_UpdateNotice_1_2_24.sections.0.entries.0>
   <MS_UpdateNotice_1_2_24.sections.0.entries.1>存储控制核心新增 3×3 尺寸。选中已建造的核心，点击“切换尺寸”即可在 2×2 和 3×3 之间切换。</MS_UpdateNotice_1_2_24.sections.0.entries.1>
   <MS_UpdateNotice_1_2_24.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_24.sections.1.heading>
-  <MS_UpdateNotice_1_2_24.sections.1.entries.0>补货架现在与 Vanilla Furniture Expanded - Factory 兼容，可以直接作为工厂进料口。</MS_UpdateNotice_1_2_24.sections.1.entries.0>
-  <MS_UpdateNotice_1_2_24.sections.1.entries.1>与 Show Buildable Material Count 兼容，建造菜单显示的材料数量包含魔法存储中的库存。</MS_UpdateNotice_1_2_24.sections.1.entries.1>
-  <MS_UpdateNotice_1_2_24.sections.1.entries.2>与 Better Architect Menu 兼容，自定义地板菜单现在可以识别魔法存储中的材料。</MS_UpdateNotice_1_2_24.sections.1.entries.2>
+  <MS_UpdateNotice_1_2_24.sections.1.entries.0>补货架现在与Vanilla Furniture Expanded - Factory兼容，可以直接作为工厂进料口。</MS_UpdateNotice_1_2_24.sections.1.entries.0>
+  <MS_UpdateNotice_1_2_24.sections.1.entries.1>与Show Buildable Material Count兼容，建造菜单显示的材料数量包含魔法存储中的库存。</MS_UpdateNotice_1_2_24.sections.1.entries.1>
+  <MS_UpdateNotice_1_2_24.sections.1.entries.2>与Better Architect Menu兼容，自定义地板菜单现在可以识别魔法存储中的材料。</MS_UpdateNotice_1_2_24.sections.1.entries.2>
   <MS_UpdateNotice_1_2_23.label>版本日志</MS_UpdateNotice_1_2_23.label>
   <MS_UpdateNotice_1_2_23.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_23.sections.0.heading>
   <MS_UpdateNotice_1_2_23.sections.0.entries.0>允许在添加配方页面按住Alt查看当前材料是否充足。</MS_UpdateNotice_1_2_23.sections.0.entries.0>
@@ -24,10 +34,10 @@
   <MS_UpdateNotice_1_2_22.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_22.sections.1.heading>
   <MS_UpdateNotice_1_2_22.sections.1.entries.0>与《RimWiki边缘百科》联动，在百科页面可以直接添加生产配方到魔法存储核心。</MS_UpdateNotice_1_2_22.sections.1.entries.0>
   <MS_UpdateNotice_1_2_22.sections.2.heading>&lt;color=#FF6B6B&gt;bug修复&lt;/color&gt;</MS_UpdateNotice_1_2_22.sections.2.heading>
-  <MS_UpdateNotice_1_2_22.sections.2.entries.0>修复特定情况下生产输出口导致物品预留失败的 bug。</MS_UpdateNotice_1_2_22.sections.2.entries.0>
+  <MS_UpdateNotice_1_2_22.sections.2.entries.0>修复特定情况下生产输出口导致物品预留失败的bug。</MS_UpdateNotice_1_2_22.sections.2.entries.0>
   <MS_UpdateNotice_1_2_21.label>版本日志</MS_UpdateNotice_1_2_21.label>
   <MS_UpdateNotice_1_2_21.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_21.sections.0.heading>
-  <MS_UpdateNotice_1_2_21.sections.0.entries.0>修复了使用 Mend and Recycle 工作台时的兼容性问题。</MS_UpdateNotice_1_2_21.sections.0.entries.0>
+  <MS_UpdateNotice_1_2_21.sections.0.entries.0>修复了使用Mend and Recycle工作台时的兼容性问题。</MS_UpdateNotice_1_2_21.sections.0.entries.0>
   <MS_UpdateNotice_1_2_21.sections.0.entries.1>优化兼容模组的方式，若出现错误兼容请反馈。</MS_UpdateNotice_1_2_21.sections.0.entries.1>
   <MS_UpdateNotice_1_2_20.label>版本日志</MS_UpdateNotice_1_2_20.label>
   <MS_UpdateNotice_1_2_20.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_20.sections.0.heading>
@@ -38,7 +48,7 @@
   <MS_UpdateNotice_1_2_19.label>版本日志</MS_UpdateNotice_1_2_19.label>
   <MS_UpdateNotice_1_2_19.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_19.sections.0.heading>
   <MS_UpdateNotice_1_2_19.sections.0.entries.0>现在可以在世界地图上选中目的地后，通过魔法存储组建远行队。</MS_UpdateNotice_1_2_19.sections.0.entries.0>
-  <MS_UpdateNotice_1_2_19.sections.0.entries.1>优化了本地和 Steam 创意工坊同时安装同一模组时的兼容性。</MS_UpdateNotice_1_2_19.sections.0.entries.1>
+  <MS_UpdateNotice_1_2_19.sections.0.entries.1>优化了本地和Steam创意工坊同时安装同一模组时的兼容性。</MS_UpdateNotice_1_2_19.sections.0.entries.1>
   <MS_UpdateNotice_1_2_18.label>版本日志</MS_UpdateNotice_1_2_18.label>
   <MS_UpdateNotice_1_2_18.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_18.sections.0.heading>
   <MS_UpdateNotice_1_2_18.sections.0.entries.0>为Dream的据点拓展新增据点远程存取器。需要完成基础魔法存储和精密装配。</MS_UpdateNotice_1_2_18.sections.0.entries.0>
@@ -127,8 +137,8 @@
   <MS_UpdateNotice_1_2_2.sections.1.entries.0>可以将宇宙打印机的参数复制到其他打印机，方便配置多个打印机。</MS_UpdateNotice_1_2_2.sections.1.entries.0>
   <MS_UpdateNotice_1_2_1.label>版本日志</MS_UpdateNotice_1_2_1.label>
   <MS_UpdateNotice_1_2_1.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_1.sections.0.heading>
-  <MS_UpdateNotice_1_2_1.sections.0.entries.0>可以通过“易用性”设置提高白银堆叠上限，方便兼容贸易 Mod。</MS_UpdateNotice_1_2_1.sections.0.entries.0>
-  <MS_UpdateNotice_1_2_1.sections.0.entries.1>添加配方时按住 Ctrl 可以连续添加配方。</MS_UpdateNotice_1_2_1.sections.0.entries.1>
+  <MS_UpdateNotice_1_2_1.sections.0.entries.0>可以通过“易用性”设置提高白银堆叠上限，方便兼容贸易Mod。</MS_UpdateNotice_1_2_1.sections.0.entries.0>
+  <MS_UpdateNotice_1_2_1.sections.0.entries.1>添加配方时按住Ctrl可以连续添加配方。</MS_UpdateNotice_1_2_1.sections.0.entries.1>
   <MS_UpdateNotice_1_2_1.sections.0.entries.2>现在存储线不会阻止飞船降落。</MS_UpdateNotice_1_2_1.sections.0.entries.2>
   <MS_UpdateNotice_1_2_1.sections.0.entries.3>现在补货架可以存放更多类型的物体，不再受到原版货架限制。</MS_UpdateNotice_1_2_1.sections.0.entries.3>
   <MS_UpdateNotice_1_2_0.label>版本日志</MS_UpdateNotice_1_2_0.label>
@@ -187,7 +197,7 @@
   <MS_UpdateNotice_1_1_1.sections.0.entries.0>修复卸载存储口后的报错</MS_UpdateNotice_1_1_1.sections.0.entries.0>
   <MS_UpdateNotice_1_1_1.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_1_1.sections.1.heading>
   <MS_UpdateNotice_1_1_1.sections.1.entries.0>与米莉拉帝国商船兼容</MS_UpdateNotice_1_1_1.sections.1.entries.0>
-  <MS_UpdateNotice_1_1_1.sections.1.entries.1>与 dd.Logical Floors 兼容优化</MS_UpdateNotice_1_1_1.sections.1.entries.1>
+  <MS_UpdateNotice_1_1_1.sections.1.entries.1>与dd.Logical Floors兼容优化</MS_UpdateNotice_1_1_1.sections.1.entries.1>
   <MS_UpdateNotice_1_1_1.sections.2.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_1_1.sections.2.heading>
   <MS_UpdateNotice_1_1_1.sections.2.entries.0>研究完基础魔法存储后，弹出魔法存储交易须知</MS_UpdateNotice_1_1_1.sections.2.entries.0>
   <MS_UpdateNotice_1_1_1.sections.2.entries.1>将魔法存储交易选项排在最前</MS_UpdateNotice_1_1_1.sections.2.entries.1>

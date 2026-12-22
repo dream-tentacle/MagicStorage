@@ -122,6 +122,7 @@
     <Compile Include="..\Source\MagicStorage\Storage\StorageRecoveryBatch.cs" />
     <Compile Include="..\Source\MagicStorage\MagicStorageMod.cs" />
     <Compile Include="..\Source\MagicStorage\Networks\StorageNetwork.cs" />
+    <Compile Include="..\Source\MagicStorage\Networks\GameComponent_StorageNetworks.cs" />
     <Compile Include="..\Source\MagicStorage\Networks\MapComponent_StorageNetworks.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageInventory.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageTransfer.cs" />

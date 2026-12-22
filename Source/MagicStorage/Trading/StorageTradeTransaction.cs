@@ -11,11 +11,16 @@ namespace MagicStorage
         internal StorageNetwork Network;
         internal Building_StorageSupplyShelf Shelf;
         internal Building_StorageUnit Unit;
+        // Unit is reserved for portable storage. A spawned source must survive
+        // topology replacement independently of the pre-trade network object.
+        internal StorageStackOrigin Origin;
+        internal Map SourceMap;
         internal IntVec3 Cell;
         internal Thing Item;
         internal int Count;
         internal bool Collected;
         internal Func<bool> Usable;
+        internal Func<HashSet<Building_StorageCore>, bool> CheckInBatch;
     }
 
     // One owner per real stack: a claim cannot replace another stack's claim.
@@ -26,6 +31,14 @@ namespace MagicStorage
         private readonly Func<bool> usable;
         private readonly Dictionary<Thing, StorageTradeRequest> collectedSources = new Dictionary<Thing, StorageTradeRequest>();
         private readonly Dictionary<Thing, StorageTradeRequest> byItem = new Dictionary<Thing, StorageTradeRequest>();
+        private static readonly object unassignedLine = new object();
+        private readonly Dictionary<object, List<StorageTradeRequest>> byLine =
+            new Dictionary<object, List<StorageTradeRequest>>(new LineComparer());
+        private sealed class LineComparer : IEqualityComparer<object>
+        {
+            bool IEqualityComparer<object>.Equals(object x, object y) => ReferenceEquals(x, y);
+            public int GetHashCode(object obj) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(obj);
+        }
         private bool invalid;
         private bool disposed;
         internal bool IsDisposed => disposed;
@@ -68,6 +81,7 @@ namespace MagicStorage
                         int available = ShelfAvailable(request.Network, request.Shelf, request.Item);
                         if (available < request.Count)
                         { Fail("MS_Trade_Fail_ShelfCount", request, available); Dispose(); return false; }
+                        request.SourceMap = request.Shelf.Map;
                         request.Cell = request.Shelf.Position;
                         if (!directClaims.TryGetValue(request.Item, out var claims))
                             directClaims.Add(request.Item, claims = new List<StorageTradeRequest>());
@@ -75,12 +89,17 @@ namespace MagicStorage
                     }
                     else
                     {
+                        request.Origin = new StorageStackOrigin(request.Item);
                         int reserved = request.Network.ReserveOutgoing(request, request.Item,
                             request.Count, request.Network.Core, this, request.Usable ?? usable);
                         if (reserved != request.Count)
                         { Fail("MS_Trade_Fail_ReserveCount", request, reserved); Dispose(); return false; }
                     }
                     byItem.Add(request.Item, request);
+                    object key = request.Line ?? unassignedLine;
+                    if (!byLine.TryGetValue(key, out var line))
+                        byLine.Add(key, line = new List<StorageTradeRequest>());
+                    line.Add(request);
                 }
                 if (!Valid()) { Dispose(); return false; }
                 return true;
@@ -137,10 +156,15 @@ namespace MagicStorage
             if (disposed) return Fail("MS_Trade_Fail_ReservationClosed");
             if (invalid) return false;
             if (usable != null && !usable()) return Fail("MS_Trade_Fail_ReservationSession");
+            // Never reuse eligibility across deliveries: a receiver can change
+            // topology, reservations or the trader between two calls.
+            var checkedCores = new HashSet<Building_StorageCore>();
             foreach (var request in requests)
             {
                 if (request.Collected) continue;
-                if (request.Usable != null && !request.Usable())
+                if (request.CheckInBatch != null && usable != null
+                    ? !request.CheckInBatch(checkedCores)
+                    : request.Usable != null && !request.Usable())
                     return Fail("MS_Trade_Fail_ItemPolicyChanged", request);
                 if (request.Unit != null)
                 {
@@ -163,9 +187,10 @@ namespace MagicStorage
 
         internal long PendingFor(object line)
         {
+            if (!byLine.TryGetValue(line ?? unassignedLine, out var entries)) return 0;
             long count = 0;
-            foreach (var request in requests)
-                if (!request.Collected && ReferenceEquals(request.Line, line)) count += request.Count;
+            foreach (var request in entries)
+                if (!request.Collected) count += request.Count;
             return count;
         }
 
@@ -173,9 +198,10 @@ namespace MagicStorage
         {
             // Check every remaining claim before making the next irreversible delivery.
             if (!Valid()) return false;
-            foreach (var request in requests)
+            if (!byLine.TryGetValue(line ?? unassignedLine, out var entries)) return true;
+            foreach (var request in entries)
             {
-                if (request.Collected || !ReferenceEquals(request.Line, line)) continue;
+                if (request.Collected) continue;
                 Thing received = null;
                 bool complete;
                 try
@@ -255,10 +281,18 @@ namespace MagicStorage
                 RestorePortable(request, holder.Take(received, received.stackCount));
                 return;
             }
-            if (request.Shelf != null && request.Shelf.Spawned && request.Shelf.Network == request.Network &&
-                request.Shelf.Position == request.Cell && holder.TryDrop(received, request.Cell, request.Shelf.Map,
-                    ThingPlaceMode.Direct, out _, playDropSound: false)) return;
-            request.Network.TryStore(holder, received, received.stackCount);
+            // A receiver may disconnect a channel before rejecting the delivery.
+            // Restore to the physical source, never to an arbitrary linked unit.
+            if (request.Shelf == null) request.Origin.Restore(holder, received);
+            else if (request.Shelf.Spawned && request.Shelf.Map == request.SourceMap &&
+                request.Shelf.Position == request.Cell && request.Shelf.Faction == Faction.OfPlayer &&
+                StorageMaterialSources.ShelfAt(request.Shelf) == request.Shelf)
+            {
+                var original = request.Item.Spawned && request.Item.Map == request.SourceMap &&
+                    request.Item.Position == request.Cell ? request.Item : null;
+                StorageShelfSupply.PlaceStock(request.Shelf, holder, received, ref original);
+            }
+            // The caller owns a saved recovery batch for any remainder.
         }
 
         public void OnReservationInvalidated(StorageReservation reservation, StorageReservationFailure reason)

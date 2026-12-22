@@ -76,7 +76,7 @@ namespace MagicStorage
                 if (count <= 0 || item.Destroyed || item.def.stackLimit <= 0) return null;
                 if (!byItem.TryGetValue(item, out var entry))
                 {
-                    if (!VanillaBillStorage.CanSupply(unit.Network, table.Map, pawn)) return null;
+                    if (unit.Map != table.Map || !VanillaBillStorage.CanSupply(unit.Network, table.Map, pawn)) return null;
                     entry = new Entry { Item = item, Core = unit.Network.Core };
                     byItem.Add(item, entry); plan.entries.Add(entry);
                 }

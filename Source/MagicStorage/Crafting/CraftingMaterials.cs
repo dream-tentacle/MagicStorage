@@ -89,7 +89,8 @@ namespace MagicStorage
                 // original encounter order used when choosing a material.
                 .OrderBy(s => s.Count > 0 ? 0 : 1)
                 .ThenBy(s => recipe.allowMixingIngredients ? s.Value : 0d)
-                .ThenBy(s => s.Item.PositionHeld.DistanceToSquared(network.Core.Position))
+                .ThenBy(s => s.Item.MapHeld == network.Core.Map
+                    ? s.Item.PositionHeld.DistanceToSquared(network.Core.Position) : int.MaxValue)
                 .ThenBy(s => s.Item.thingIDNumber).ToList();
         }
 

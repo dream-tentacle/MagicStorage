@@ -65,6 +65,7 @@ namespace MagicStorage
             if (def == null) network.GetAllStacks(stacks);
             else network.GetStacks(def, stacks);
             stacks.RemoveAll(item => item == null || item.Destroyed || item.stackCount <= 0 ||
+                !(item.holdingOwner?.Owner is Building_StorageUnit unit) || unit.Map != network.Core.Map ||
                 item.def.category != ThingCategory.Item || !TradeUtility.PlayerSellableNow(item, null) ||
                 // The native API returns real stacks and callers sum stackCount. Never
                 // change a real stack or fabricate a copy to represent a reserved part.

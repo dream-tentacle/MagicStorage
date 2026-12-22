@@ -91,6 +91,23 @@ internal static class CosmicPrinterProductionTests
         Check(live.TryApply(draft, true) && live.SkillLevel == 20 && live.Efficiency == 1,
             "confirmed parameters are normalized before applying");
         Check(draft.SkillLevel == 99 && float.IsNaN(draft.Efficiency), "normalization does not mutate the draft object");
+        Check(!live.UseFixedQuality && live.FixedQuality == QualityCategory.Normal, "fixed quality defaults");
+        draft.UseFixedQuality = true;
+        draft.QualityOffset = -6;
+        draft.FailureChance = 1;
+        draft.InspirationChance = 0;
+        foreach (QualityCategory quality in Enum.GetValues(typeof(QualityCategory)))
+        {
+            draft.FixedQuality = quality;
+            Check(live.TryApply(draft, true) && live.SkillLevel == 20, "fixed quality preserves recipe skill");
+            var preview = live.QualityProbabilities(0);
+            Check(preview.Sum() == 1 && preview[(int)quality] == 1, "fixed quality preview");
+            Check(live.GenerateQuality() == quality && live.GenerateQuality(0) == quality, "fixed quality ignores rolls and binding");
+        }
+        live.UseFixedQuality = false;
+        Check(live.GenerateQuality() == QualityCategory.Awful, "manual modifiers restored");
+        live.Reset();
+        Check(!live.UseFixedQuality && live.FixedQuality == QualityCategory.Normal, "reset fixed quality");
     }
     private static void BoundColonistParameters()
     {

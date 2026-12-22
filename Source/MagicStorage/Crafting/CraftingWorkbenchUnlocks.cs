@@ -39,12 +39,12 @@ namespace MagicStorage
             if (network?.CanWork != true) return result;
             var defs = new HashSet<ThingDef>(costs.Select(cost => cost.thingDef));
             network.GetMatchingStacks(defs.Contains, result);
-            foreach (var shelf in manager.SupplyShelves)
+            foreach (var shelf in network.SupplyShelves)
             {
                 if (!shelf.Spawned || shelf.Network != network) continue;
                 foreach (var item in shelf.GetSlotGroup().HeldThings)
                     if (defs.Contains(item.def) && NetworkCraftingMaterialPolicy.Available(network, item) > 0 &&
-                        StorageMaterialTransaction.GroundAvailable(core.Map, item)) result.Add(item);
+                        StorageMaterialTransaction.GroundAvailable(item.Map, item)) result.Add(item);
             }
             return result.Distinct().ToList();
         }
@@ -82,8 +82,7 @@ namespace MagicStorage
             using (var transaction = new StorageMaterialTransaction(core.Map, core.Position))
             {
                 foreach (var allocation in allocations)
-                    if (!transaction.Add(allocation.Key, allocation.Value,
-                        allocation.Key.Spawned ? null : network, allocation.Key.Spawned ? null : core)) return false;
+                    if (!transaction.AddShared(allocation.Key, allocation.Value, network, core)) return false;
                 if (!transaction.TryStage() || !transaction.ConsumeAll()) return false;
             }
             state.Unlock(table.defName);

@@ -91,6 +91,7 @@ namespace MagicStorage
         private bool CompleteInternal(CraftingOrder order, Pawn worker, ICraftingExecutor executor)
         {
             if (faulted || !Finished || !core.CanWork) return false;
+            Thing finisher = executor?.WorkerThing ?? worker;
             try
             {
                 if (!committed)
@@ -112,7 +113,7 @@ namespace MagicStorage
                         generated = true;
                     }
                     foreach (var ingredient in input)
-                        CraftingServices.Production.Consume(order.Recipe, ingredient, core.Map);
+                        CraftingServices.Production.Consume(order.Recipe, ingredient, finisher?.Map ?? core.Map);
                     if (ingredients.Count != 0) throw new InvalidOperationException("Recipe left unconsumed ingredients.");
                     committed = true;
                 }
@@ -129,10 +130,7 @@ namespace MagicStorage
                 }
                 // Like vanilla DropOnFloor, release beside the worker at the workbench.
                 // Read the order at completion so changing delivery does not interrupt work.
-                Thing finisher = executor?.WorkerThing ?? worker;
-                IntVec3 dropCell = order.DropProductsOnFloor && finisher != null && finisher.Spawned && finisher.Map == core.MapHeld
-                    ? finisher.Position : core.PositionHeld;
-                return ReturnContents(products, !order.DropProductsOnFloor, dropCell);
+                return ReturnContents(products, !order.DropProductsOnFloor, finisher);
             }
             catch (Exception exception)
             {
@@ -151,16 +149,18 @@ namespace MagicStorage
                 foreach (var product in Snapshot(products)) product.Destroy();
             return ReturnContents(ingredients, tryStore) && ReturnContents(products, tryStore);
         }
-        private bool ReturnContents(ThingOwner contents, bool tryStore, IntVec3? dropCell = null)
+        private bool ReturnContents(ThingOwner contents, bool tryStore, Thing finisher = null)
         {
-            Map map = core.MapHeld;
+            bool atWorker = finisher?.Spawned == true && finisher.Map != null &&
+                (finisher.Map == core.MapHeld || core.Network?.ContainsMap(finisher.Map) == true);
+            Map map = atWorker ? finisher.Map : core.MapHeld;
             if (contents.Count == 0) return true;
             if (map == null) return false;
             if (tryStore && core.CanWork)
                 foreach (var item in Snapshot(contents)) core.Network.TryStore(contents, item, item.stackCount);
             if (contents.Count == 0) return true;
             var networks = map.GetComponent<MapComponent_StorageNetworks>();
-            IntVec3 origin = dropCell ?? core.PositionHeld;
+            IntVec3 origin = atWorker ? finisher.Position : core.PositionHeld;
             var recovery = networks.CreateRecovery(origin);
             foreach (var item in Snapshot(contents))
                 StorageTransfer.Move(contents, recovery.Contents, item, item.stackCount, map, origin, false);

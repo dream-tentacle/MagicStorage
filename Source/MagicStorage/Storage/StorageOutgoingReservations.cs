@@ -160,13 +160,26 @@ namespace MagicStorage
             ValidatePolicy(claim);
         }
 
+        // Rebuilds may be initiated by another map while paused. Retire disconnected
+        // claims immediately, but keep policy callbacks on the owning map's tick.
+        internal void ValidateTopology()
+        {
+            foreach (var claim in claims.Values)
+                if (claim.State == StorageReservationState.Reserved && !Connected(claim))
+                    Invalidate(claim, StorageReservationFailure.NetworkUnavailable);
+        }
+
+        private static bool Connected(StorageReservation claim)
+        {
+            var network = claim.Core?.Network;
+            return network != null && network.CanWork && network.Core == claim.Core && claim.Source.Network == network &&
+                (claim.Endpoint == null || network.ContainsNode(claim.Endpoint));
+        }
+
         private void ValidatePolicy(StorageReservation claim)
         {
             if (claim.State != StorageReservationState.Reserved) return;
-            var network = claim.Core?.Network;
-            if (network == null || !network.CanWork || network.Core != claim.Core || claim.Source.Network != network ||
-                (claim.Endpoint != null && !network.ContainsNode(claim.Endpoint)))
-                Invalidate(claim, StorageReservationFailure.NetworkUnavailable);
+            if (!Connected(claim)) Invalidate(claim, StorageReservationFailure.NetworkUnavailable);
             else if (claim.Usable != null && !claim.Usable())
                 Invalidate(claim, StorageReservationFailure.PolicyChanged);
         }

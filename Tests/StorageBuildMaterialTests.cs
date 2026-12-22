@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Emit;
-using System.Runtime.CompilerServices;
 using HarmonyLib;
 using MagicStorage;
 using RimWorld;
@@ -48,13 +47,36 @@ internal static class StorageBuildMaterialTests
     {
         try
         {
-            RuntimeHelpers.RunClassConstructor(typeof(StorageBuildMaterialPatches).TypeHandle);
+            RegistrationModes();
             Equal(0, Log.Errors.Count, "production patch matched the native-shaped call site");
             StoredAndGround(); Eligibility(); NativeRules(); AllMaterials(); MenuCompatibility(); GuardedRewrite();
             Console.WriteLine("PASS: " + checks + " build material assertions (production Harmony transpiler executed; game UI and inventory boundaries stubbed).");
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+    }
+
+    private static void RegistrationModes()
+    {
+        const string owner = "mjcg.magicstorage.buildmaterials";
+        var target = AccessTools.Method(typeof(Designator_Build), nameof(Designator_Build.ProcessInput));
+        var settings = MagicStorageMod.Settings;
+        // Leave the ordinary mode installed for the existing transpiler tests.
+        for (int mode = 3; mode >= 0; mode--)
+        {
+            settings.AllowAllMaterials = (mode & 1) != 0;
+            settings.ForceCompatBuildMaterials = (mode & 2) != 0;
+            StorageBuildMaterialPatches.Install(settings);
+            var patches = Harmony.GetPatchInfo(target);
+            Equal(1, patches.Prefixes.Count(p => p.owner == owner), "menu prefix in mode " + mode);
+            Equal(mode == 0 ? 1 : 0, patches.Transpilers.Count(p => p.owner == owner), "transpiler in mode " + mode);
+            var f = new Fixture();
+            f.Store(f.Unit, f.Material);
+            DefDatabase<ThingDef>.AllDefsListForReading.Add(f.Material);
+            Equal(f.Material, f.Open().Options.Single(), "storage-only material in mode " + mode);
+            DefDatabase<ThingDef>.AllDefsListForReading.Clear();
+            if (mode != 0) new Harmony(owner).Unpatch(target, HarmonyPatchType.All, owner);
+        }
     }
 
     private static void StoredAndGround()

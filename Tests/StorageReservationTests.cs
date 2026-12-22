@@ -44,9 +44,138 @@ internal static class StorageReservationTests
         internal void Reserve(Func<bool> usable = null)
         { Equal(4, Core.Network.ReserveOutgoing(Token, Item, 4, Endpoint, Consumer, usable), "acquire exact claim"); }
     }
+    internal sealed class Connector : Thing, IStorageConnector
+    {
+        public string Channel { get; set; }
+    }
+
+    internal static CompStorageNode Link(Map map, int x, string name)
+    {
+        var node = new CompStorageNode { parent = new Connector { Channel = name, Map = map, Spawned = true,
+            Position = new IntVec3(x, 0), Faction = Faction.OfPlayer } };
+        map.GetComponent<MapComponent_StorageNetworks>().Register(node);
+        return node;
+    }
+
+    private static void ChannelTopology()
+    {
+        var a = new Fixture();
+        var b = new Fixture();
+        var c = new Fixture();
+        var other = new Fixture();
+        var untouched = other.Core.Network;
+        var game = Current.Game.GetComponent<GameComponent_StorageNetworks>();
+        var first = new Connector { Channel = "矿区" };
+        var second = new Connector();
+        var third = new Connector { Channel = "Mine" };
+        var firstNode = a.Register(first, 2);
+        var secondNode = b.Register(second, 2);
+        c.Register(third, 2);
+        a.Manager.EnsureCurrent();
+        b.Manager.EnsureCurrent();
+        c.Manager.EnsureCurrent();
+        Equal(0, game.PeerCount(first, first.Channel), "unassigned connector stays offline");
+        Equal(false, a.Core.Network == b.Core.Network, "different channels stay separate");
+        second.Channel = first.Channel;
+        b.Manager.ChangeChannel(secondNode, null);
+        Equal(a.Core.Network, b.Core.Network, "channel joins two maps");
+        Equal(StorageNetworkStatus.MultipleCores, a.Core.Network.Status, "two linked cores disable the graph");
+        b.Manager.Unregister(b.Core.node);
+        b.Manager.EnsureCurrent();
+        Equal(true, a.Core.Network.CanWork, "one remaining core enables both sides");
+        Equal(2, a.Core.Network.UnitCount, "shared capacity");
+        Equal(true, System.Linq.Enumerable.Contains(b.Manager.Networks, a.Core.Network), "remote map indexes the same graph");
+        Equal(4, a.Core.Network.ReserveOutgoing(b.Token, b.Item, 4, a.Endpoint, b.Consumer), "reserve remote stack");
+        var bridge = new Connector { Channel = "Mine" };
+        c.Manager.Unregister(c.Core.node);
+        var bridgeNode = b.Register(bridge, 3);
+        c.Manager.EnsureCurrent();
+        Equal(3, a.Core.Network.UnitCount, "channel bridge is transitive");
+        Equal(true, c.Unit.Network.HasOutgoingReservation(b.Token, b.Item, 4), "changing rebuild root retains claim");
+        var redundant = a.Register(new Connector { Channel = "Mine" }, 3);
+        a.Manager.EnsureCurrent();
+        Equal(3, a.Core.Network.UnitCount, "cycle does not duplicate units");
+        a.Manager.Unregister(redundant);
+        b.Manager.EnsureCurrent();
+        second.Channel = "mine";
+        b.Manager.ChangeChannel(secondNode, "矿区");
+        second.Channel = "矿区";
+        b.Manager.ChangeChannel(secondNode, "mine");
+        Equal(false, a.Core.Network.HasOutgoingReservation(b.Token, b.Item, 4), "instant reconnection cannot resurrect a stale claim");
+        second.Channel = "mine";
+        b.Manager.ChangeChannel(secondNode, "矿区");
+        a.Manager.MapComponentTick();
+        Equal(1, b.Consumer.Calls, "split invalidates cross-map claim exactly once");
+        Equal(1, a.Core.Network.UnitCount, "rename disconnects old channel");
+        Equal(StorageNetworkStatus.NoCore, c.Unit.Network.Status, "detached side has no core");
+        Equal(0, game.PeerCount(second, "mine"), "channel names are case sensitive");
+        second.Channel = "矿区";
+        b.Manager.ChangeChannel(secondNode, "mine");
+        Equal(3, a.Core.Network.UnitCount, "rename rejoins former channel");
+        var faction = first.Faction;
+        first.Faction = new Faction();
+        a.Manager.NotifyFactionChanged(first);
+        a.Manager.EnsureCurrent();
+        Equal(1, a.Core.Network.UnitCount, "foreign channel cannot bridge factions");
+        first.Faction = faction;
+        a.Manager.NotifyFactionChanged(first);
+        a.Manager.EnsureCurrent();
+        Equal(3, a.Core.Network.UnitCount, "faction restoration reconnects");
+        b.Manager.Unregister(bridgeNode);
+        a.Manager.EnsureCurrent();
+        Equal(2, a.Core.Network.UnitCount, "removing relay splits remote chain");
+        Equal(0, game.PeerCount(third, "Mine"), "removed relay leaves channel index");
+        b.Manager.Register(bridgeNode);
+        b.Manager.EnsureCurrent();
+        Equal(3, a.Core.Network.UnitCount, "spawn with saved channel reconnects");
+        b.Manager.MapRemoved();
+        a.Manager.EnsureCurrent();
+        c.Manager.EnsureCurrent();
+        Equal(1, a.Core.Network.UnitCount, "map removal drops channel links");
+        Equal(0, game.PeerCount(first, "矿区"), "no removed map retained by channel");
+        Equal(untouched, other.Core.Network, "remote rebuild leaves unrelated map untouched");
+        first.Channel = null;
+        a.Manager.ChangeChannel(firstNode, "矿区");
+        Equal(false, game.ChannelNames(first).Contains("矿区"), "empty channel removed from picker");
+        var left = a.Register(new Connector { Channel = "Local" }, 2);
+        var right = a.Register(new Connector { Channel = "Local" }, 50);
+        a.Manager.EnsureCurrent();
+        Equal(left.Network, right.Network, "same map wireless join");
+        Equal(10, b.Item.stackCount, "all topology changes preserve stock");
+        a.Manager.MapRemoved(); c.Manager.MapRemoved(); other.Manager.MapRemoved();
+    }
+
+    private static void IndependentMaps()
+    {
+        var a = new Fixture();
+        var b = new Fixture();
+        var game = Current.Game.GetComponent<GameComponent_StorageNetworks>();
+        Equal(1, game.NetworksFor(a.Manager).Count, "first map registered with game");
+        Equal(1, game.NetworksFor(b.Manager).Count, "second map registered with game");
+        var original = b.Core.Network;
+        Equal(false, a.Core.Network == original, "identical coordinates on different maps stay separate");
+        a.Reserve();
+        b.Reserve();
+        a.Manager.MarkDirty();
+        b.Manager.MapComponentTick();
+        Equal(true, original.CanWork, "dirty map does not invalidate another map");
+        a.Manager.EnsureCurrent();
+        Equal(original, b.Core.Network, "local rebuild preserves other graph identity");
+        Equal(true, a.Core.Network.HasOutgoingReservation(a.Token, a.Item, 4), "rebuild preserves valid claim");
+        var removed = a.Core.Network;
+        a.Manager.MapRemoved();
+        Equal(false, removed.CanWork, "removed graph invalidated");
+        Equal(null, a.Unit.Network, "removed unit detached");
+        Equal(1, a.Consumer.Calls, "removed map notifies reservation once");
+        Equal(true, original.HasOutgoingReservation(b.Token, b.Item, 4), "other map keeps reservation");
+        Equal(0, b.Consumer.Calls, "other map receives no invalidation");
+        b.Manager.MapRemoved();
+    }
     internal static int Run()
     {
         checks = 0;
+        IndependentMaps();
+        ChannelTopology();
         IncomingIndexes(); IncomingIndexMutations(); ScopedOutgoingValidation(); ConflictingCountLoss();
         var f = new Fixture(); f.Reserve();
         f.Manager.NotifyNodeUnavailable(f.Unit);

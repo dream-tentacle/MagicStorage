@@ -28,7 +28,7 @@
   <ResearchProjectDef>
     <defName>MS_WarpTechnology</defName>
     <label>warp technology</label>
-    <description>Build caravan teleporters to form caravans directly on the world map, supplied by the magic storage network.</description>
+    <description>Build caravan teleporters to form caravans directly on the world map, supplied by the magic storage network. Build spatial connectors to link storage networks across maps.</description>
     <baseCost>10</baseCost>
     <techLevel>Industrial</techLevel>
     <tab>MS_MagicStorage</tab>

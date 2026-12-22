@@ -8,9 +8,18 @@ namespace Verse
     {
         public virtual IEnumerable<FloatMenuOption> RightClickFloatMenuOptions => System.Linq.Enumerable.Empty<FloatMenuOption>();
     }
-    public static class Current { public static Game Game; }
+    public static class Current { public static Game Game = new Game(); }
+#if !WORKBENCH_UNLOCK_TESTS
+    public class GameComponent { }
+#endif
     public partial class Game
     {
+        private MagicStorage.GameComponent_StorageNetworks storageNetworks;
+        private MagicStorage.GameComponent_StorageNetworks StorageNetworks => storageNetworks ??
+            (storageNetworks = new MagicStorage.GameComponent_StorageNetworks(this));
+#if !WORKBENCH_UNLOCK_TESTS
+        public T GetComponent<T>() where T : GameComponent => StorageNetworks as T;
+#endif
         public RimWorld.FoodRestrictionDatabase foodRestrictionDatabase = new RimWorld.FoodRestrictionDatabase();
     }
     public partial class Thing

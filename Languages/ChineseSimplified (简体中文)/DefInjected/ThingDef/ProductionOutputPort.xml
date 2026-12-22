@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <MS_ProductionOutputPort.label>生产输出口</MS_ProductionOutputPort.label>
-  <MS_ProductionOutputPort.description>将存储网络中的材料供给原版和其他模组的工作台，也能为手术提供药品和植入物，为机械体培育提供原料。\n\n还可将材料送到裂解扫描仪、差分扫描仪、发酵桶和垃圾分解器附近，将食物送到培育舱和塑形舱附近，由殖民者装入。\n\n默认优先采用原版方式，从地面取料。可在模组设置的“通用”页面调整取料优先级。</MS_ProductionOutputPort.description>
+  <MS_ProductionOutputPort.description>将存储网络中的材料供给原版和其他模组的工作台，也能为手术提供药品和植入物，为机械体培育提供原料。\n\n还可将材料送到裂解扫描仪、差分扫描仪、发酵桶和垃圾分解器附近，将食物送到培育舱和塑形舱附近，由殖民者装入。\n\n默认优先从存储网络取料。可在模组设置的“通用”页面调整取料优先级。</MS_ProductionOutputPort.description>
 </LanguageData>

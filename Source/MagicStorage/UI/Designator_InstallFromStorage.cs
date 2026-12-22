@@ -55,7 +55,7 @@ namespace MagicStorage
         private bool InSupplyRange(IntVec3 cell)
         {
             foreach (CompStorageNode node in network.Members)
-                if (node.parent is Building_ConstructionSupplyUnit supplier && supplier.CanWork && ConstructionSupply.InRange(supplier, cell))
+                if (node.parent is Building_ConstructionSupplyUnit supplier && supplier.Map == Map && supplier.CanWork && ConstructionSupply.InRange(supplier, cell))
                     return true;
             return false;
         }
@@ -97,8 +97,8 @@ namespace MagicStorage
             {
                 try
                 {
-                    if (staging.HasContents && source?.Owner is Building_StorageUnit unit && unit.Spawned && unit.Map == map)
-                        StorageTransfer.Move(staging.Contents, source, staging.Contents[0], 1, map, origin, merge: false);
+                    if (staging.HasContents && source?.Owner is Building_StorageUnit unit && unit.Spawned && unit.Map != null)
+                        StorageTransfer.Move(staging.Contents, source, staging.Contents[0], 1, unit.Map, unit.Position, merge: false);
                 }
                 finally { manager.ReleaseRecovery(staging); }
             }

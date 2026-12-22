@@ -62,6 +62,15 @@ internal static class RavenGiftTests
         Uninstalled();
         var harmony = new Harmony("magicstorage.tests.ravengift");
         new RavenGiftCompatibility().Apply(harmony);
+        var local = new Fixture();
+        var remote = new Fixture();
+        remote.Manager.Unregister(remote.Core.node);
+        StorageReservationTests.Link(local.Map, 2, "Raven");
+        StorageReservationTests.Link(remote.Map, 2, "Raven");
+        local.Manager.EnsureCurrent();
+        var remoteItem = remote.Stock(9);
+        Equal(false, local.Sources().Contains(remoteItem), "gift list excludes remote stock that submission cannot use");
+        remote.Manager.MapRemoved(); local.Manager.MapRemoved();
         QuantitiesAndOriginalCallbacks(); MixedAndNativeContainers(); NativeOnly(); InvalidSelection();
         RefusalAndExceptions(); StagingFailure(); PartialCompletion(); ScopeAndReentry();
         Console.WriteLine("PASS: " + checks + " Raven gift compatibility assertions.");

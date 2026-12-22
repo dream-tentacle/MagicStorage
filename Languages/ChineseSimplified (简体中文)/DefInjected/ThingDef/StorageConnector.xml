@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MS_StorageConnector.label>空间连接器</MS_StorageConnector.label>
+  <MS_StorageConnector.description>将相距遥远的魔法存储网络连在一起，甚至可以跨越地图。同一阵营的连接器设为相同频道后，便可共享存储单元和补货架中的物品。\n\n整个网络只能有一个存储核心。断开频道后，物品仍保存在原处。殖民者执行原版任务时仍使用本地图的材料。</MS_StorageConnector.description>
+</LanguageData>

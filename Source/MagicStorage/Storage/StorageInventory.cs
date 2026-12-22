@@ -1,9 +1,40 @@
 using System;
 using System.Collections.Generic;
 using Verse;
+using RimWorld;
 
 namespace MagicStorage
 {
+    // A transfer can outlive the topology that approved it. Keep the physical
+    // origin so an interrupted operation cannot silently move stock across maps.
+    internal readonly struct StorageStackOrigin
+    {
+        private readonly Building_StorageUnit unit;
+        private readonly Thing original;
+        private readonly Map map;
+        private readonly IntVec3 cell;
+        private readonly Faction faction;
+
+        internal StorageStackOrigin(Thing item)
+        {
+            original = item;
+            unit = item.holdingOwner?.Owner as Building_StorageUnit;
+            map = unit?.Map;
+            cell = unit?.Position ?? IntVec3.Invalid;
+            faction = unit?.Faction;
+        }
+
+        internal void Restore(ThingOwner holder, Thing item)
+        {
+            if (unit == null || !unit.Spawned || unit.Destroyed || unit.Map != map ||
+                unit.Position != cell || unit.Faction != faction || !holder.Contains(item)) return;
+            var destination = unit.Inventory.Contents;
+            if (holder == destination) return;
+            var target = destination.Contains(original) ? original : null;
+            StorageTransfer.Move(holder, destination, item, item.stackCount, map, cell, target != null, target);
+        }
+    }
+
     // Only contents is saved. Derived indexes can always be rebuilt from the real stacks.
     public sealed class StorageInventory : IExposable
     {

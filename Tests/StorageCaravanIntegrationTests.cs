@@ -69,11 +69,41 @@ internal static class StorageCaravanIntegrationTests
             RuntimeHelpers.RunClassConstructor(typeof(StorageCaravanPatches).TypeHandle);
             ScopeAndAvailability(); SuccessfulDeparture(); CancellationAndReset(); ChangedSelection();
             OriginalChecks(); ActualStackMass(); FailedDelivery(); FailedWorldCreation(); CarriedThings(); IrreversibleException();
-            WorldCommands(); WorldSourceSelection(); ShelfCargo();
+            WorldCommands(); WorldSourceSelection(); ShelfCargo(); RemoteCargo();
             Console.WriteLine("PASS: " + checks + " caravan integration assertions (production Harmony hooks, storage claims, withdrawal and rollback; native UI and world creation boundaries stubbed).");
             return 0;
         }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+    }
+
+    private static void RemoteCargo()
+    {
+        var source = new Fixture();
+        var departure = new Fixture();
+        var sourceManager = source.Map.GetComponent<MapComponent_StorageNetworks>();
+        var departureManager = departure.Map.GetComponent<MapComponent_StorageNetworks>();
+        departureManager.Unregister(departure.Core.node);
+        var def = new ThingDef();
+        source.Stock(def, 4);
+        var item = source.ShelfStock(def, 7, 10, 3);
+        StorageReservationTests.Link(source.Map, 4, "Cargo");
+        StorageReservationTests.Link(departure.Map, 3, "Cargo");
+        departureManager.EnsureCurrent();
+        Equal(1, StorageCaravanWorldGizmos.CommandsFor(departure.Map).Count(), "local teleporter discovers linked core");
+        var dialog = departure.Open();
+        departure.Select(dialog, def, 8);
+        CaravanExitMapUtility.ReturnNull = true;
+        Equal(false, dialog.SendForTest(), "world creation fails after remote staging");
+        Equal(4L, source.Unit.Inventory.GetTotalCount(def), "remote unit restored");
+        Equal(7, item.stackCount, "remote shelf restored");
+        Equal(0L, departure.CargoCount(def), "failed departure leaves no cargo");
+        CaravanExitMapUtility.ReturnNull = false;
+        dialog = departure.Open();
+        departure.Select(dialog, def, 8);
+        Equal(true, dialog.SendForTest(), "local caravan departs with remote goods");
+        Equal(8L, departure.CargoCount(def), "remote cargo delivered once");
+        Equal(3, item.stackCount, "remote shelf debited once");
+        departureManager.MapRemoved(); sourceManager.MapRemoved();
     }
 
     private static void ShelfCargo()

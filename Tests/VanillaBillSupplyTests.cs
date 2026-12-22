@@ -78,6 +78,12 @@ internal static class VanillaBillSupplyTests
         Equal(2,Candidates(f,ground).Count,"network output-port flag exposes its stock");
         Equal(1,ground.Count,"native scratch candidate list remains unchanged");
         Equal(30,f.StockCount,"search does not withdraw or change stackCount");
+        f.Unit.Map = new Map();
+        Equal(1,Candidates(f,ground).Count,"remote unit is not a vanilla ingredient");
+        f.Unit.Map = f.Map;
+        f.Port.Map = new Map();
+        Equal(1,Candidates(f,ground).Count,"output port must be on the bill map");
+        f.Port.Map = f.Map;
         Equal(0,f.Network.Claims.Count,"search does not reserve stock");
         f.Network.HasProductionOutputPort = false;
         Equal(1,Candidates(f,ground).Count,"network without output port is not exposed");
@@ -149,6 +155,9 @@ internal static class VanillaBillSupplyTests
     private static void ContentionAndInvalidation()
     {
         var f = new Fixture(); var item = f.Stock(10);
+        f.Network.Core.Map = new Map();
+        Equal(true, VanillaBillStorage.CanSupplyMap(f.Network, f.Map), "local port works with a remote core");
+        Equal(false, VanillaBillStorage.CanSupplyMap(f.Network, f.Network.Core.Map), "remote port cannot supply the core map");
         var first = Attach(f,f.Job(item,6)); var second = Attach(f,f.Job(item,6));
         Equal(true,Start(f,first),"first job can acquire its batch");
         Equal(false,Start(f,second),"stale second plan fails without overdraw");
@@ -160,7 +169,7 @@ internal static class VanillaBillSupplyTests
             if (cause == "port") { f.Port.Spawned = false; f.Network.HasProductionOutputPort = false; }
             if (cause == "bill") f.Bill.suspended = true;
             if (cause == "filter") f.Bill.Filter = t=>false;
-            if (cause == "map") f.Network.Core.Map = new Map();
+            if (cause == "map") f.Unit.Map = new Map();
             if (cause == "blocked") foreach (var cell in f.Table.Cells) f.Map.Blocked.Add(cell);
             if (cause == "reservation") f.Map.reservationManager.Claims[item] = new Claim { Worker = new Pawn(),Job = new Job() };
             Equal(false,Start(f,job),cause + " invalidation aborts supply");
@@ -252,7 +261,9 @@ internal static class VanillaBillSupplyTests
         Equal(false,Start(closedPort,failedJob),"port lost during final spawn cannot commit delivery");
         Equal(20,closedPort.StockCount,"last-callback invalidation restores the batch");
         var otherPort = new Fixture(); source = otherPort.Stock(20); failedJob = Attach(otherPort,otherPort.Job(source,8));
-        otherPort.Port.Spawned = false; // Another port remains; the topology flag stays true.
+        otherPort.Port.Spawned = false;
+        otherPort.Network.Members.Add(new CompStorageNode { Network = otherPort.Network,
+            parent = new Building_ProductionOutputPort { Map = otherPort.Map, Spawned = true } });
         Equal(true,Start(otherPort,failedJob),"queued supply is not bound to one particular output port");
         Equal(12,otherPort.StockCount,"remaining output port keeps the network eligible");
         var removedTable = new Fixture(); source = removedTable.Stock(20); failedJob = Attach(removedTable,removedTable.Job(source,8));
@@ -761,6 +772,42 @@ internal static class VanillaBillSupplyTests
         Equal(4, f.StockCount, "atomizer withdrawn once");
     }
 
+    private static void RunicStationSupply()
+    {
+        var f = new Fixture();
+        var def = new ThingDef { defName = "Isekai_Rune_Fury_III" };
+        var other = f.Stock(5, def);
+        var rune = f.Stock(2, def);
+        int sockets = 0;
+        bool Apply() { sockets++; return true; }
+        void Rollback() { sockets--; }
+        bool Socket() => IsekaiForgeSupply.SocketStored(f.Map, rune, Apply, Rollback);
+        f.Port.Spawned = false;
+        Equal(false, Socket(), "detached port blocks socketing");
+        f.Port.Spawned = true;
+        f.Network.ReserveOutgoing(f, rune, 1);
+        Equal(false, Socket(), "partially claimed rune stack excluded");
+        f.Network.ReleaseOutgoing(f);
+        rune.Forbidden = true;
+        Equal(false, Socket(), "forbidden rune excluded");
+        rune.Forbidden = false;
+        Equal(0, sockets, "rejected selections never apply");
+        Equal(true, Socket(), "socket from selected stack");
+        Equal(1, rune.stackCount, "one rune spent");
+        Equal(5, other.stackCount, "same rank in another stack untouched");
+        Equal(true, Socket(), "last rune");
+        Equal(true, rune.Destroyed, "last rune destroyed");
+        Equal(false, Socket(), "stale selection rejected");
+        Equal(2, sockets, "exactly two sockets");
+        Equal(5, f.Total, "correct remaining inventory");
+        Equal(false, IsekaiForgeSupply.SocketStored(f.Map, other,
+            () => { sockets++; return false; }, Rollback), "socket rejected by equipment");
+        Equal(2, sockets, "rollback on failed socket");
+        Equal(5, f.StockCount, "failed application restores rune");
+        Equal(0, f.Network.Claims.Count, "no residual claims");
+        Equal(0, f.Manager.Recovery.Count, "staging cleared");
+    }
+
     private static void ForgeSupply()
     {
         Thing Local(Fixture f, ThingDef def, int count)
@@ -821,6 +868,7 @@ internal static class VanillaBillSupplyTests
     {
         try
         {
+            RunicStationSupply();
             ForgeSupply();
             FacilityJobs();
             SourcePriority(); CandidateScopeAndPortRules(); NativeJobHandoff(); ContentionAndInvalidation(); ReservationAfterSpawn(); SplitDeliveryAndRollback(); SavedPendingPlan();

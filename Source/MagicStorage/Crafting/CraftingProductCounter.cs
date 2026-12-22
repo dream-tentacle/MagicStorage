@@ -57,6 +57,29 @@ namespace MagicStorage
                 if (items != null) foreach (var thing in items)
                     if (Add(thing, order, product, filters, seen, ref count, stopAt)) return count;
             }
+            // A remote worker can finish on the floor or leave pending output.
+            // Count these for the shared order without exposing them to local pawn jobs.
+            if (core.Network?.CanWork == true && order.DropProductsOnFloor)
+                foreach (var site in core.Network.Maps)
+                {
+                    if (site == core.Map) continue;
+                    foreach (var def in countedDefs)
+                        foreach (var thing in site.listerThings.ThingsOfDef(def))
+                            if (Add(thing, order, product, filters, seen, ref count, stopAt)) return count;
+                    foreach (var thing in site.listerThings.ThingsInGroup(ThingRequestGroup.MinifiedThing))
+                        if (Add(thing, order, product, filters, seen, ref count, stopAt)) return count;
+                    pending.Clear();
+                    site.GetComponent<MapComponent_StorageNetworks>().GetChildHolders(pending);
+                    foreach (var holder in pending)
+                        foreach (var thing in holder.GetDirectlyHeldThings())
+                            if (Add(thing, order, product, filters, seen, ref count, stopAt)) return count;
+                }
+            // Shelf stock is also available for orders that store their products.
+            if (core.Network?.CanWork == true)
+                foreach (var shelf in core.Network.SupplyShelves)
+                    if (shelf.Spawned && shelf.Map != core.Map && shelf.Network == core.Network)
+                        foreach (var thing in shelf.GetSlotGroup().HeldThings)
+                            if (Add(thing, order, product, filters, seen, ref count, stopAt)) return count;
             // Select indexed def buckets before reading stacks. Wrapped products have the
             // wrapper's def in the index, so include MinifiedThing subclasses for inspection.
             core.Network?.VisitStoredStacksMatching(def => countedDefs.Contains(def) ||

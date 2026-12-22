@@ -18,6 +18,7 @@
     <Compile Include="RecipeCatalogTests.cs" />
     <Compile Include="RecipeCategoryTests.cs" />
     <Compile Include="..\Source\MagicStorage\Crafting\CraftingRecipeCatalog.cs" />
+    <Compile Include="..\Source\MagicStorage\Crafting\LegacyCosmicWorkGivers.cs" />
     <Compile Include="..\Source\MagicStorage\Crafting\CraftingRecipeCategories.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

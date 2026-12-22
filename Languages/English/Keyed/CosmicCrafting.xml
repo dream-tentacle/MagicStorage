@@ -48,6 +48,9 @@
   <MS_Craft_CountScope>Count items on the map and in this network</MS_Craft_CountScope>
   <MS_Craft_Progress>Progress: {0}</MS_Craft_Progress>
   <MS_Craft_WorkReport>Producing {0} at a cosmic workbench.</MS_Craft_WorkReport>
+  <MS_Craft_WorkReportRecipe>Working on “{0}” at a cosmic workbench.</MS_Craft_WorkReportRecipe>
+  <MS_Craft_WorkTypeLabel>cosmic workbench ({0})</MS_Craft_WorkTypeLabel>
+  <MS_Craft_WorkOption>{0} ({1})</MS_Craft_WorkOption>
   <MS_Craft_BatchInvalid>This iteration cannot continue; delete the order to return remaining ingredients</MS_Craft_BatchInvalid>
   <MS_Craft_Title>Cosmic workbench — production orders</MS_Craft_Title>
   <MS_Craft_Open>Production orders</MS_Craft_Open>

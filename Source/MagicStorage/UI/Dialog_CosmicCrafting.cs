@@ -891,13 +891,14 @@ namespace MagicStorage
         }
         private void ChooseWorkbench()
         {
+            if (core.Network == null) return;
             var options = new List<FloatMenuOption>
             {
                 new FloatMenuOption("MS_Craft_AnyWorkbench".Translate(), () =>
                 { selected.RestrictWorkbench = false; selected.Workbench = null; Changed(); })
             };
-            foreach (var bench in core.Map.GetComponent<MapComponent_CosmicCrafting>().Workbenches
-                .OfType<Building_CosmicWorkbench>().Where(b => b.Network == core.Network && b.Faction == core.Faction))
+            foreach (var bench in core.Network.Members.Select(n => n.parent).OfType<Building_CosmicWorkbench>()
+                .Where(b => b.Spawned && b.Network == core.Network && b.Faction == core.Faction))
             {
                 var chosen = bench;
                 options.Add(new FloatMenuOption(bench.SelectionLabel, () =>

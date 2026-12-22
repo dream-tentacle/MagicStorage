@@ -18,7 +18,7 @@ internal static class CosmicCraftingTests
         try
         {
         OrderReordering(); FilteredOrderReordering(); Modes(); Ingredients(); WorkerRules(); AssignmentLifecycle(); ProductCounts(); AdditionalProductCounts(); MissingAdditionalCounts(); ProductFilterApplicability(); LoadAndBuildings();
-        ProductionCompletion(); CulturalSculptureProduction(); ConfigurableWorkSpeed(); ProductionOverflow(); ProductionFloorDelivery(); ProductionCancellationAndFailure();
+        RemoteWorkbench(); ProductionCompletion(); CulturalSculptureProduction(); ConfigurableWorkSpeed(); ProductionOverflow(); ProductionFloorDelivery(); ProductionCancellationAndFailure();
         PreparedMaterialsSurviveSourceLoss();
         ShelfFallbackPreparation(); PreparationRollback(); LegacyWalkingJobPreparation(); AssignmentCleanupIsolation();
         CoreContainerSelection();
@@ -61,6 +61,8 @@ internal static class CosmicCraftingTests
             for (int iteration = 0; iteration < 2; iteration++)
             {
                 var driver = f.Start(f.Dispatch.FindJob(f.Pawn, f.Giver));
+                driver.Order.Recipe.jobString = "正在切割石材。";
+                Equal("正在切割石材。", driver.GetReport(), "HUD uses the localized recipe job string");
                 driver.TestToils.Last().tickIntervalAction(1);
                 Equal(JobCondition.Succeeded, driver.EndCondition.Value, "production succeeds for " + mode);
                 Equal(a.Item2, policy.LastBillGiver, "production passes the actual bench for " + mode);
@@ -1533,6 +1535,42 @@ internal static class CosmicCraftingTests
             return driver;
         }
     }
+    private static void RemoteWorkbench()
+    {
+        var f = new Fixture();
+        var core = f.Core(0).Item1;
+        var order = f.Order(core, 3);
+        order.DropProductsOnFloor = true;
+        var remote = new Map();
+        var dispatcher = remote.GetComponent<MapComponent_CosmicCrafting>();
+        var bench = new Building_CosmicWorkbench { Spawned = true, Map = remote, Faction = Faction.OfPlayer };
+        bench.node = new CompStorageNode { parent = bench };
+        remote.GetComponent<MapComponent_StorageNetworks>().Register(bench.node);
+        StorageReservationTests.Link(f.Map, 3, "Workshop");
+        StorageReservationTests.Link(remote, 1, "Workshop");
+        dispatcher.Register(bench);
+        var pawn = new Pawn { Spawned = true, Map = remote, Faction = Faction.OfPlayer, Position = new IntVec3(7, 9) };
+        var job = dispatcher.FindJob(pawn, f.Giver);
+        Equal(bench, job?.targetA, "remote pawn uses its own bench");
+        var driver = new JobDriver_CosmicCrafting { pawn = pawn, job = job };
+        pawn.jobs.curJob = job; pawn.jobs.curDriver = driver;
+        var policy = (TestProductionPolicy)CraftingServices.Production;
+        policy.Required = 2;
+        Equal(true, driver.TryMakePreToilReservations(false), "remote job reserves local bench");
+        driver.SetupToils(); driver.RunTestToils();
+        Equal(pawn, f.Dispatch.AssignedWorker(order), "core sees remote assignment");
+        Equal(null, f.Dispatch.FindJob(f.Pawn, f.Giver), "no second worker on core map");
+        driver.TestToils.Last().tickIntervalAction(2);
+        Equal(JobCondition.Succeeded, driver.EndCondition.Value, "remote production completes");
+        Equal(pawn.Position, remote.Ground.Single(t => t.def == policy.Product).Position, "products at remote worker");
+        Equal(0, f.Map.Ground.Count, "no products dropped by core");
+        order.Recipe.products.Add(new ThingDefCountClass { thingDef = policy.Product });
+        // The placement stub updates Ground only. Mirror the engine's lister registration.
+        remote.listerThings.Things.Add(remote.Ground.Single(t => t.def == policy.Product));
+        Equal(4L, new MapAndNetworkCraftingProductCounter().Count(core, order), "remote floor products count toward target");
+        Equal(7L, core.Network.GetTotalCount(f.Material), "single material deduction across maps");
+    }
+
     private static void AssignmentLifecycle()
     {
         var f=new Fixture(); var a=f.Core(0); var b=f.Core(10);

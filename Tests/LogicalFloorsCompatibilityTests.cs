@@ -52,7 +52,7 @@ internal static class LogicalFloorsCompatibilityTests
             native.Patch(AccessTools.Method(typeof(Verse.AI.EnrouteUtility), "GetSpaceRemainingWithEnroute"), transpiler: route);
             foreach (int floor in new[] { 0, 1, 2, 11 }) FrameStaysOnBlueprintFloor(floor);
             TerrainChecksUseTargetFloor(); DeliveryUsesTargetFloor(); RepairUsesTargetFloor(); ExceptionsRestoreCaller();
-            FloorNetworkConnections(); ShelfSuppliesAcrossFloors(); PlacementFailurePreservesOwnership();
+            FloorNetworkConnections(); LinkedFloorInventory(); ShelfSuppliesAcrossFloors(); PlacementFailurePreservesOwnership();
             DrawingRejectsMissingFloors();
         }
         finally
@@ -276,6 +276,43 @@ internal static class LogicalFloorsCompatibilityTests
             Equal(false, cable.Network == enemy.Network, "vertical bridge respects faction");
             Equal(false, lowerBuilding.Network == upperBuilding.Network, "rebuild also separates overlapping devices");
         }
+    }
+
+    private static void LinkedFloorInventory()
+    {
+        var home = new Map(); var outpost = new Map();
+        var core = new Building_StorageCore();
+        RegisterFloorNode(home, core, 0, 0);
+        RegisterFloorNode(home, new StorageReservationTests.Connector { Channel = "Upper" }, 1, 0);
+        RegisterFloorNode(outpost, new StorageReservationTests.Connector { Channel = "Upper" }, 1, 2);
+        var shelf = new Building_StorageSupplyShelf();
+        RegisterFloorNode(outpost, shelf, 2, 2);
+        var manager = outpost.GetComponent<MapComponent_StorageNetworks>();
+        manager.EnsureCurrent();
+        Equal(core.Network, shelf.Network, "channel links remote upper floor");
+        var item = new Thing { Map = outpost, Spawned = true, Position = shelf.Position, stackCount = 5 };
+        LogicalFloors.Floors.Set(item, 2);
+        outpost.Ground.Add(item);
+        LogicalFloors.FieldRouting.TargetMap = outpost;
+        LogicalFloors.FieldRouting.TargetFloor = 2;
+        LogicalFloors.FieldRouting.Hauling = new HaulDestinationManager();
+        LogicalFloors.FieldRouting.Hauling.SlotParents[shelf.Position] = shelf;
+        LogicalFloors.FieldRouting.Interactions = new PhysicalInteractionReservationManager();
+        using (LogicalFloors.API.FloorApi.EnterFloor(home, 0))
+        {
+            Equal(5, StorageMaterialSources.Available(core.Network, item), "query uses remote floor slot manager");
+            LogicalFloors.FieldRouting.Interactions.Reserved.Add(item);
+            Equal(0, StorageMaterialSources.Available(core.Network, item), "remote floor reservations block transfer");
+            LogicalFloors.FieldRouting.Interactions.Reserved.Clear();
+            outpost.haulDestinationManager.SlotParents[shelf.Position] = shelf;
+            LogicalFloors.Floors.Set(item, 1);
+            Equal(0, StorageMaterialSources.Available(core.Network, item), "same cell on a different floor is not shelf stock");
+            Equal(home, LogicalFloors.API.FloorApi.CurrentMap, "remote query restores caller map");
+        }
+        LogicalFloors.FieldRouting.Hauling = null;
+        LogicalFloors.FieldRouting.Interactions = null;
+        manager.MapRemoved();
+        home.GetComponent<MapComponent_StorageNetworks>().MapRemoved();
     }
 
     private static void ShelfSuppliesAcrossFloors()
@@ -642,6 +679,15 @@ namespace LogicalFloors
 namespace MagicStorage
 {
     public sealed class Building_StorageConduit : Verse.Building { }
+
+    // The selection suite covers the real selection hooks. Supply their shelf query
+    // here so the floor adapter can patch it with the same method signature.
+    internal static class StorageSelectionPatches
+    {
+        internal static bool IsSupplyShelfItem(Thing thing) => thing != null && thing.Spawned &&
+            thing.def.category == ThingCategory.Item &&
+            thing.Map.haulDestinationManager.SlotGroupParentAt(thing.Position) is Building_StorageSupplyShelf;
+    }
 
     // Rendering boundaries expose observable calls. The production Harmony adapter is
     // installed on these exact signatures; geometry is covered by the drawing suites.

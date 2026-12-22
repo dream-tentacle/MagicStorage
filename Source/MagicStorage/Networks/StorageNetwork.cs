@@ -36,7 +36,14 @@ namespace MagicStorage
             cores.Count > 1 ? StorageNetworkStatus.MultipleCores : StorageNetworkStatus.Ready;
         public bool CanWork => Status == StorageNetworkStatus.Ready;
         // Derived from topology, so bill queries never have to scan output ports.
-        public bool HasProductionOutputPort { get; private set; }
+        private readonly HashSet<Map> outputMaps = new HashSet<Map>();
+        private readonly HashSet<Map> maps = new HashSet<Map>();
+        private readonly List<Building_StorageSupplyShelf> shelves = new List<Building_StorageSupplyShelf>();
+        public bool HasProductionOutputPort => current && outputMaps.Count != 0;
+        internal bool HasOutputOn(Map map) => current && map != null && outputMaps.Contains(map);
+        internal IEnumerable<Map> Maps => maps;
+        internal bool ContainsMap(Map map) => current && map != null && maps.Contains(map);
+        internal IReadOnlyList<Building_StorageSupplyShelf> SupplyShelves => shelves;
         public Building_StorageCore Core => cores.Count == 1 ? cores[0] : null;
         public int UnitCount => units.Count;
         public long Revision { get; private set; }
@@ -54,7 +61,13 @@ namespace MagicStorage
             if (!nodes.Add(node.parent)) return;
             members.Add(node);
             node.Network = this;
-            if (node.parent is Building_ProductionOutputPort) HasProductionOutputPort = true;
+            var map = node.parent.Map;
+            if (map != null)
+            {
+                maps.Add(map);
+                if (node.parent is Building_ProductionOutputPort) outputMaps.Add(map);
+            }
+            if (node.parent is Building_StorageSupplyShelf shelf) shelves.Add(shelf);
             if (node.parent is Building_StorageCore core) { cores.Add(core); incoming.Clear(); }
             if (node.parent is Building_StorageUnit unit)
             {
@@ -78,7 +91,7 @@ namespace MagicStorage
             foreach (var node in other.members) AddNode(node);
         }
 
-        internal void Invalidate() { current = false; HasProductionOutputPort = false; incoming.Clear(); Revision++; }
+        internal void Invalidate() { current = false; incoming.Clear(); Revision++; }
 
         internal void GetMatchingStacks(Predicate<ThingDef> filter, List<Thing> result)
         {
@@ -147,7 +160,7 @@ namespace MagicStorage
                 {
                     // No merge: the receiving job must target this exact split object.
                     moved = StorageTransfer.Move(item.holdingOwner, destination, item, count,
-                        Core.Map, Core.Position, out received, false);
+                        claim.Source.Map, claim.Source.Position, out received, false);
                 }
                 finally { outgoing.FinishCollection(claim, moved == count); transferring = false; }
                 return new StorageTransferResult(count, moved, moved == count ? StorageFailure.None : StorageFailure.InsufficientCapacity);
@@ -248,8 +261,14 @@ namespace MagicStorage
                 foreach (var allocation in plan.Allocations)
                 {
                     if (!CanWork || item.Destroyed || !source.Contains(item)) break;
+                    // Preserve the source footprint if an interrupted transfer cannot
+                    // return the split stack to its holder.
+                    var batch = source.Owner as StorageRecoveryBatch;
+                    var building = source.Owner as Thing;
+                    var origin = building?.Spawned == true ? building : allocation.Unit;
                     int accepted = StorageTransfer.Move(source, allocation.Unit.Inventory.Contents, item,
-                        allocation.Count, Core.Map, Core.Position, allocation.Stack != null, allocation.Stack);
+                        allocation.Count, batch?.OriginMap ?? origin.Map, batch?.OriginCell ?? origin.Position,
+                        allocation.Stack != null, allocation.Stack);
                     moved += accepted;
                     if (accepted != allocation.Count) break;
                 }
@@ -271,7 +290,7 @@ namespace MagicStorage
             if (amount <= 0) return StorageTransferResult.Failed(count, StorageFailure.InsufficientCapacity);
             transferring = true;
             int moved;
-            try { moved = StorageTransfer.Move(unit.Inventory.Contents, destination, item, amount, Core.Map, Core.Position, merge); }
+            try { moved = StorageTransfer.Move(unit.Inventory.Contents, destination, item, amount, unit.Map, unit.Position, merge); }
             finally { transferring = false; }
             return new StorageTransferResult(count, moved, moved == count ? StorageFailure.None : StorageFailure.InsufficientCapacity);
         }
@@ -299,7 +318,7 @@ namespace MagicStorage
                         if (!CanWork || source.Network != this || item.Destroyed ||
                             !source.Inventory.Contents.Contains(item)) break;
                         if (!allocation.Unit.Spawned || allocation.Unit.Destroyed ||
-                            allocation.Unit.Network != this || allocation.Unit.Map != source.Map) continue;
+                            allocation.Unit.Network != this) continue;
                         transferred += StorageTransfer.Move(source.Inventory.Contents,
                             allocation.Unit.Inventory.Contents, item, allocation.Count,
                             source.Map, source.Position, allocation.Stack != null, allocation.Stack);

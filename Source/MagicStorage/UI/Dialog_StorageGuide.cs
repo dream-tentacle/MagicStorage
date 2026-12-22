@@ -77,7 +77,7 @@ namespace MagicStorage
             var network = core?.Network;
             if (network != null)
                 foreach (var node in network.Members)
-                    if (node.parent is Building_StorageReceiver receiver && receiver.Spawned) receivers.Add(receiver);
+                    if (node.parent is Building_StorageReceiver receiver && receiver.Spawned && receiver.Map == snapshotMap) receivers.Add(receiver);
             RefreshAdvanced();
             bool ready = network?.CanWork == true;
             current[0] = ready;

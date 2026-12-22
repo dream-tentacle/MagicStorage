@@ -122,8 +122,10 @@ internal static class TransportGroupPatchTests
     }
 }
 
+namespace UnityEngine { public sealed class Texture2D { } }
 namespace Verse
 {
+    public static class ContentFinder<T> where T : new() { public static T Get(string path) => new T(); }
     [AttributeUsage(AttributeTargets.Class)] public sealed class StaticConstructorOnStartupAttribute : Attribute { }
     public class Faction { public static Faction OfPlayer = new Faction(); }
     public struct IntVec3

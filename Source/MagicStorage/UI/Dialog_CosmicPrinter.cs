@@ -55,17 +55,34 @@ namespace MagicStorage
             Text.Font = GameFont.Small;
             Widgets.Label(new Rect(0, 40, rect.width, 48), "MS_Printer_Hint".Translate());
             float left = 320, rightX = left + 20, rightWidth = rect.width - rightX;
-            Widgets.DrawMenuSection(new Rect(0, 98, left, 280));
+            Widgets.DrawMenuSection(new Rect(0, 98, left, 324));
             bool controlsEnabled = GUI.enabled;
             try
             {
                 GUI.enabled = controlsEnabled && allowChanges && !bound;
                 Percentage(new Rect(12, 112, left - 24, 30), "MS_Printer_Speed", ref settings.WorkSpeed, 100000, 0);
                 Percentage(new Rect(12, 154, left - 24, 30), "MS_Printer_Efficiency", ref settings.Efficiency, 1000, 1);
-                Integer(new Rect(12, 196, left - 24, 30), "MS_Printer_Skill", ref settings.SkillLevel, 0, 20, 2);
-                GUI.enabled = controlsEnabled && allowChanges;
+                if (settings.UseFixedQuality)
+                {
+                    GUI.enabled = controlsEnabled && allowChanges;
+                    Widgets.Label(new Rect(12, 199, 144, 30), "MS_Printer_Quality".Translate());
+                    if (Widgets.ButtonText(new Rect(156, 196, left - 168, 30), settings.FixedQuality.GetLabel().CapitalizeFirst() + " ▾"))
+                    {
+                        var options = Enum.GetValues(typeof(QualityCategory)).Cast<QualityCategory>()
+                            .Select(q => new FloatMenuOption(q.GetLabel().CapitalizeFirst(), () => settings.FixedQuality = q)).ToList();
+                        Find.WindowStack.Add(new FloatMenu(options));
+                    }
+                }
+                else Integer(new Rect(12, 196, left - 24, 30), "MS_Printer_Skill", ref settings.SkillLevel, 0, 20, 2);
+                GUI.enabled = controlsEnabled && allowChanges && !settings.UseFixedQuality;
                 Integer(new Rect(12, 238, left - 24, 30), "MS_Printer_Offset", ref settings.QualityOffset, -6, 6, 3);
-                if (Widgets.ButtonText(new Rect(12, 292, left - 24, 32), "MS_Printer_Reset".Translate()))
+                GUI.enabled = controlsEnabled && allowChanges;
+                Rect fixedRow = new Rect(12, 280, left - 24, 28);
+                bool fixedBefore = settings.UseFixedQuality;
+                Widgets.CheckboxLabeled(fixedRow, "MS_Printer_UseFixedQuality".Translate(), ref settings.UseFixedQuality, disabled: !allowChanges);
+                TooltipHandler.TipRegion(fixedRow, "MS_Printer_UseFixedQualityTip".Translate());
+                if (fixedBefore != settings.UseFixedQuality) GUIUtility.keyboardControl = 0;
+                if (Widgets.ButtonText(new Rect(12, 324, left - 24, 32), "MS_Printer_Reset".Translate()))
                 {
                     float speed = settings.WorkSpeed, efficiency = settings.Efficiency;
                     int skill = settings.SkillLevel;
@@ -77,13 +94,13 @@ namespace MagicStorage
             finally { GUI.enabled = controlsEnabled; }
             if (bound)
             {
-                Rect mask = new Rect(8, 104, left - 16, 124);
+                Rect mask = new Rect(8, 104, left - 16, settings.UseFixedQuality ? 84 : 124);
                 Widgets.DrawBoxSolid(mask, new Color(.28f, .28f, .28f, .9f));
                 Text.Anchor = TextAnchor.MiddleCenter;
                 Widgets.Label(mask, "MS_Printer_FollowBoundPawn".Translate());
                 Text.Anchor = TextAnchor.UpperLeft;
             }
-            Rect bindRect = new Rect(12, 334, left - 24, 32);
+            Rect bindRect = new Rect(12, 366, left - 24, 32);
             if (Widgets.ButtonText(bindRect, bound ? "MS_Printer_BoundTo".Translate(draftBoundPawn.LabelShortCap)
                 : "MS_Printer_BindTo".Translate())) OpenBindingMenu();
             TooltipHandler.TipRegion(bindRect, "MS_Printer_BindingTip".Translate());
@@ -91,20 +108,21 @@ namespace MagicStorage
             Widgets.DrawMenuSection(new Rect(rightX, 98, rightWidth, 120));
             try
             {
-                GUI.enabled = controlsEnabled && allowChanges;
+                GUI.enabled = controlsEnabled && allowChanges && !settings.UseFixedQuality;
                 Rate(new Rect(rightX + 12, 108, rightWidth - 24, 44), "MS_Printer_Inspiration", ref settings.InspirationChance);
                 Rate(new Rect(rightX + 12, 160, rightWidth - 24, 44), "MS_Printer_Failure", ref settings.FailureChance);
             }
             finally { GUI.enabled = controlsEnabled; }
             settings.Normalize();
 
-            Widgets.DrawMenuSection(new Rect(rightX, 230, rightWidth, bound ? 226 : 192));
+            bool showPreviewSkill = bound && !settings.UseFixedQuality;
+            Widgets.DrawMenuSection(new Rect(rightX, 230, rightWidth, showPreviewSkill ? 226 : 192));
             string previewHeading = "MS_Printer_Preview".Translate();
             float previewHeadingWidth = Text.CalcSize(previewHeading).x;
             Widgets.Label(new Rect(rightX + 12, 238, previewHeadingWidth, 26), previewHeading);
             Rect previewHintRect = new Rect(rightX + 12 + previewHeadingWidth + 8, 238,
                 Math.Max(0f, rightWidth - 32 - previewHeadingWidth), 26);
-            string previewHint = "MS_Printer_PreviewHint".Translate();
+            string previewHint = settings.UseFixedQuality ? "" : "MS_Printer_PreviewHint".Translate().ToString();
             Color previewHintColor = GUI.color;
             Text.Font = GameFont.Tiny;
             Text.Anchor = TextAnchor.MiddleRight;
@@ -114,19 +132,19 @@ namespace MagicStorage
             GUI.color = previewHintColor;
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
-            if (bound && previewSkill != null && Widgets.ButtonText(new Rect(rightX + 12, 266, rightWidth - 24, 26),
+            if (showPreviewSkill && previewSkill != null && Widgets.ButtonText(new Rect(rightX + 12, 266, rightWidth - 24, 26),
                 PreviewSkillLabel(previewSkill)))
             {
                 var options = previewSkills.Select(skill => new FloatMenuOption(PreviewSkillLabel(skill),
                     () => previewSkill = skill)).ToList();
                 Find.WindowStack.Add(new FloatMenu(options));
             }
-            double[] chances = settings.QualityProbabilities(bound
+            double[] chances = settings.QualityProbabilities(showPreviewSkill
                 ? (int?)PrinterPawnBinding.SkillLevel(draftBoundPawn, previewSkill) : null);
             UpdateDisplayedChances(chances);
             for (int i = 0; i < chances.Length; i++)
             {
-                float y = (bound ? 304 : 270) + i * 20;
+                float y = (showPreviewSkill ? 304 : 270) + i * 20;
                 GUI.color = QualityColors[i];
                 Widgets.Label(new Rect(rightX + 12, y, 80, 22), ((QualityCategory)i).GetLabel().CapitalizeFirst());
                 GUI.color = Color.white;

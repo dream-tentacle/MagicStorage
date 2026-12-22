@@ -20,6 +20,13 @@ namespace MagicStorage
             get => constructionSupplyRadius;
             set => constructionSupplyRadius = Math.Max(MinConstructionSupplyRadius, Math.Min(MaxConstructionSupplyRadius, value));
         }
+        public const int DefaultFuelSupplyRadius = 20;
+        private int fuelSupplyRadius = DefaultFuelSupplyRadius;
+        public int FuelSupplyRadius
+        {
+            get => fuelSupplyRadius;
+            set => fuelSupplyRadius = Math.Max(MinConstructionSupplyRadius, Math.Min(MaxConstructionSupplyRadius, value));
+        }
         public const int DefaultCosmicWorkbenchWorkSpeedPercent = 100;
         public const int MinCosmicWorkbenchWorkSpeedPercent = 50;
         public const int MaxCosmicWorkbenchWorkSpeedPercent = 1000;
@@ -41,10 +48,11 @@ namespace MagicStorage
         public const int MaxRefreshSeconds = 60;
         public bool SimplifiedMode = true;
         public bool WorkbenchUnlockMode;
-        public bool PreferProductionNetwork;
+        public bool PreferProductionNetwork = true;
         public bool NewWorkbenchOrdersFirst = true;
         public bool WorkbenchDefaultLocation = false;
         public bool AllowPrinterParameterChanges;
+        public bool CountStoredItemWealth = true;
         public bool CaravanItemFilters;
         public bool TradeItemFilters;
         public bool AllowAllMaterials;
@@ -97,12 +105,14 @@ namespace MagicStorage
         {
             StorageUnitSlots = DefaultUnitSlots;
             ConstructionSupplyRadius = DefaultConstructionSupplyRadius;
+            FuelSupplyRadius = DefaultFuelSupplyRadius;
             CosmicWorkbenchWorkSpeedPercent = DefaultCosmicWorkbenchWorkSpeedPercent;
             WorkbenchUnlockMode = false;
-            PreferProductionNetwork = false;
+            PreferProductionNetwork = true;
             NewWorkbenchOrdersFirst = true;
             WorkbenchDefaultLocation = false;
             AllowPrinterParameterChanges = false;
+            CountStoredItemWealth = true;
             CaravanItemFilters = false;
             TradeItemFilters = false;
             AllowAllMaterials = false;
@@ -139,14 +149,17 @@ namespace MagicStorage
             StorageUnitSlots = storageUnitSlots;
             Scribe_Values.Look(ref constructionSupplyRadius, "constructionSupplyRadius", DefaultConstructionSupplyRadius);
             ConstructionSupplyRadius = constructionSupplyRadius;
+            Scribe_Values.Look(ref fuelSupplyRadius, "fuelSupplyRadius", DefaultFuelSupplyRadius);
+            FuelSupplyRadius = fuelSupplyRadius;
             Scribe_Values.Look(ref cosmicWorkbenchWorkSpeedPercent, "cosmicWorkbenchWorkSpeedPercent", DefaultCosmicWorkbenchWorkSpeedPercent);
             CosmicWorkbenchWorkSpeedPercent = cosmicWorkbenchWorkSpeedPercent;
             Scribe_Values.Look(ref SimplifiedMode, "simplifiedMode", true);
             Scribe_Values.Look(ref WorkbenchUnlockMode, "workbenchUnlockMode", false);
-            Scribe_Values.Look(ref PreferProductionNetwork, "preferProductionNetwork", false);
+            Scribe_Values.Look(ref PreferProductionNetwork, "preferProductionNetwork", true);
             Scribe_Values.Look(ref NewWorkbenchOrdersFirst, "newWorkbenchOrdersFirst", true);
             Scribe_Values.Look(ref WorkbenchDefaultLocation, "workbenchDefaultLocation", false);
             Scribe_Values.Look(ref AllowPrinterParameterChanges, "allowPrinterParameterChanges", false);
+            Scribe_Values.Look(ref CountStoredItemWealth, "countStoredItemWealth", true);
             Scribe_Values.Look(ref CaravanItemFilters, "caravanItemFilters", false);
             Scribe_Values.Look(ref TradeItemFilters, "tradeItemFilters", false);
             Scribe_Values.Look(ref AllowAllMaterials, "allowAllMaterials", false);

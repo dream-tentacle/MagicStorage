@@ -9,7 +9,7 @@ namespace Verse
     {
         public readonly MagicStorage.GameComponent_WorkbenchUnlocks Unlocks;
         public Game() { Unlocks = new MagicStorage.GameComponent_WorkbenchUnlocks(this); }
-        public T GetComponent<T>() where T : GameComponent => Unlocks as T;
+        public T GetComponent<T>() where T : GameComponent => StorageNetworks as T ?? Unlocks as T;
     }
     public class GameComponent
     {

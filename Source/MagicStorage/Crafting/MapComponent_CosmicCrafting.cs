@@ -43,13 +43,17 @@ namespace MagicStorage
                 if (predicate(driver)) map.GetComponent<MapComponent_StorageNetworks>().Defer(() =>
                 { driver.CancelAssignment(); });
         }
-        internal Thing AssignedThing(CraftingOrder order) => assignments.TryGetValue(order, out var executor) &&
+        internal Thing AssignedThing(CraftingOrder order) => order?.AssignedExecutor is ICraftingExecutor executor &&
             executor.AssignmentActive ? executor.WorkerThing : null;
         internal Pawn AssignedWorker(CraftingOrder order) => AssignedThing(order) as Pawn;
         internal bool IsAssigned(CraftingOrder order, ICraftingExecutor driver) =>
-            assignments.TryGetValue(order, out var owner) && owner == driver;
+            order?.AssignedExecutor == driver && driver != null;
         internal void Release(CraftingOrder order, ICraftingExecutor driver)
-        { if (order != null && assignments.TryGetValue(order, out var owner) && owner == driver) assignments.Remove(order); }
+        {
+            if (order == null) return;
+            if (order.AssignedExecutor == driver) order.AssignedExecutor = null;
+            if (assignments.TryGetValue(order, out var owner) && owner == driver) assignments.Remove(order);
+        }
 
         internal bool CanRun(Building_StorageCore core, CraftingOrder order)
         {
@@ -119,6 +123,7 @@ namespace MagicStorage
                 if (!CheckMaterials(core, order, out var plan)) return false;
                 if (!CraftingMaterialPreparation.Prepare(core, order, plan)) return false;
             }
+            order.AssignedExecutor = driver;
             assignments[order] = driver;
             return true;
         }
@@ -141,13 +146,23 @@ namespace MagicStorage
             // A periodic vanilla override must be allowed to keep the current job.
             if (pawn.jobs.curDriver is JobDriver_CosmicCrafting active && !active.ended &&
                 pawn.CurJob.workGiverDef == giver && active.CanContinue()) return pawn.CurJob;
-            if (cores.Count == 0) return null;
-            lastCoreIds.TryGetValue(giver.workType, out int lastId);
-            int start = cores.FindIndex(c => c.thingIDNumber > lastId);
-            if (start < 0) start = 0;
-            for (int n = 0; n < cores.Count; n++)
+            // Search the cores reachable through local benches without moving pawns between maps.
+            var candidates = cores;
+            foreach (var bench in benches)
             {
-                var core = cores[(start + n) % cores.Count];
+                var remote = bench.Network?.Core;
+                if (remote == null || remote.Map == map || candidates.Contains(remote)) continue;
+                if (candidates == cores) candidates = new List<Building_StorageCore>(cores);
+                candidates.Add(remote);
+            }
+            if (candidates.Count == 0) return null;
+            if (candidates != cores) candidates.Sort((a,b) => a.thingIDNumber.CompareTo(b.thingIDNumber));
+            lastCoreIds.TryGetValue(giver.workType, out int lastId);
+            int start = candidates.FindIndex(c => c.thingIDNumber > lastId);
+            if (start < 0) start = 0;
+            for (int n = 0; n < candidates.Count; n++)
+            {
+                var core = candidates[(start + n) % candidates.Count];
                 if (!core.CanWork || core.Faction != pawn.Faction) continue;
                 var order = FindOrder(pawn, giver, core, out _, FloatMenuMakerMap.makingFor == pawn, false);
                 if (order == null) continue;
@@ -219,7 +234,7 @@ namespace MagicStorage
             FindJobOnBench(pawn, giver, benches.FirstOrDefault(b => b.Spawned && b.Map == map && b.OccupiedRect().Contains(cell)));
         internal static bool CanUseBench(Pawn pawn, Building_CosmicWorkbench bench, StorageNetwork network, WorkTypeDef workType)
         {
-            return bench != null && bench.Spawned && bench.AllowsWorkType(workType) &&
+            return bench != null && bench.Spawned && bench.Map == pawn.Map && bench.AllowsWorkType(workType) &&
                 bench.Network == network && network != null && network.CanWork &&
                 bench.Faction == pawn.Faction && !bench.IsForbidden(pawn) && !bench.IsBurning() &&
                 bench.InteractionCell.InBounds(pawn.Map) && !bench.InteractionCell.IsForbidden(pawn) &&
@@ -243,13 +258,29 @@ namespace MagicStorage
             var worker = AssignedThing(order);
             if (worker != null) return "MS_Craft_Assigned".Translate(worker.LabelShortCap);
             if (order.Batch == null && !MaterialsAvailable(core, order)) return "MS_Craft_MissingMaterials".Translate();
-            if (automaticWorkers.Any(e => e.Core == core && e.Allows(order))) return "MS_Craft_Ready".Translate();
-            var eligible = map.mapPawns.AllPawnsSpawned.Where(p => p.Faction == core.Faction &&
-                CraftingRecipeCatalog.Routes(order.Recipe).Any(w => CraftingServices.Workers.Allows(order, p, w.workType))).ToList();
-            if (eligible.Count == 0) return "MS_Craft_NoWorker".Translate();
-            return eligible.Any(p => CraftingRecipeCatalog.Routes(order.Recipe).Any(w =>
-                CraftingServices.Workers.Allows(order, p, w.workType) && FindBench(p, core.Network, w.workType, order) != null))
-                ? "MS_Craft_Ready".Translate() : "MS_Craft_NoBench".Translate();
+            bool hasWorker = false;
+            foreach (var site in core.Network.Maps)
+            {
+                var local = site == map ? this : site.GetComponent<MapComponent_CosmicCrafting>();
+                if (local.automaticWorkers.Any(e => e.Core == core && e.Allows(order))) return "MS_Craft_Ready".Translate();
+                foreach (var pawn in site.mapPawns.AllPawnsSpawned)
+                {
+                    if (pawn.Faction != core.Faction) continue;
+                    foreach (var route in CraftingRecipeCatalog.Routes(order.Recipe))
+                    {
+                        if (!CraftingServices.Workers.Allows(order, pawn, route.workType)) continue;
+                        hasWorker = true;
+                        if (local.FindBench(pawn, core.Network, route.workType, order) != null)
+                            return "MS_Craft_Ready".Translate();
+                    }
+                }
+            }
+            return hasWorker ? "MS_Craft_NoBench".Translate() : "MS_Craft_NoWorker".Translate();
+        }
+
+        public override void MapRemoved()
+        {
+            foreach (var pair in assignments.ToList()) Release(pair.Key, pair.Value);
         }
 
         public override void MapComponentTick()

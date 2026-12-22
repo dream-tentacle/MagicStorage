@@ -67,7 +67,7 @@
   <MS_Shelf_PresetFolder>保存位置：{0}</MS_Shelf_PresetFolder>
   <MS_Shelf_DeletePresetConfirm>确定删除本地预设“{0}”？</MS_Shelf_DeletePresetConfirm>
   <MS_Shelf_OverwritePresetConfirm>已存在名为“{0}”的预设。是否用当前货架配置覆盖？</MS_Shelf_OverwritePresetConfirm>
-  <MS_Shelf_MissingPresetItems>有以下物品预设不在当前游戏 mod 中，可能存在预期不符。</MS_Shelf_MissingPresetItems>
+  <MS_Shelf_MissingPresetItems>有以下物品预设不在当前游戏mod中，可能存在预期不符。</MS_Shelf_MissingPresetItems>
   <MS_Shelf_PresetConfirm>确认</MS_Shelf_PresetConfirm>
   <MS_Shelf_ViewMissingPresetItems>查看无法加载物品列表</MS_Shelf_ViewMissingPresetItems>
   <MS_Shelf_MissingPresetItemsTitle>无法加载的物品（DefName）</MS_Shelf_MissingPresetItemsTitle>

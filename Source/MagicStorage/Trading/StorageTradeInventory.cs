@@ -89,7 +89,7 @@ namespace MagicStorage
                         var stacks = new List<Thing>(); core.Network.GetAllStacks(stacks);
                         foreach (Thing item in stacks.OrderBy(item => item.thingIDNumber))
                             Add(item, new StorageTradeRequest { Network = core.Network });
-                        foreach (var shelf in negotiator.Map.GetComponent<MapComponent_StorageNetworks>().SupplyShelves)
+                        foreach (var shelf in core.Network.SupplyShelves)
                             if (shelf.Spawned && shelf.Network == core.Network)
                                 foreach (Thing item in shelf.GetSlotGroup().HeldThings.OrderBy(item => item.thingIDNumber))
                                     Add(item, new StorageTradeRequest { Network = core.Network, Shelf = shelf });
@@ -129,7 +129,7 @@ namespace MagicStorage
 
         internal bool IsShelfItem(Thing item) => sources.TryGetValue(item, out var source) && source.Shelf != null;
 
-        internal string ItemUnavailableReason(Thing item)
+        internal string ItemUnavailableReason(Thing item, HashSet<Building_StorageCore> checkedCores = null)
         {
             if (closed || item == null || !sources.TryGetValue(item, out var source)) return "MS_Trade_Fail_SourceChanged".Translate();
             if (source.Unit != null)
@@ -137,7 +137,15 @@ namespace MagicStorage
                 if (!PortableUnitEligible(source.Unit) || item.holdingOwner != source.Unit.GetDirectlyHeldThings())
                     return "MS_Trade_Fail_SourceChanged".Translate();
             }
-            else if (!CoreEligible(source.Network.Core, out var reason)) return CoreUnavailableReason(source.Network.Core, reason);
+            else
+            {
+                var core = source.Network.Core;
+                if (checkedCores == null || !checkedCores.Contains(core))
+                {
+                    if (!CoreEligible(core, out var reason)) return CoreUnavailableReason(core, reason);
+                    checkedCores?.Add(core);
+                }
+            }
             if (!TradeUtility.PlayerSellableNow(item, trader)) return "MS_Trade_Fail_ItemNotSellable".Translate();
             return null;
         }
@@ -148,12 +156,17 @@ namespace MagicStorage
         internal StorageTradeRequest CreateRequest(Thing item, object line, int count, Func<bool> usable = null)
         {
             var source = sources[item]; int expectedRevision = revision;
-            return new StorageTradeRequest
+            var request = new StorageTradeRequest
             {
                 Item = item, Count = count, Line = line, Network = source.Network, Shelf = source.Shelf, Unit = source.Unit,
                 Usable = () => revision == expectedRevision && UnavailableReason == null && ItemUnavailableReason(item) == null &&
                     (usable == null || usable())
             };
+            // Valid() checks the session first. Independent reservation callbacks
+            // and external policy providers still use the full live check above.
+            if (additionalUsable == null)
+                request.CheckInBatch = cores => revision == expectedRevision && ItemUnavailableReason(item, cores) == null;
+            return request;
         }
 
         internal void Track(StorageTradeTransaction transaction)
@@ -185,7 +198,7 @@ namespace MagicStorage
 
         internal bool Deliver(StorageTradeTransaction transaction, object line, Action<Thing, int> receiver)
         {
-            if (!transaction.Valid()) return false;
+            // Collect validates every pending claim immediately before withdrawal.
             Map map = portable ? null : negotiator.Map;
             var manager = map?.GetComponent<MapComponent_StorageNetworks>();
             var recovery = manager?.CreateRecovery(groundTarget != null ? groundTarget.Position :

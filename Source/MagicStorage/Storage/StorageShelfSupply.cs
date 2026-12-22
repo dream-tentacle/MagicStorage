@@ -158,6 +158,7 @@ namespace MagicStorage
                 batch.ExcludeCell(shelf.Position);
                 try
                 {
+                    var origin = new StorageStackOrigin(source);
                     network.TryWithdrawReserved(claim, source, reserved, batch.Contents, out Thing received);
                     if (received == null) { transferFailed = true; continue; }
                     received.SetForbidden(false, false);
@@ -167,7 +168,7 @@ namespace MagicStorage
                     {
                         placementFailed = true;
                         if (!received.Destroyed && batch.Contents.Contains(received))
-                            network.TryStore(batch.Contents, received, received.stackCount);
+                            origin.Restore(batch.Contents, received);
                     }
                 }
                 finally { network.ReleaseOutgoing(claim); manager.ReleaseRecovery(batch); }

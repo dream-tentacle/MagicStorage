@@ -83,10 +83,12 @@ namespace MagicStorage
         {
             var recipe = Order?.Recipe;
             if (recipe == null) return base.GetReport();
+            if (!string.IsNullOrWhiteSpace(recipe.jobString)) return ReportStringProcessed(recipe.jobString);
             var product = recipe.specialProducts == null && recipe.products?.Count == 1
                 ? recipe.products[0].thingDef : null;
-            return "MS_Craft_WorkReport".Translate(Order.Precept != null
-                ? CraftingRecipeCatalog.Label(recipe, Order.Precept) : product?.label ?? CraftingRecipeCatalog.Label(recipe));
+            if (Order.Precept == null && !string.IsNullOrWhiteSpace(product?.label))
+                return "MS_Craft_WorkReport".Translate(product.label);
+            return "MS_Craft_WorkReportRecipe".Translate(CraftingRecipeCatalog.Label(recipe, Order.Precept));
         }
 
         private void RegisterFinish()
@@ -128,7 +130,7 @@ namespace MagicStorage
         }
         internal bool CanContinue()
         {
-            if (ended || pawn == null || !pawn.Spawned || pawn.Dead || pawn.Map != Core?.Map) return false;
+            if (ended || pawn == null || !pawn.Spawned || pawn.Dead || pawn.Map != Bench?.Map) return false;
             pawn.Map?.GetComponent<MapComponent_StorageNetworks>().EnsureCurrent();
             if (Core == null || !Core.Spawned || Bench == null || !Bench.Spawned || Order == null ||
                 Bench.IsForbidden(pawn) || Bench.IsBurning() || Bench.Network != Core.Network ||

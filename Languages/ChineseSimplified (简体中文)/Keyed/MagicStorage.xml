@@ -65,6 +65,7 @@
   <MS_SettingsShowProductionOutputBeams>显示生产输出口激光</MS_SettingsShowProductionOutputBeams>
   <MS_SettingsShowStorageReceiverBeams>显示存储接收器激光</MS_SettingsShowStorageReceiverBeams>
   <MS_SettingsShowOutpostAccessRings>显示据点远程存取器光环</MS_SettingsShowOutpostAccessRings>
+  <MS_SettingsMaterialRestart>修改下面任一选项后，请重启游戏以完整应用建造材料补丁。</MS_SettingsMaterialRestart>
   <MS_SettingsAllowAllMaterials>允许全部材料</MS_SettingsAllowAllMaterials>
   <MS_SettingsAllowAllMaterialsHelp>如果开启后仍然无法识别全部材质，则必定发生了mod冲突，请自我检查已安装mod列表是否有建筑UI或逻辑mod</MS_SettingsAllowAllMaterialsHelp>
   <MS_SettingsForceCompatBuildMaterials>强行兼容：建造材料识别</MS_SettingsForceCompatBuildMaterials>
@@ -81,10 +82,14 @@
   <MS_SettingsSilverStackLimitWarning>不建议中途降低该堆叠数量。如果已经用其他mod修改堆叠，请勿开启此功能。如果降低堆叠，已有白银可能会丢失。</MS_SettingsSilverStackLimitWarning>
   <MS_SettingsWorkbenchUnlockMode>工作台解锁模式</MS_SettingsWorkbenchUnlockMode>
   <MS_SettingsPreferProductionNetwork>生产输出口优先使用存储网络内的物品</MS_SettingsPreferProductionNetwork>
+  <MS_ProductionPortNetworkFirst>取料优先级：存储网络优先（可在Mod选项修改）</MS_ProductionPortNetworkFirst>
+  <MS_ProductionPortGroundFirst>取料优先级：地面优先（可在Mod选项修改）</MS_ProductionPortGroundFirst>
   <MS_SettingsPreferProductionNetworkHelp>开启后优先从存储网络取料，关闭时优先从地面取料。若首选来源无法满足整张账单，会先尝试完全使用另一来源。只有两边单独都不足时才混合取料。设施补料按每次搬运选择来源。</MS_SettingsPreferProductionNetworkHelp>
   <MS_SettingsNewWorkbenchOrdersFirst>工作台新任务加入最前</MS_SettingsNewWorkbenchOrdersFirst>
   <MS_SettingsNewWorkbenchOrdersFirstHelp>影响新任务默认优先级顺序，但仍在未分组中。关闭则放入最后。</MS_SettingsNewWorkbenchOrdersFirstHelp>
   <MS_SettingsAllowPrinterParameterChanges>允许修改打印机参数</MS_SettingsAllowPrinterParameterChanges>
+  <MS_SettingsCountStoredItemWealth>存储内物品计入财富</MS_SettingsCountStoredItemWealth>
+  <MS_SettingsCountStoredItemWealthHelp>关闭后，下次统计殖民地财富时将忽略存储单元内的物品。建筑和补货架上的物品仍计入财富。</MS_SettingsCountStoredItemWealthHelp>
   <MS_SettingsWorkbenchUnlockModeHelp>需消耗建造材料解锁工作台，才能添加其配方。无材料成本的工作台默认解锁，解锁状态在当前存档中共享。关闭后可直接使用所有满足研究条件的配方，已解锁的工作台仍会保留记录。</MS_SettingsWorkbenchUnlockModeHelp>
   <MS_SettingsTabPerformance>性能</MS_SettingsTabPerformance>
   <MS_SettingsPerformanceNotice>建议保留初始默认值，因为本mod性能已经足够优秀。</MS_SettingsPerformanceNotice>
@@ -93,6 +98,7 @@
   <MS_SettingsRestoreDefaults>恢复默认值</MS_SettingsRestoreDefaults>
   <MS_SettingsCosmicWorkbenchWorkSpeed>宇宙工作台工作速度：{0}%</MS_SettingsCosmicWorkbenchWorkSpeed>
   <MS_SettingsConstructionSupplyRadius>建筑供给单元供应半径：{0}</MS_SettingsConstructionSupplyRadius>
+  <MS_SettingsFuelSupplyRadius>燃料供给器供应半径：{0} 格</MS_SettingsFuelSupplyRadius>
   <MS_SettingsSimplifiedMode>简约模式</MS_SettingsSimplifiedMode>
   <MS_SettingsRefreshHelp>刷新时间范围：1–60秒，默认1秒，按正常游戏速度计算。数值越大，定期检查越少，响应也越慢。切换模式保留各自设置的数值；立即供应按钮仍立即执行。</MS_SettingsRefreshHelp>
   <MS_SettingsOverallRefresh>总体刷新时间（秒）</MS_SettingsOverallRefresh>

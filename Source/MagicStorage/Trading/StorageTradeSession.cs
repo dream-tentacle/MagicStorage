@@ -142,41 +142,105 @@ namespace MagicStorage
 
         internal int Available(Thing item) => inventory.Available(item, transaction);
 
+        // Only share counts within one native GUI pass. External callers always read live stock.
+        private int drawSequence;
+        internal int CountPass { get; private set; }
+        internal void BeginDraw()
+        {
+            if (!closed && transaction == null) CountPass = unchecked(++drawSequence);
+        }
+        internal void EndDraw() => CountPass = 0;
+
         internal void FillInventory()
         {
+            EndDraw();
             transaction?.Dispose(); transaction = null;
+            var index = new TradeIndex(deal);
             if (Usable() && inventory.Refresh())
-                foreach (Thing item in inventory.Items) Add(item, Transactor.Colony);
+                foreach (Thing item in inventory.Items) index.Add(item, Transactor.Colony, this);
             foreach (string reason in inventory.CannotSellReasons)
                 if (!deal.cannotSellReasons.Contains(reason)) deal.cannotSellReasons.Add(reason);
             if (!TradeSession.giftMode)
             {
-                foreach (Thing good in trader.Goods) Add(good, Transactor.Trader);
+                foreach (Thing good in trader.Goods) index.Add(good, Transactor.Trader, this);
                 if (deal.AllTradeables.Find(t => t.IsCurrency) == null)
                 {
                     Thing silver = ThingMaker.MakeThing(ThingDefOf.Silver); silver.stackCount = 0;
-                    Add(silver, Transactor.Trader);
+                    index.Add(silver, Transactor.Trader, this);
                 }
             }
             if (TradeSession.TradeCurrency == TradeCurrency.Favor) deal.AllTradeables.Add(new Tradeable_RoyalFavor());
         }
 
-        private void Add(Thing item, Transactor trans)
+        // Discard on every refill, including edits to the filter rules. CanGroup compares
+        // source and rule results for equality, so one representative suffices per group.
+        private sealed class TradeIndex
         {
-            var candidates = MagicStorageMod.Settings.TradeItemFilters && item.def != ThingDefOf.Silver
-                ? deal.AllTradeables.Where(candidate => StorageInventoryFilters.CanGroup(item, candidate.AnyThing,
-                    MagicStorageMod.Settings.InventoryFilters)).ToList() : deal.AllTradeables;
-            Tradeable entry = TransferableUtility.TradeableMatching(item, candidates);
-            if (entry == null)
+            private readonly Dictionary<ThingDef, List<List<Tradeable>>> groups =
+                new Dictionary<ThingDef, List<List<Tradeable>>>();
+            private readonly bool filter = MagicStorageMod.Settings.TradeItemFilters;
+            private readonly TradeDeal deal;
+#if !TRADING_STUB_RECT
+            private readonly bool nativeMatching;
+#endif
+
+            internal TradeIndex(TradeDeal deal)
             {
-                entry = item is Pawn ? (Tradeable)new Tradeable_Pawn() : new Tradeable_Storage(this);
-                deal.AllTradeables.Add(entry);
+                this.deal = deal;
+#if !TRADING_STUB_RECT
+                // Refresh produces unique colony stacks. With pre-existing rows, the
+                // native same-reference shortcut could still match a non-stackable item.
+                nativeMatching = deal.AllTradeables.Count == 0 && StorageTradePerformance.NativeMatching();
+#endif
+                foreach (var row in deal.AllTradeables)
+                    if (row.AnyThing != null) Candidates(row.AnyThing, true).Add(row);
             }
-            entry.AddThing(item, trans);
+
+            private List<Tradeable> Candidates(Thing item, bool create)
+            {
+                if (!groups.TryGetValue(item.def, out var buckets))
+                {
+                    if (!create) return null;
+                    groups.Add(item.def, buckets = new List<List<Tradeable>>());
+                }
+                foreach (var bucket in buckets)
+                    if (!filter || item.def == ThingDefOf.Silver ||
+                        StorageInventoryFilters.CanGroup(item, bucket[0].AnyThing, MagicStorageMod.Settings.InventoryFilters))
+                        return bucket;
+                if (!create) return null;
+                var result = new List<Tradeable>();
+                buckets.Add(result);
+                return result;
+            }
+
+            internal void Add(Thing item, Transactor trans, StorageTradeSession session)
+            {
+                // Native matching compares the incoming def with AnyThing.def, which
+                // can be the inner def for a minified building. Keep native row order.
+                var candidates = Candidates(item, false);
+                bool match = candidates != null;
+#if !TRADING_STUB_RECT
+                if (match && nativeMatching && trans == Transactor.Colony && StorageTradePerformance.CannotJoin(item))
+                    match = false;
+#endif
+                var entry = match ? TransferableUtility.TradeableMatching(item, candidates) : null;
+                if (entry != null)
+                {
+                    entry.AddThing(item, trans);
+                    return;
+                }
+                entry = item is Pawn ? (Tradeable)new Tradeable_Pawn() : new Tradeable_Storage(session);
+                deal.AllTradeables.Add(entry);
+                entry.AddThing(item, trans);
+                var representative = entry.AnyThing;
+                var target = candidates != null && representative == item ? candidates : Candidates(representative, true);
+                target.Add(entry);
+            }
         }
 
         internal bool Prepare(out StorageTradeTransaction prepared)
         {
+            EndDraw();
             prepared = null;
             transaction?.Dispose(); transaction = null;
             if (!Usable()) return Reject(unavailableReason);
@@ -260,6 +324,7 @@ namespace MagicStorage
         public void Dispose()
         {
             if (closed) return;
+            EndDraw();
             closed = true; transaction?.Dispose(); transaction = null;
             if (deal != null) sessions.Remove(deal);
             inventory.Dispose();
@@ -279,7 +344,7 @@ namespace MagicStorage
             ? new Vector2(Math.Min(1340f, UI.screenWidth), UI.screenHeight) : base.InitialSize;
         internal StorageTradeSession Session => session;
         internal Dialog_StorageTrade(Pawn negotiator, ITrader trader, StorageTradeSession session) : base(negotiator, trader)
-        { this.session = session; }
+        { this.session = session; filtersWereEnabled = UseItemFilters; }
 
         protected override Rect QuickSearchWidgetRect(Rect winRect, Rect inRect)
         {
@@ -297,14 +362,21 @@ namespace MagicStorage
             bool enabled = UseItemFilters;
             if (enabled != filtersWereEnabled)
             { filtersWereEnabled = enabled; StorageNativeItemFilters.RebuildTrade(this); }
-            if (!enabled) { base.DoWindowContents(inRect); return; }
+            if (!enabled) { DrawTrade(inRect); return; }
             float width = StorageItemFilterPanel.Width(inRect.width);
             ItemFilters.Draw(new Rect(inRect.x, inRect.y, width, inRect.height),
                 TradeSession.deal.AllTradeables.SelectMany(row => row.thingsColony.Concat(row.thingsTrader)));
             var body = new Rect(inRect.x + width + 16f, inRect.y, inRect.width - width - 16f, inRect.height);
             Widgets.BeginGroup(body);
-            try { base.DoWindowContents(body.AtZero()); }
+            try { DrawTrade(body.AtZero()); }
             finally { Widgets.EndGroup(); }
+        }
+
+        private void DrawTrade(Rect rect)
+        {
+            session.BeginDraw();
+            try { base.DoWindowContents(rect); }
+            finally { session.EndDraw(); }
         }
 
         public override void PostClose()

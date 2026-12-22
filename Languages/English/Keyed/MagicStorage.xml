@@ -65,6 +65,7 @@
   <MS_SettingsShowProductionOutputBeams>Show production output port beams</MS_SettingsShowProductionOutputBeams>
   <MS_SettingsShowStorageReceiverBeams>Show storage receiver beams</MS_SettingsShowStorageReceiverBeams>
   <MS_SettingsShowOutpostAccessRings>Show remote outpost storage access rings</MS_SettingsShowOutpostAccessRings>
+  <MS_SettingsMaterialRestart>Restart the game after changing either option below for the build material patches to take full effect.</MS_SettingsMaterialRestart>
   <MS_SettingsAllowAllMaterials>Allow all materials</MS_SettingsAllowAllMaterials>
   <MS_SettingsAllowAllMaterialsHelp>If some materials are still not recognized after enabling this option, a mod conflict is definitely occurring. Check your installed mod list for mods that modify the building UI or logic.</MS_SettingsAllowAllMaterialsHelp>
   <MS_SettingsForceCompatBuildMaterials>Force compatibility: build materials</MS_SettingsForceCompatBuildMaterials>
@@ -81,10 +82,14 @@
   <MS_SettingsSilverStackLimitWarning>Lowering this limit during a playthrough is not recommended. Do not enable this feature if another mod already changes stack limits. Lowering the stack limit may cause existing silver to be lost.</MS_SettingsSilverStackLimitWarning>
   <MS_SettingsWorkbenchUnlockMode>Workbench unlock mode</MS_SettingsWorkbenchUnlockMode>
   <MS_SettingsPreferProductionNetwork>Prefer stored items for production output ports</MS_SettingsPreferProductionNetwork>
+  <MS_ProductionPortNetworkFirst>Ingredient priority: Storage first (change in mod settings)</MS_ProductionPortNetworkFirst>
+  <MS_ProductionPortGroundFirst>Ingredient priority: Ground first (change in mod settings)</MS_ProductionPortGroundFirst>
   <MS_SettingsPreferProductionNetworkHelp>When enabled, prefer the storage network. Otherwise, prefer items on the map. If one source cannot fill the entire bill, try the other before combining them. Facilities choose a source for each haul.</MS_SettingsPreferProductionNetworkHelp>
   <MS_SettingsNewWorkbenchOrdersFirst>Add new workbench orders first</MS_SettingsNewWorkbenchOrdersFirst>
   <MS_SettingsNewWorkbenchOrdersFirstHelp>Affects the default priority of new orders, which remain in Ungrouped. When disabled, new orders are added last.</MS_SettingsNewWorkbenchOrdersFirstHelp>
   <MS_SettingsAllowPrinterParameterChanges>Allow printer parameter changes</MS_SettingsAllowPrinterParameterChanges>
+  <MS_SettingsCountStoredItemWealth>Count stored items toward colony wealth</MS_SettingsCountStoredItemWealth>
+  <MS_SettingsCountStoredItemWealthHelp>When disabled, the next wealth calculation excludes items inside storage units. Buildings and items on restocking shelves still count.</MS_SettingsCountStoredItemWealthHelp>
   <MS_SettingsWorkbenchUnlockModeHelp>Spend construction materials to unlock workbenches before adding their recipes. Workbenches with no material cost are unlocked automatically. Unlocks are shared throughout the current save. Disabling this mode makes all researched recipes available and preserves recorded unlocks.</MS_SettingsWorkbenchUnlockModeHelp>
   <MS_SettingsTabPerformance>Performance</MS_SettingsTabPerformance>
   <MS_SettingsPerformanceNotice>We recommend keeping the initial defaults, as this mod already performs very well.</MS_SettingsPerformanceNotice>
@@ -93,6 +98,7 @@
   <MS_SettingsRestoreDefaults>Restore defaults</MS_SettingsRestoreDefaults>
   <MS_SettingsCosmicWorkbenchWorkSpeed>Cosmic workbench work speed: {0}%</MS_SettingsCosmicWorkbenchWorkSpeed>
   <MS_SettingsConstructionSupplyRadius>Construction supply unit supply radius: {0}</MS_SettingsConstructionSupplyRadius>
+  <MS_SettingsFuelSupplyRadius>Fuel supplier radius: {0} cells</MS_SettingsFuelSupplyRadius>
   <MS_SettingsSimplifiedMode>Simple mode</MS_SettingsSimplifiedMode>
   <MS_SettingsRefreshHelp>Refresh times: 1–60 seconds at normal game speed, default 1. Longer intervals reduce periodic checks but delay responses. Switching modes preserves both sets of values. Immediate supply commands still run immediately.</MS_SettingsRefreshHelp>
   <MS_SettingsOverallRefresh>Overall refresh time (seconds)</MS_SettingsOverallRefresh>

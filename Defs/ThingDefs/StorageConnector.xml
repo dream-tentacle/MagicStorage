@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="MS_StorageBuildingBase">
+    <defName>MS_StorageConnector</defName>
+    <label>spatial connector</label>
+    <description>Links storage networks across any distance, even on different maps. Connectors of the same faction on the same channel share storage units and supply shelves.\n\nThe entire network needs exactly one storage core. Disconnecting a channel leaves items where they are stored. Colonists doing ordinary jobs still use local materials.</description>
+    <thingClass>MagicStorage.Building_StorageConnector</thingClass>
+    <researchPrerequisites><li>MS_WarpTechnology</li></researchPrerequisites>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories><li>BuildingsMisc</li></thingCategories>
+    <size>(1,1)</size>
+    <rotatable>false</rotatable>
+    <graphicData>
+      <texPath>Things/Building/StorageConnector/StorageConnector</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1.125,1.125)</drawSize>
+      <drawRotated>false</drawRotated>
+    </graphicData>
+    <comps><li Class="MagicStorage.CompProperties_StorageNode" /></comps>
+    <costList><Steel>60</Steel><ComponentIndustrial>2</ComponentIndustrial></costList>
+    <uiOrder>3111.5</uiOrder>
+  </ThingDef>
+</Defs>

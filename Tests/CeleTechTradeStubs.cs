@@ -8,11 +8,15 @@ using Verse;
 
 namespace Verse
 {
-    public partial class Thing { public string LabelShort => "trade shuttle"; }
+    public partial class ThingDef { public string defName; }
     public enum MenuOptionPriority { InitiateSocial, SummonThreat }
+    public class FloatMenu { public FloatMenu(List<FloatMenuOption> options) { } }
     public class FloatMenuOption
     {
+        public static FloatMenuOption CheckboxLabeled(string label, Action action, bool checkOn) =>
+            new FloatMenuOption(label, action);
         public string Label;
+        public string tooltip;
         public Action action;
         public Thing revalidateClickTarget;
         public FloatMenuOption(string label, Action action, MenuOptionPriority priority = MenuOptionPriority.InitiateSocial,

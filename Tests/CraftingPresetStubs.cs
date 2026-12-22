@@ -66,6 +66,7 @@ namespace RimWorld
 namespace MagicStorage
 {
     public sealed class Building_CosmicWorkbench { }
+    internal interface ICraftingExecutor { }
     public sealed class CraftingBatch
     {
         public float Progress => .5f;

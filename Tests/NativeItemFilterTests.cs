@@ -194,6 +194,6 @@ namespace MagicStorage
     internal sealed class Settings { public bool CaravanItemFilters, TradeItemFilters; }
     internal static class MagicStorageMod { internal static Settings Settings = new Settings(); }
     internal sealed class StorageItemFilterPanel { internal bool Allows(Thing item) => item != null && item.Matches; }
-    internal sealed class Dialog_StorageTrade : Dialog_Trade { internal StorageItemFilterPanel ItemFilters = new StorageItemFilterPanel(); }
+    internal sealed class Dialog_StorageTrade : Dialog_Trade { internal bool UseItemFilters => MagicStorageMod.Settings.TradeItemFilters; internal StorageItemFilterPanel ItemFilters = new StorageItemFilterPanel(); }
     internal sealed class Dialog_StorageCaravan : Dialog_FormCaravan { internal StorageItemFilterPanel ItemFilters = new StorageItemFilterPanel(); }
 }

@@ -12,6 +12,8 @@ namespace MagicStorage
         {
             internal Thing Item, Received, Delivered;
             internal ThingOwner Source;
+            internal StorageStackOrigin Origin;
+            internal Map ShelfMap;
             internal Building_StorageSupplyShelf Shelf;
             internal IntVec3 Cell;
             internal int Count;
@@ -42,7 +44,8 @@ namespace MagicStorage
                     {
                         if (!seen.Add(item)) return Dialog_StorageCaravan.Reject("MS_Caravan_StockChanged");
                         moves.Add(new Move { Item = item, Source = item.holdingOwner, Count = count,
-                            Shelf = item.Spawned ? (Building_StorageSupplyShelf)map.haulDestinationManager.SlotGroupParentAt(item.Position) : null,
+                            Origin = new StorageStackOrigin(item), ShelfMap = item.Map,
+                            Shelf = StorageMaterialSources.ShelfAt(item),
                             Cell = item.Position,
                             Forbidden = item.IsForbidden(Faction.OfPlayer) });
                         selected.Add(new ThingCount(item, count));
@@ -68,8 +71,8 @@ namespace MagicStorage
                 {
                     if (move.Shelf != null)
                     {
-                        if (!dialog.Usable || !move.Item.Spawned || move.Item.Position != move.Cell ||
-                            map.haulDestinationManager.SlotGroupParentAt(move.Cell) != move.Shelf ||
+                        if (!dialog.Usable || !move.Item.Spawned || move.Item.Map != move.ShelfMap || move.Shelf.Map != move.ShelfMap || move.Item.Position != move.Cell ||
+                            move.Shelf.Position != move.Cell || StorageMaterialSources.ShelfAt(move.Shelf) != move.Shelf ||
                             StorageMaterialSources.Available(network, move.Item) < move.Count)
                             return Dialog_StorageCaravan.Reject("MS_Caravan_StockChanged");
                         move.Received = move.Item.SplitOff(move.Count);
@@ -145,15 +148,15 @@ namespace MagicStorage
             {
                 if (item.holdingOwner == null && !recovery.TryAdd(item, false))
                 {
-                    map.GetComponent<MapComponent_StorageNetworks>().PreserveLooseThing(item, move.Cell);
+                    map.GetComponent<MapComponent_StorageNetworks>().PreserveLooseThing(item, cell);
                     return;
                 }
                 if (item.holdingOwner != recovery)
                     StorageTransfer.Move(item.holdingOwner, recovery, item, item.stackCount, map, cell, false);
-                if (!recovery.Contains(item) || !move.Shelf.Spawned ||
-                    map.haulDestinationManager.SlotGroupParentAt(move.Cell) != move.Shelf) return;
+                if (!recovery.Contains(item) || !move.Shelf.Spawned || move.Shelf.Map != move.ShelfMap ||
+                    move.Shelf.Position != move.Cell || StorageMaterialSources.ShelfAt(move.Shelf) != move.Shelf) return;
                 // Keep duplicate shelf slots separate, including a partially accepted delivery.
-                Thing stock = move.Item.Spawned && move.Item.Map == map && move.Item.Position == move.Cell ? move.Item : null;
+                Thing stock = move.Item.Spawned && move.Item.Map == move.Shelf.Map && move.Item.Position == move.Cell ? move.Item : null;
                 StorageShelfSupply.PlaceStock(move.Shelf, recovery, item, ref stock);
                 return;
             }
@@ -161,9 +164,7 @@ namespace MagicStorage
             item.SetForbidden(move.Forbidden, false);
             // A partial withdrawal leaves its original stack in a possibly full storage unit.
             // Merge back into that exact stack so rollback needs no extra slot and touches no other claim.
-            Thing original = move.Source.Contains(move.Item) && move.Item != item ? move.Item : null;
-            StorageTransfer.Move(item.holdingOwner, move.Source, item, item.stackCount, map, cell,
-                original != null, original);
+            move.Origin.Restore(item.holdingOwner, item);
             // Preserve any failed restoration in the map's saved recovery buffer.
             if (!item.Destroyed && item.holdingOwner != null && item.holdingOwner != move.Source && item.holdingOwner != recovery)
                 StorageTransfer.Move(item.holdingOwner, recovery, item, item.stackCount, map, cell, false);

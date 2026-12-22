@@ -486,8 +486,16 @@ namespace MagicStorage
         public Building_StorageUnit() { Inventory = new Inventory { Contents = new ThingOwner(this) }; }
     }
     public class Building_StorageCore : Building { public StorageNetwork Network; }
+    internal static class StorageMaterialSources
+    {
+        internal static int Available(StorageNetwork network, Thing item) => 0;
+    }
     public class StorageNetwork
     {
+        public bool ContainsMap(Map map) => Core.Map == map;
+        public bool ContainsNode(Thing node) => node == Core;
+        public bool HasOutputOn(Map map) => HasProductionOutputPort &&
+            Members.Any(node => node.parent is Building_ProductionOutputPort && node.parent.Spawned && node.parent.Map == map);
         public List<CompStorageNode> Members = new List<CompStorageNode>();
         public bool CanWork = true, HasProductionOutputPort = true; public Building_StorageCore Core;
         public List<Building_StorageUnit> Units = new List<Building_StorageUnit>();

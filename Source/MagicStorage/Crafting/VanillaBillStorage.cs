@@ -171,8 +171,8 @@ namespace MagicStorage
             pawn?.Faction == Faction.OfPlayer && CanSupplyMap(network, map);
 
         internal static bool CanSupplyMap(StorageNetwork network, Map map) =>
-            network?.CanWork == true && network.HasProductionOutputPort && network.Core != null &&
-            network.Core.Spawned && !network.Core.Destroyed && network.Core.Map == map &&
+            network?.CanWork == true && network.HasOutputOn(map) && network.Core != null &&
+            network.Core.Spawned && !network.Core.Destroyed &&
             network.Core.Faction == Faction.OfPlayer;
 
         private static void RememberGround(Bill bill, List<Thing> availableThings, IntVec3 rootCell)

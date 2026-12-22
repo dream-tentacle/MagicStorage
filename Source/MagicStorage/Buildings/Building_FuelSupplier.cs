@@ -7,7 +7,7 @@ namespace MagicStorage
 {
     public sealed class Building_FuelSupplier : Building
     {
-        public const float SupplyRadius = 20f;
+        public static float SupplyRadius => MagicStorageMod.Settings.FuelSupplyRadius;
         private StorageRefreshTimer refreshTimer;
         public StorageNetwork Network => GetComp<CompStorageNode>()?.Network;
         public bool CanWork => Spawned && Faction == Faction.OfPlayer && Network?.CanWork == true;
@@ -24,12 +24,13 @@ namespace MagicStorage
             Map.GetComponent<MapComponent_StorageNetworks>().EnsureCurrent();
             if (!CanWork) return;
             StorageNetwork network = Network;
+            float radius = SupplyRadius;
             var targets = new List<Thing>();
             // RimWorld maintains this component index; unrelated map items are never scanned.
             foreach (Thing target in Map.listerThings.ThingsInGroup(ThingRequestGroup.Refuelable))
                 if (target.Spawned && !target.Destroyed && target.Map == Map && target.Faction == Faction &&
                     target.def.category == ThingCategory.Building &&
-                    target.Position.DistanceToSquared(Position) <= SupplyRadius * SupplyRadius)
+                    target.Position.DistanceToSquared(Position) <= radius * radius)
                     targets.Add(target);
             targets.Sort((a, b) =>
             {
@@ -57,7 +58,14 @@ namespace MagicStorage
         public override void DrawExtraSelectionOverlays()
         {
             base.DrawExtraSelectionOverlays();
-            GenDraw.DrawRadiusRing(Position, SupplyRadius);
+            DrawSupplyRadius(Position);
+        }
+
+        internal static void DrawSupplyRadius(IntVec3 center)
+        {
+            float radius = SupplyRadius;
+            if (radius < GenRadial.MaxRadialPatternRadius)
+                GenDraw.DrawRadiusRing(center, radius);
         }
 
         public override IEnumerable<Gizmo> GetGizmos()
@@ -82,6 +90,6 @@ namespace MagicStorage
     public sealed class PlaceWorker_FuelSupplier : PlaceWorker
     {
         public override void DrawGhost(ThingDef def, IntVec3 center, Rot4 rot, Color ghostCol, Thing thing = null)
-        { GenDraw.DrawRadiusRing(center, Building_FuelSupplier.SupplyRadius); }
+        { Building_FuelSupplier.DrawSupplyRadius(center); }
     }
 }

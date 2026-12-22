@@ -121,6 +121,7 @@
     <Compile Include="Compatibility\LogicalFloorsCompatibility.cs" />
     <Compile Include="Compatibility\BetterArchitectCompatibility.cs" />
     <Compile Include="Compatibility\IsekaiForgeCompatibility.cs" />
+    <Compile Include="Compatibility\IsekaiRunicStation.cs" />
     <Compile Include="Compatibility\IsekaiForgeSupply.cs" />
     <Compile Include="Compatibility\ShowBuildableMaterialCountCompatibility.cs" />
     <Compile Include="Compatibility\LogicalFloorsApi.cs" />
@@ -144,6 +145,7 @@
     <Compile Include="UI\Dialog_StorageCaravan.cs" />
     <Compile Include="Storage\StorageCaravanPatches.cs" />
     <Compile Include="Storage\StoragePawnScanPatches.cs" />
+    <Compile Include="Storage\StorageWealthPatch.cs" />
     <Compile Include="Storage\StorageSelectionPatches.cs" />
     <Compile Include="Storage\StorageShelfLayout.cs" />
     <Compile Include="Storage\StorageShelfDrawing.cs" />
@@ -173,6 +175,7 @@
     <Compile Include="Trading\StorageTradeInventory.cs" />
     <Compile Include="Trading\Tradeable_Storage.cs" />
     <Compile Include="Trading\StorageTradePatches.cs" />
+    <Compile Include="Trading\StorageTradePerformance.cs" />
     <Compile Include="Trading\StorageLaunchPaymentPatches.cs" />
     <Compile Include="Trading\StorageTradeWarning.cs" />
     <Compile Include="Trading\FloatMenuOptionProvider_StorageTrade.cs" />
@@ -206,6 +209,8 @@
     <Compile Include="Crafting\CraftingRunPolicy.cs" />
     <Compile Include="Crafting\CosmicWorkbenchRoomRoles.cs" />
     <Compile Include="Crafting\CraftingRecipeCatalog.cs" />
+    <Compile Include="Crafting\CosmicWorkGiverRegistration.cs" />
+    <Compile Include="Crafting\LegacyCosmicWorkGivers.cs" />
     <Compile Include="Crafting\CraftingOrderLinks.cs" />
     <Compile Include="UI\InfoCardOrderLink.cs" />
     <Compile Include="Crafting\CraftingWorkbenchUnlocks.cs" />
@@ -248,6 +253,7 @@
     <Compile Include="UI\StorageInventoryEntry.cs" />
     <Compile Include="Storage\StorageTransfer.cs" />
     <Compile Include="Storage\StorageMaterialTransaction.cs" />
+    <Compile Include="Buildings\Building_StorageConnector.cs" />
     <Compile Include="Buildings\Building_ProductionOutputPort.cs" />
     <Compile Include="Crafting\VanillaBillStorage.cs" />
     <Compile Include="Crafting\FacilitySupply.cs" />
@@ -262,12 +268,14 @@
     <Compile Include="Storage\StorageReception.cs" />
     <Compile Include="Storage\StorageReceiverHaulingPatches.cs" />
     <Compile Include="Storage\StorageShelfHaulingPatches.cs" />
+    <Compile Include="Storage\NutrientPasteHopperPatch.cs" />
     <Compile Include="Storage\StorageShelfTemperaturePatches.cs" />
     <Compile Include="Networks\StorageNetwork.cs" />
     <Compile Include="Networks\CompStorageNode.cs" />
     <Compile Include="Networks\StorageConnectionQuery.cs" />
     <Compile Include="Networks\StorageNetworkDrawing.cs" />
     <Compile Include="Networks\StoragePlanGraphics.cs" />
+    <Compile Include="Networks\GameComponent_StorageNetworks.cs" />
     <Compile Include="Networks\MapComponent_StorageNetworks.cs" />
     <Compile Include="Buildings\Building_StorageCore.cs" />
     <Compile Include="Buildings\StorageCoreResize.cs" />

@@ -7,13 +7,14 @@ namespace MagicStorage
     internal sealed class Dialog_CraftingGroupName : Window
     {
         private readonly Action<string> confirm;
+        private readonly string titleKey;
         private string name;
         private bool focused;
         public override Vector2 InitialSize => new Vector2(380f, 190f);
 
-        internal Dialog_CraftingGroupName(string currentName, Action<string> confirm)
+        internal Dialog_CraftingGroupName(string currentName, Action<string> confirm, string titleKey = "MS_Craft_RenameGroup")
         {
-            name = currentName ?? ""; this.confirm = confirm;
+            name = currentName ?? ""; this.confirm = confirm; this.titleKey = titleKey;
             forcePause = true; absorbInputAroundWindow = true; doCloseX = true;
             closeOnAccept = false; closeOnCancel = true; closeOnClickedOutside = false;
         }
@@ -21,7 +22,7 @@ namespace MagicStorage
         public override void DoWindowContents(Rect rect)
         {
             Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(0, 0, rect.width - 28f, 32f), "MS_Craft_RenameGroup".Translate());
+            Widgets.Label(new Rect(0, 0, rect.width - 28f, 32f), titleKey.Translate());
             Text.Font = GameFont.Small;
             GUI.SetNextControlName("CraftingGroupName");
             name = Widgets.TextField(new Rect(0, 44f, rect.width, 32f), name, 64);

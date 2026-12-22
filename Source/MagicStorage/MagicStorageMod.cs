@@ -21,10 +21,13 @@ namespace MagicStorage
 
         public MagicStorageMod(ModContentPack content) : base(content)
         {
+            CosmicWorkGiverRegistration.Install();
             // Rules contain Def references, which do not exist during mod construction.
             LongEventHandler.ExecuteWhenFinished(() =>
             {
                 Settings = GetSettings<MagicStorageSettings>();
+                try { StorageBuildMaterialPatches.Install(Settings); }
+                catch (System.Exception error) { Log.Error("[MagicStorage] Failed to patch build materials. " + error); }
                 unitSlotsBuffer = Settings.StorageUnitSlots.ToString();
                 silverStackLimitBuffer = Settings.SilverStackLimit.ToString();
                 ResetRefreshBuffers();
@@ -130,6 +133,9 @@ namespace MagicStorage
             listing.Gap();
             listing.CheckboxLabeled("MS_SettingsAllowPrinterParameterChanges".Translate(), ref Settings.AllowPrinterParameterChanges);
             listing.Gap();
+            listing.CheckboxLabeled("MS_SettingsCountStoredItemWealth".Translate(), ref Settings.CountStoredItemWealth,
+                "MS_SettingsCountStoredItemWealthHelp".Translate());
+            listing.Gap();
             listing.Label("MS_SettingsUnitSlotsHelp".Translate());
             int slots = Settings.StorageUnitSlots;
             listing.TextFieldNumericLabeled("MS_SettingsUnitSlots".Translate(), ref slots, ref unitSlotsBuffer,
@@ -139,6 +145,12 @@ namespace MagicStorage
             listing.Label("MS_SettingsConstructionSupplyRadius".Translate(Settings.ConstructionSupplyRadius));
             Settings.ConstructionSupplyRadius = (int)System.Math.Round(listing.Slider(
                 Settings.ConstructionSupplyRadius,
+                MagicStorageSettings.MinConstructionSupplyRadius,
+                MagicStorageSettings.MaxConstructionSupplyRadius), System.MidpointRounding.AwayFromZero);
+            listing.Gap();
+            listing.Label("MS_SettingsFuelSupplyRadius".Translate(Settings.FuelSupplyRadius));
+            Settings.FuelSupplyRadius = (int)System.Math.Round(listing.Slider(
+                Settings.FuelSupplyRadius,
                 MagicStorageSettings.MinConstructionSupplyRadius,
                 MagicStorageSettings.MaxConstructionSupplyRadius), System.MidpointRounding.AwayFromZero);
             listing.Gap();
@@ -217,6 +229,8 @@ namespace MagicStorage
 
         private void DrawCompatibilitySettings(Listing_Standard listing)
         {
+            listing.Label("MS_SettingsMaterialRestart".Translate());
+            listing.Gap();
             listing.CheckboxLabeled("MS_SettingsAllowAllMaterials".Translate(), ref Settings.AllowAllMaterials,
                 "MS_SettingsAllowAllMaterialsHelp".Translate());
             listing.Gap();

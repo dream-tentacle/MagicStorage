@@ -8,7 +8,7 @@ using Verse;
 
 namespace MagicStorage
 {
-    internal sealed class IsekaiForgeCompatibility : IStorageCompatibility
+    internal sealed partial class IsekaiForgeCompatibility : IStorageCompatibility
     {
         public string TargetTypeName => "IsekaiLeveling.Forge.ForgeUtility";
         private static Type enhancement;
@@ -44,6 +44,7 @@ namespace MagicStorage
                 harmony.Patch(method, transpiler: Hook(nameof(GuardPayment)), finalizer: Hook(nameof(RefreshEquipment)));
             harmony.Patch(AccessTools.Method(utility, "CountOnMap"), prefix: Hook(nameof(Count)));
             harmony.Patch(AccessTools.Method(window, "GetAllEquipment"), postfix: Hook(nameof(Equipment)));
+            ApplyRunicStation(harmony, utility.Assembly);
         }
 
         private static bool Count(Map map, ThingDef def, ref int __result)
@@ -54,11 +55,14 @@ namespace MagicStorage
         }
 
         private static void Equipment(Map ___map, ref Thing ___selectedItem, List<Thing> __result)
+            => AppendEquipment(___map, ref ___selectedItem, __result, false);
+
+        private static void AppendEquipment(Map ___map, ref Thing ___selectedItem, List<Thing> __result, bool excludeStuff)
         {
             if (IsekaiForgeSupply.Active(___map))
             {
                 var items = VanillaBillStorage.CollectStock(___map, null,
-                    def => def.category == ThingCategory.Item && (def.IsWeapon || def.IsApparel),
+                    def => def.category == ThingCategory.Item && (def.IsWeapon || def.IsApparel) && (!excludeStuff || !def.IsStuff),
                     t => t is ThingWithComps gear && gear.AllComps.Any(enhancement.IsInstanceOfType) &&
                         CanUse(t, ___map));
                 __result.AddRange(items.OrderBy(t => t.def.label));

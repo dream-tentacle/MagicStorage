@@ -9,13 +9,31 @@
       <li>
         <heading>&lt;color=#BB88FF&gt;Content update&lt;/color&gt;</heading>
         <entries>
-          <li>You can now adjust the ingredient source priority for production output ports in the mod settings. By default, colonists look for materials on the ground first, as in the base game.</li>
+          <li>Production output ports now prioritize stored ingredients by default. Select a port to see the current priority and change it in the mod settings.</li>
+          <li>Added the spatial connector, which links storage networks across maps.</li>
+          <li>You can name your own channels. Connectors on the same channel link automatically.</li>
+          <li>Added “Count stored items toward colony wealth” under Balance. It is enabled by default. Turn it off to exclude items inside storage units from colony wealth.</li>
+          <li>Cosmic printers now have a “Use fixed quality” option. Choose one of seven quality levels from the dropdown to give every product that supports quality the same rating.</li>
         </entries>
       </li>
       <li>
         <heading>&lt;color=#6FA8FF&gt;Compatibility&lt;/color&gt;</heading>
         <entries>
-          <li>Added compatibility with ISEKAI RPG LEVELING. Once a production output port is connected to the storage network, the Refinement Forge can use materials from the network and refine or repair stored equipment directly.</li>
+          <li>Added compatibility with ISEKAI RPG LEVELING. Once a production output port is connected to the storage network, the Refinement Forge can use materials from the network and refine or repair stored equipment directly. The Runic Station can also use stored runes and lets you socket or remove runes on stored equipment.</li>
+        </entries>
+      </li>
+      <li>
+        <heading>&lt;color=#FF6B6B&gt;Bug fixes&lt;/color&gt;</heading>
+        <entries>
+          <li>Fixed an issue where nutrient paste dispensers could report insufficient food when a restocking shelf or other hopper held multiple stacks of ingredients in the same cell.</li>
+        </entries>
+      </li>
+      <li>
+        <heading>&lt;color=#78D06B&gt;Experience improvements&lt;/color&gt;</heading>
+        <entries>
+          <li>Improved recipe filtering by work type and compatibility with mods that add or split work types.</li>
+          <li>You can now adjust the fuel supplier’s range in the mod settings.</li>
+          <li>Significantly improved trade window performance.</li>
         </entries>
       </li>
     </sections>

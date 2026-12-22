@@ -28,6 +28,27 @@ namespace MagicStorage
             return network.AvailableToWithdraw(item);
         }
 
+        // The player selected a particular rune stack and rank. Never substitute a different stack.
+        internal static bool SocketStored(Map map, Thing rune, Func<bool> apply, Action rollback)
+        {
+            if (!Active(map) || !(rune?.holdingOwner?.Owner is Building_StorageUnit unit)) return false;
+            var network = unit.Network;
+            if (!VanillaBillStorage.CanSupplyMap(network, map) || rune.stackCount <= 0 ||
+                Available(map, rune, network) != rune.stackCount) return false;
+            using (var batch = new StorageMaterialTransaction(map, unit.Position))
+            {
+                if (!batch.Add(rune, 1, network) || !batch.TryStage()) return false;
+                bool committed = false;
+                try
+                {
+                    if (!apply()) return false;
+                    committed = batch.ConsumeAll();
+                    return committed;
+                }
+                finally { if (!committed) rollback(); }
+            }
+        }
+
         private sealed class Sources
         {
             internal readonly List<Thing> Ground = new List<Thing>();

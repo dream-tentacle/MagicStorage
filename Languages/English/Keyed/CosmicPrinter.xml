@@ -12,6 +12,9 @@
   <MS_Printer_Efficiency>Base output efficiency (%)</MS_Printer_Efficiency>
   <MS_Printer_EfficiencyTip>Multiplier for the number of items produced.</MS_Printer_EfficiencyTip>
   <MS_Printer_Skill>Base skill level</MS_Printer_Skill>
+  <MS_Printer_UseFixedQuality>Use fixed quality</MS_Printer_UseFixedQuality>
+  <MS_Printer_Quality>Target quality</MS_Printer_Quality>
+  <MS_Printer_UseFixedQualityTip>All products with a quality level receive the selected quality. Quality offsets, inspiration and failure rolls are ignored. Recipe requirements still use the saved skill level or the bound colonist’s skills.</MS_Printer_UseFixedQualityTip>
   <MS_Printer_SkillTip>Determines which recipes can be crafted and generates base quality using the vanilla formula.</MS_Printer_SkillTip>
   <MS_Printer_Offset>Base quality offset</MS_Printer_Offset>
   <MS_Printer_OffsetTip>Quality levels added to or removed from vanilla base quality.</MS_Printer_OffsetTip>

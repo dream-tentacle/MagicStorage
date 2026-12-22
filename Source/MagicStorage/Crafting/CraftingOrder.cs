@@ -11,6 +11,8 @@ namespace MagicStorage
     // Orders and batches are owned by a core, outside the vanilla BillStack/worktable pipeline.
     public sealed class CraftingOrder : IExposable
     {
+        // Runtime claim shared by all map dispatchers. Reacquired by workers after load.
+        internal ICraftingExecutor AssignedExecutor;
         internal const int UnlimitedSkillLevel = 21;
 
         public int Id;

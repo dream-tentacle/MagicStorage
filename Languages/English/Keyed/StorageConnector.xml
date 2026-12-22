@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MS_Channel_Select>Set channel</MS_Channel_Select>
+  <MS_Channel_Desc>Enter a new name or join an existing channel. Names are case-sensitive. The combined network must have exactly one storage core.</MS_Channel_Desc>
+  <MS_Channel_Enter>Enter channel name</MS_Channel_Enter>
+  <MS_Channel_Disconnect>Disconnect channel</MS_Channel_Disconnect>
+  <MS_Channel_Join>Join {0} ({1} connectors)</MS_Channel_Join>
+  <MS_Channel_Offline>Channel: disconnected</MS_Channel_Offline>
+  <MS_Channel_Status>Channel: {0}\nOther connectors on channel: {1}</MS_Channel_Status>
+</LanguageData>

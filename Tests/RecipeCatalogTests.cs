@@ -18,8 +18,52 @@ internal static class RecipeCatalogTests
     private static WorkGiverDef Giver(WorkTypeDef type, Type implementation, params ThingDef[] tables) =>
         new WorkGiverDef { workType = type, giverClass = implementation, fixedBillGiverDefs = tables.ToList() };
 
+    private static void TestLegacyWorkGivers()
+    {
+        const string old = "MS_CosmicFSFStoneCut", current = "MS_CosmicAuto_FSFStoneCut";
+        var defs = DefDatabase<WorkGiverDef>.AllDefsListForReading;
+        Scribe.mode = LoadSaveMode.LoadingVars;
+        string Read(string name) => BackCompatibility.BackCompatibleDefName(typeof(WorkGiverDef), name);
+        LegacyCosmicWorkGivers.InstallIfNeeded();
+        defs.Add(new WorkGiverDef { defName = current, giverClass = typeof(WorkGiver_CosmicCrafting) });
+        Check(Read(old) == old, "No patch installed without a matching replacement.");
+        LegacyCosmicWorkGivers.InstallIfNeeded();
+        Check(Read(old) == current, "Postfix handles vanilla's unchanged return.");
+        Check(Read(current) == current && Read("Other") == "Other", "Leave unrelated names alone.");
+        Check(Read("MS_CosmicFSFDrugs") == "MS_CosmicFSFDrugs", "Do not redirect to missing defs.");
+        Check(BackCompatibility.BackCompatibleDefName(typeof(ThingDef), old) == old, "Only work givers.");
+        Check(BackCompatibility.BackCompatibleDefName(typeof(WorkGiverDef), old, true) == old, "Ignore translations.");
+        string converted = "OtherMod";
+        LegacyCosmicWorkGivers.Remap(typeof(WorkGiverDef), old, false, ref converted);
+        Check(converted == "OtherMod", "Respect previous conversions.");
+        Scribe.mode = LoadSaveMode.Inactive;
+        Check(Read(old) == old, "Only convert while loading.");
+        Scribe.mode = LoadSaveMode.LoadingVars;
+        defs.Add(new WorkGiverDef { defName = old });
+        Check(Read(old) == old, "Do not override existing legacy defs.");
+        defs.Clear();
+        Scribe.mode = LoadSaveMode.Inactive;
+    }
+
     private static void Main()
     {
+        TestLegacyWorkGivers();
+        var stone = new WorkTypeDef { labelShort = "stone" };
+        var excludedType = new WorkTypeDef();
+        var stoneTable = Table(typeof(Building_WorkTable), new RecipeDef());
+        var givers = DefDatabase<WorkGiverDef>.AllDefsListForReading;
+        givers.Add(Giver(stone, typeof(WorkGiver_DoBill), stoneTable));
+        givers.Add(Giver(stone, typeof(ReplacementWorkGiver), stoneTable));
+        givers.Add(Giver(excludedType, typeof(WorkGiver_DoBill),
+            Table(typeof(Building_WorkTableAutonomous), new RecipeDef()),
+            Table(typeof(Building_WorkTable), new RecipeDef { IsSurgery = true },
+                new RecipeDef { requiredGiverWorkType = stone }, new RecipeDef { gestationCycles = 1 })));
+        Check(CraftingRecipeCatalog.MissingWorkTypes(t => t.AllRecipes).SequenceEqual(new[] { stone }),
+            "Register a split production type once and skip work types with only excluded recipes.");
+        givers.Add(Giver(stone, typeof(WorkGiver_CosmicCrafting)));
+        Check(!CraftingRecipeCatalog.MissingWorkTypes(t => t.AllRecipes).Any(), "Never duplicate existing registrations.");
+        givers.Clear();
+
         var tailoring = new WorkTypeDef { labelShort = "tailor" };
         var smithing = new WorkTypeDef { labelShort = "smith", naturalPriority = 1 };
         var doctor = new WorkTypeDef { labelShort = "doctor" };
@@ -202,9 +246,17 @@ namespace Verse
         public static string Translate(this string key, string product) => key == "RecipeMake" ? "制作" + product : key + product;
         public static string CapitalizeFirst(this string text) => string.IsNullOrEmpty(text) ? text : char.ToUpper(text[0]) + text.Substring(1);
     }
+    public enum LoadSaveMode { Inactive, LoadingVars }
+    public static class Scribe { public static LoadSaveMode mode; }
+    public static class BackCompatibility
+    {
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static string BackCompatibleDefName(Type defType, string defName, bool forDefInjections = false) => defName;
+    }
     public static class DefDatabase<T>
     {
         public static readonly List<T> AllDefsListForReading = new List<T>();
+        public static T GetNamedSilentFail(string name) => AllDefsListForReading.FirstOrDefault(d => ((Def)(object)d).defName == name);
         public static T GetNamed(string name) => AllDefsListForReading.Single(d => ((Def)(object)d).defName == name);
     }
     public class Def { public string defName, label; public string LabelCap => label; }
@@ -261,7 +313,7 @@ namespace RimWorld
         public int naturalPriority = 0;
         public string LabelCap => label;
     }
-    public sealed class WorkGiverDef
+    public sealed class WorkGiverDef : Def
     {
         public Type giverClass;
         public WorkTypeDef workType;

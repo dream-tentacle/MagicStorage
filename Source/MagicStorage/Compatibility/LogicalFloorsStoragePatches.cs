@@ -19,6 +19,13 @@ namespace MagicStorage
                 harmony.Patch(AccessTools.Method(typeof(StorageShelfSupply), method),
                     prefix: Hook(nameof(BeginShelf)), finalizer: Hook(nameof(EndScope)),
                     transpiler: method == "TryReturnAll" ? Hook(nameof(PlacementCalls)) : new HarmonyMethod(route));
+            // A remote shelf can share its coordinates with an unrelated building.
+            // Resolve the slot grid and both reservation managers on the item's floor.
+            harmony.Patch(AccessTools.Method(typeof(StorageMaterialSources), "ShelfAt"),
+                prefix: Hook(nameof(BeginStock)), postfix: Hook(nameof(FilterShelf)),
+                finalizer: Hook(nameof(EndScope)), transpiler: new HarmonyMethod(route));
+            harmony.Patch(AccessTools.Method(typeof(StorageMaterialTransaction), "GroundAvailable"),
+                prefix: Hook(nameof(BeginGround)), finalizer: Hook(nameof(EndScope)), transpiler: new HarmonyMethod(route));
             harmony.Patch(AccessTools.Method(typeof(StorageShelfSupply), "PlaceStock"),
                 prefix: Hook(nameof(BeginShelf)), finalizer: Hook(nameof(EndScope)), transpiler: Hook(nameof(PlacementCalls)));
             harmony.Patch(AccessTools.Method(typeof(Building_StorageSupplyShelf), "IsShelfStock"), postfix: Hook(nameof(ShelfStock)));
@@ -38,7 +45,6 @@ namespace MagicStorage
 
             harmony.Patch(AccessTools.Method(typeof(MapComponent_StorageNetworks), "CollectAdjacent"), prefix: Hook(nameof(CollectAdjacent)));
             harmony.Patch(AccessTools.Method(typeof(MapComponent_StorageNetworks), "EnqueueAt"), prefix: Hook(nameof(EnqueueAt)));
-            harmony.Patch(AccessTools.Method(typeof(MapComponent_StorageNetworks), "Rebuild"), transpiler: Hook(nameof(RebuildCalls)));
             harmony.Patch(AccessTools.Method(typeof(MapComponent_StorageNetworks), "HasNodeAt"), postfix: Hook(nameof(HasNodeAt)));
             foreach (string method in new[] { "Register", "Unregister" })
                 harmony.Patch(AccessTools.Method(typeof(MapComponent_StorageNetworks), method),
@@ -68,6 +74,13 @@ namespace MagicStorage
 
         private static HarmonyMethod Hook(string name) => new HarmonyMethod(typeof(LogicalFloorsStoragePatches), name)
             { priority = Priority.Last };
+        private static bool BeginStock(Thing __0, out IDisposable __state) => api.TryEnter(__0, out __state);
+        private static bool BeginGround(Thing __1, out IDisposable __state) => api.TryEnter(__1, out __state);
+        private static void FilterShelf(Thing __0, ref Building_StorageSupplyShelf __result)
+        {
+            if (__result != null && !api.SameFloor(__0, __result)) __result = null;
+        }
+
         private static void BeginShelf(Thing __0, out IDisposable __state) => __state = api.Enter(__0);
         private static void BeginShelfInstance(Thing __instance, out IDisposable __state) => __state = api.Enter(__instance);
         private static bool BeginShelfDrawing(Thing __0, ref Building_StorageSupplyShelf __1, ref int __2,
@@ -132,33 +145,6 @@ namespace MagicStorage
                 foreach (CompStorageNode node in nodes)
                     if (node.parent.Faction == __1.Faction && api.SameFloor(node.parent, __1)) { __result = true; return; }
         }
-
-        // Keep the native graph traversal; only its edge checks need the current
-        // dequeued node instead of the component's root when floors differ.
-        private static IEnumerable<CodeInstruction> RebuildCalls(IEnumerable<CodeInstruction> instructions)
-        {
-            var code = new List<CodeInstruction>(instructions);
-            MethodInfo add = AccessTools.Method(typeof(StorageNetwork), "AddNode");
-            MethodInfo enqueue = AccessTools.Method(typeof(MapComponent_StorageNetworks), "EnqueueAt");
-            CodeInstruction nodeLoad = null;
-            int adds = 0, calls = 0;
-            for (int i = 1; i < code.Count; i++)
-                if (code[i].Calls(add)) { nodeLoad = code[i - 1]; adds++; }
-            if (adds != 1 || nodeLoad == null || !LoadsLocal(nodeLoad))
-                throw new InvalidOperationException("Logical Floors could not recognize storage graph traversal.");
-            for (int i = 3; i < code.Count; i++)
-                if (code[i].Calls(enqueue))
-                {
-                    if (!LoadsLocal(code[i - 3])) throw new InvalidOperationException("Logical Floors could not recognize storage graph edge arguments.");
-                    code[i - 3].opcode = nodeLoad.opcode; code[i - 3].operand = nodeLoad.operand; calls++;
-                }
-            if (calls != 2) throw new InvalidOperationException("Logical Floors expected two storage graph edge calls.");
-            return code;
-        }
-
-        private static bool LoadsLocal(CodeInstruction instruction) => instruction.opcode == OpCodes.Ldloc ||
-            instruction.opcode == OpCodes.Ldloc_S || instruction.opcode == OpCodes.Ldloc_0 ||
-            instruction.opcode == OpCodes.Ldloc_1 || instruction.opcode == OpCodes.Ldloc_2 || instruction.opcode == OpCodes.Ldloc_3;
 
         // Rewrite only these calls in the shelf methods, never the global native APIs.
         private static IEnumerable<CodeInstruction> PlacementCalls(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)

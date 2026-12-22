@@ -53,8 +53,74 @@ internal static class StorageSupplyShelfTests
             return holders.Cast<StorageRecoveryBatch>().Sum(h => h.PendingCount);
         }
     }
+    private static void RemoteRefillFailure()
+    {
+        var local = new Fixture();
+        var remote = new Fixture();
+        remote.Manager.Unregister(remote.Core.node);
+        StorageReservationTests.Link(local.Map, 3, "Refill");
+        StorageReservationTests.Link(remote.Map, 3, "Refill");
+        local.Manager.EnsureCurrent();
+        remote.Store(local.X, 6);
+        local.Shelf.SetSelection(0, local.X);
+        local.Shelf.SetRestockLimit(0, 6);
+        local.Map.DropBudget = 0;
+        local.Tick();
+        Equal(6L, remote.Unit.Inventory.GetTotalCount(local.X), "failed refill keeps all stock on original map");
+        Equal(0L, local.Unit.Inventory.GetTotalCount(local.X), "no accidental transfer to local storage");
+        local.Map.DropBudget = int.MaxValue;
+        local.Tick();
+        Equal(6, local.Stock(local.X).stackCount, "remote refill succeeds on retry");
+        Equal(0L, remote.Unit.Inventory.GetTotalCount(local.X), "successful remote refill debits once");
+        remote.Manager.MapRemoved(); local.Manager.MapRemoved();
+    }
+
+    private static void SharedMapSources()
+    {
+        var local = new Fixture();
+        var remote = new Fixture();
+        var item = remote.Store(remote.X, 30);
+        remote.Shelf.SetSelection(0, remote.X);
+        remote.Shelf.SetRestockLimit(0, 10);
+        remote.Tick();
+        var shelfItem = remote.Stock(remote.X);
+        remote.Manager.Unregister(remote.Core.node);
+        StorageReservationTests.Link(local.Map, 3, "Shelf transfer");
+        var relay = StorageReservationTests.Link(remote.Map, 3, "Shelf transfer");
+        remote.Manager.Register(new CompStorageNode { parent = new Building_ProductionOutputPort
+            { Map = remote.Map, Spawned = true, Faction = Faction.OfPlayer, Position = new IntVec3(4, 0) } });
+        local.Manager.EnsureCurrent();
+        var network = local.Core.Network;
+        Equal(network, remote.Unit.Network, "channel joins the actual storage nodes");
+        Equal(true, network.HasOutputOn(remote.Map), "local output port enables its own map");
+        Equal(false, network.HasOutputOn(local.Map), "remote port cannot enable core map");
+        var stocks = new List<Thing>();
+        StorageMaterialSources.GetShelfStacks(network, d => d == remote.X, stocks);
+        Equal(true, stocks.Contains(shelfItem), "remote shelf belongs to shared stock");
+        using (var tx = new StorageMaterialTransaction(local.Map, local.Core.Position))
+        {
+            Equal(false, tx.Add(item, 2, network), "local-only task rejects remote unit");
+            Equal(false, tx.Add(shelfItem, 2), "local-only task rejects remote shelf");
+            Equal(true, tx.AddShared(item, 2, network, local.Core), "direct transfer accepts remote unit");
+            Equal(true, tx.AddShared(shelfItem, 3, network, local.Core), "direct transfer accepts remote shelf");
+            Equal(true, tx.TryStage(), "mixed remote sources staged");
+            Equal(7, shelfItem.stackCount, "remote shelf quantity reduced");
+        }
+        Equal(10, shelfItem.stackCount, "shelf rollback on source map");
+        Equal(20L, remote.Unit.Inventory.GetTotalCount(remote.X), "unit rollback on source map");
+        Equal(0L, local.Pending(), "no local recovery residue");
+        using (var tx = new StorageMaterialTransaction(local.Map, local.Core.Position))
+        {
+            Equal(true, tx.AddShared(shelfItem, 3, network, local.Core), "plan remote transfer");
+            remote.Manager.Unregister(relay);
+            Equal(false, tx.TryStage(), "disconnected shelf cannot be consumed");
+            Equal(10, shelfItem.stackCount, "disconnection preserves source");
+        }
+    }
     internal static int Run()
     {
+        RemoteRefillFailure();
+        SharedMapSources();
         NativeMergeBoundary();
         GlobalSilverStackLimit();
         PresetClipboard();

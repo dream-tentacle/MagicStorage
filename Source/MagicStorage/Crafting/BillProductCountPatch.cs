@@ -77,7 +77,7 @@ namespace MagicStorage
                 stacks.Clear();
                 network.GetStacks(product, stacks);
                 foreach (Thing stack in stacks)
-                    if (!stack.Destroyed && filters.Allows(stack)) count += stack.stackCount;
+                    if (!stack.Destroyed && LocalStock(stack, map) && filters.Allows(stack)) count += stack.stackCount;
                 if (!product.Minifiable) continue;
                 // Minified products are indexed under the wrapper's def, as vanilla also counts
                 // them separately from the plain product list. The visitor returns true so the
@@ -85,11 +85,14 @@ namespace MagicStorage
                 long minified = 0;
                 network.VisitStoredStacksMatching(
                     def => def.thingClass != null && typeof(MinifiedThing).IsAssignableFrom(def.thingClass),
-                    outer => { minified += MinifiedAmount(outer, filters); return true; });
+                    outer => { if (LocalStock(outer, map)) minified += MinifiedAmount(outer, filters); return true; });
                 count += minified;
             }
             return (int)Math.Min(int.MaxValue, count);
         }
+
+        private static bool LocalStock(Thing item, Map map) =>
+            item.holdingOwner?.Owner is Building_StorageUnit unit && StorageResourceCounter.IsCounted(unit, map);
 
         private static long MinifiedAmount(Thing outer, StoredProductFilter filters)
         {

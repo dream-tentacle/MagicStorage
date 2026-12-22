@@ -8,7 +8,7 @@ namespace MagicStorage
         // holder owns each detached stack until stored or put back, including partial failures.
         internal static StorageTransferResult Transfer(StorageNetwork network, Thing item, Map map, IntVec3 cell)
         {
-            if (network?.CanWork != true || network.Core.Map != map)
+            if (network?.CanWork != true || !network.ContainsMap(map))
                 return StorageTransferResult.Failed(0, StorageFailure.NetworkUnavailable);
             if (item == null || !item.Spawned || item.Map != map || item.Position != cell)
                 return StorageTransferResult.Failed(0, StorageFailure.InvalidSource);

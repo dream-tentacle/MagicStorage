@@ -14,7 +14,7 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="0Harmony">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\2009463077\Current\Assemblies\0Harmony.dll</HintPath>
+      <HintPath>C:\Program Files (x86)\Steam\steamapps\workshop\content\294100\2009463077\1.6\Assemblies\0Harmony.dll</HintPath>
       <Private>True</Private>
     </Reference>
   </ItemGroup>
@@ -122,6 +122,7 @@
     <Compile Include="..\Source\MagicStorage\Storage\StorageRecoveryBatch.cs" />
     <Compile Include="..\Source\MagicStorage\MagicStorageMod.cs" />
     <Compile Include="..\Source\MagicStorage\Networks\StorageNetwork.cs" />
+    <Compile Include="..\Source\MagicStorage\Networks\GameComponent_StorageNetworks.cs" />
     <Compile Include="..\Source\MagicStorage\Networks\MapComponent_StorageNetworks.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageInventory.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageTransfer.cs" />

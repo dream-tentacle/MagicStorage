@@ -12,6 +12,9 @@
   <MS_Printer_Efficiency>基础产出效率（%）</MS_Printer_Efficiency>
   <MS_Printer_EfficiencyTip>产出物品数量的倍率</MS_Printer_EfficiencyTip>
   <MS_Printer_Skill>基础技能等级</MS_Printer_Skill>
+  <MS_Printer_UseFixedQuality>仅制作单一品质物品</MS_Printer_UseFixedQuality>
+  <MS_Printer_Quality>指定品质</MS_Printer_Quality>
+  <MS_Printer_UseFixedQualityTip>所有有品质的产品都按所选品质制作，不受品质偏移、灵感和失败概率影响。配方仍按原技能等级或绑定殖民者的技能判断能否制作。</MS_Printer_UseFixedQualityTip>
   <MS_Printer_SkillTip>影响制造门槛，通过原版公式生成基础品质。</MS_Printer_SkillTip>
   <MS_Printer_Offset>基础品质偏移</MS_Printer_Offset>
   <MS_Printer_OffsetTip>在原版基础品质上增加或减少的档数</MS_Printer_OffsetTip>

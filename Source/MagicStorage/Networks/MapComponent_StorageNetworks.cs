@@ -9,16 +9,16 @@ namespace MagicStorage
         private readonly HashSet<CompStorageNode> nodes = new HashSet<CompStorageNode>();
         private readonly Dictionary<IntVec3, List<CompStorageNode>> grid = new Dictionary<IntVec3, List<CompStorageNode>>();
         private readonly Dictionary<CompStorageNode, List<IntVec3>> occupied = new Dictionary<CompStorageNode, List<IntVec3>>();
-        private readonly HashSet<StorageNetwork> networks = new HashSet<StorageNetwork>();
-        internal IReadOnlyCollection<StorageNetwork> Networks => networks;
+        private GameComponent_StorageNetworks topology;
+        private GameComponent_StorageNetworks Topology => topology ??
+            (topology = Current.Game.GetComponent<GameComponent_StorageNetworks>());
+        internal IReadOnlyCollection<StorageNetwork> Networks => Topology.NetworksFor(this);
+        internal HashSet<CompStorageNode> Nodes => nodes;
         private List<StorageRecoveryBatch> recovery = new List<StorageRecoveryBatch>();
         private ThingOwner<Thing> directlyHeldThings;
-        private bool dirty = true;
-        private bool topologyChanged;
-        private StorageRefreshTimer maintenanceTimer, recoveryTimer;
-        private readonly StorageOutgoingReservations reservations = new StorageOutgoingReservations();
+        private StorageRefreshTimer recoveryTimer;
         private readonly Queue<System.Action> pendingActions = new Queue<System.Action>();
-        internal void NotifyNodeUnavailable(Thing node) => reservations.NotifyNodeUnavailable(node);
+        internal void NotifyNodeUnavailable(Thing node) => Topology.NotifyNodeUnavailable(this, node);
         internal void Defer(System.Action action) => pendingActions.Enqueue(action);
         private readonly List<Building_StorageReceiver> receivers = new List<Building_StorageReceiver>();
         private readonly List<Building_StorageCore> cores = new List<Building_StorageCore>();
@@ -53,13 +53,14 @@ namespace MagicStorage
                 DirtyDrawing(cell);
             }
             occupied.Add(node, cells);
-            if (!dirty) ConnectIncrementally(node, cells);
+            Topology.ConnectIncrementally(this, node);
         }
 
         internal void Unregister(CompStorageNode node)
         {
             if (!nodes.Remove(node)) return;
             if (node.parent is Building_StorageCore core) cores.Remove(core);
+            Topology.Unregister(this, node);
             NotifyNodeUnavailable(node.parent);
             if (node.parent is Building_StorageReceiver receiver) receivers.Remove(receiver);
             if (node.parent is Building_StorageUnit unit) units.Remove(unit);
@@ -124,38 +125,25 @@ namespace MagicStorage
             return result;
         }
 
-        public void MarkDirty()
+        internal void ChangeChannel(CompStorageNode node, string previous)
         {
-            dirty = true;
-            foreach (var network in networks) network.Invalidate();
+            if (!nodes.Contains(node)) return;
+            Topology.ChangeChannel(this, node, previous);
+            EnsureCurrent();
         }
 
-        private void ConnectIncrementally(CompStorageNode node, List<IntVec3> cells)
+        public void MarkDirty() => Topology.MarkDirty(this);
+
+        internal HashSet<StorageNetwork> AdjacentNetworks(CompStorageNode node)
         {
             var adjacent = new HashSet<StorageNetwork>();
-            foreach (var cell in cells)
+            foreach (var cell in occupied[node])
             {
                 CollectAdjacent(cell, node, adjacent);
                 foreach (var direction in GenAdj.CardinalDirections)
                     CollectAdjacent(cell + direction, node, adjacent);
             }
-            StorageNetwork target = null;
-            foreach (var network in adjacent)
-                if (target == null || network.NodeCount > target.NodeCount) target = network;
-            if (target == null)
-            {
-                target = new StorageNetwork(reservations);
-                networks.Add(target);
-            }
-            target.AddNode(node);
-            foreach (var network in adjacent)
-                if (network != target)
-                {
-                    target.Absorb(network);
-                    networks.Remove(network);
-                }
-            target.FinishRebuild();
-            topologyChanged = true;
+            return adjacent;
         }
 
         private void CollectAdjacent(IntVec3 cell, CompStorageNode added, HashSet<StorageNetwork> result)
@@ -190,10 +178,7 @@ namespace MagicStorage
             int tick = Find.TickManager.TicksGame;
             // Topology changes and queued invalidations are events, not polling. Handle
             // them promptly so removing a building cannot leave a live job or claim.
-            if (dirty) Rebuild();
-            else if (topologyChanged) FinishTopologyChange();
-            if (maintenanceTimer.IsDue(StorageRefreshTask.NetworkMaintenance, tick)) reservations.Validate();
-            reservations.DispatchNotifications();
+            Topology.TickMap(this, tick);
             int pending = pendingActions.Count;
             while (pending-- > 0) pendingActions.Dequeue()();
             foreach (var receiver in receivers) receiver.ProcessIncoming();
@@ -207,41 +192,8 @@ namespace MagicStorage
             }
         }
 
-        private void Rebuild()
+        internal void NotifyNetworkClients()
         {
-            foreach (var network in networks) network.Invalidate();
-            networks.Clear();
-            HashSet<CompStorageNode> visited = new HashSet<CompStorageNode>();
-            Queue<CompStorageNode> queue = new Queue<CompStorageNode>();
-            foreach (var root in nodes)
-            {
-                if (!visited.Add(root)) continue;
-                StorageNetwork network = new StorageNetwork(reservations);
-                networks.Add(network);
-                queue.Enqueue(root);
-                while (queue.Count > 0)
-                {
-                    var node = queue.Dequeue();
-                    network.AddNode(node);
-                    foreach (var cell in occupied[node])
-                    {
-                        EnqueueAt(cell, root, visited, queue);
-                        foreach (var direction in GenAdj.CardinalDirections)
-                            EnqueueAt(cell + direction, root, visited, queue);
-                    }
-                }
-                network.FinishRebuild();
-            }
-            dirty = false;
-            FinishTopologyChange();
-        }
-
-        private void FinishTopologyChange()
-        {
-            topologyChanged = false;
-            // Topology can switch a receiver to a different core/priority or disable it.
-            NotifyReceiverSettingsChanged();
-            reservations.Validate();
             foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
             {
                 if (pawn.jobs?.curDriver is IStorageNetworkClient client && !pawn.jobs.curDriver.ended)
@@ -255,10 +207,16 @@ namespace MagicStorage
             foreach (var receiver in receivers) receiver.Notify_SettingsChanged();
         }
 
-        internal void EnsureCurrent()
+        internal void EnsureCurrent() => Topology.EnsureCurrent(this);
+
+        internal void EnqueueNeighbours(CompStorageNode node, HashSet<CompStorageNode> visited, Queue<CompStorageNode> queue)
         {
-            if (dirty) Rebuild();
-            else if (topologyChanged) FinishTopologyChange();
+            foreach (var cell in occupied[node])
+            {
+                EnqueueAt(cell, node, visited, queue);
+                foreach (var direction in GenAdj.CardinalDirections)
+                    EnqueueAt(cell + direction, node, visited, queue);
+            }
         }
 
         private void EnqueueAt(IntVec3 cell, CompStorageNode root, HashSet<CompStorageNode> visited, Queue<CompStorageNode> queue)
@@ -299,6 +257,7 @@ namespace MagicStorage
             }
         }
 
-        public override void FinalizeInit() { MarkDirty(); Rebuild(); }
+        public override void FinalizeInit() { MarkDirty(); EnsureCurrent(); }
+        public override void MapRemoved() => topology?.RemoveMap(this);
     }
 }

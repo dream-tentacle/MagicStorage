@@ -46,7 +46,7 @@ namespace MagicStorage
                         if (!seen.Add(item) || !StoredFilterGuard.Allows(target.Props.fuelFilter, item)) continue;
                         int count = Math.Min(remaining, network.AvailableToWithdraw(item));
                         if (count <= 0) continue;
-                        if (!transfer.Add(item, count, network, supplier)) return;
+                        if (!transfer.AddShared(item, count, network, supplier)) return;
                         remaining -= count;
                     }
                     if (remaining == 0) break;

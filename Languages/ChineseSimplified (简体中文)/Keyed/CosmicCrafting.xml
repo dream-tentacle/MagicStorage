@@ -48,6 +48,9 @@
   <MS_Craft_CountScope>统计地图与当前网络中的物品</MS_Craft_CountScope>
   <MS_Craft_Progress>制作进度：{0}</MS_Craft_Progress>
   <MS_Craft_WorkReport>正在宇宙工作台制作{0}。</MS_Craft_WorkReport>
+  <MS_Craft_WorkReportRecipe>正在宇宙工作台执行「{0}」。</MS_Craft_WorkReportRecipe>
+  <MS_Craft_WorkTypeLabel>宇宙工作台（{0}）</MS_Craft_WorkTypeLabel>
+  <MS_Craft_WorkOption>{0}（{1}）</MS_Craft_WorkOption>
   <MS_Craft_BatchInvalid>本次制作无法继续；删除任务可退回剩余材料</MS_Craft_BatchInvalid>
   <MS_Craft_Title>宇宙工作台 — 制作清单</MS_Craft_Title>
   <MS_Craft_Open>制作清单</MS_Craft_Open>
@@ -129,7 +132,7 @@
   <MS_Craft_Pause>暂停</MS_Craft_Pause>
   <MS_Craft_Delete>删除</MS_Craft_Delete>
   <MS_Craft_Duplicate>复制此制作任务，包含数量、重复模式、材料筛选、产物去向与工作者条件，副本排在原任务之后。</MS_Craft_Duplicate>
-  <MS_Craft_Mode_TargetCount>维持 X 个</MS_Craft_Mode_TargetCount>
+  <MS_Craft_Mode_TargetCount>维持X个</MS_Craft_Mode_TargetCount>
   <MS_Craft_WorkTypes>工作类型：{0}</MS_Craft_WorkTypes>
   <MS_Craft_RepeatCount>剩余次数</MS_Craft_RepeatCount>
   <MS_Craft_TargetCount>目标数量</MS_Craft_TargetCount>

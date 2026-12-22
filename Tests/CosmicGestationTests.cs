@@ -544,6 +544,9 @@ namespace MagicStorage
     {
         public static string StatusLabel(StorageNetwork network) => "network unavailable";
         public Building_StorageCore Core;
+        public bool ContainsMap(Map map) => Core.Map == map;
+        public bool ContainsNode(Thing node) => node is Building_CosmicMechGestator;
+        public List<Building_StorageSupplyShelf> SupplyShelves => Core.Map.GetComponent<MapComponent_StorageNetworks>().SupplyShelves;
         public bool CanWork = true, AcceptReturns = true; public int Reserved, FailWithdrawal;
         public ThingOwner Contents = new ThingOwner(new Building_StorageUnit());
         private Dictionary<object, int> claims = new Dictionary<object, int>(); private int withdrawal;

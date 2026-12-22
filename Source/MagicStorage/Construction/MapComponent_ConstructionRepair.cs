@@ -165,7 +165,7 @@ namespace MagicStorage
             using (var materials = new StorageMaterialTransaction(map, supplier.Position))
             {
                 if (!CanRepair(supplier, target) ||
-                    !materials.Add(repair.Material, 1, repair.Network, supplier) || !materials.TryStage() ||
+                    !materials.AddShared(repair.Material, 1, repair.Network, supplier) || !materials.TryStage() ||
                     !CanRepair(supplier, target)) return;
                 if (materials.ConsumeAll()) ((Building)target).GetComp<CompBreakdownable>().Notify_Repaired();
             }

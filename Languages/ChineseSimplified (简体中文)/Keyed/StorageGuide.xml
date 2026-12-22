@@ -111,7 +111,7 @@
   <MS_Guide_Enabled>开启</MS_Guide_Enabled>
   <MS_Guide_Disabled>关闭</MS_Guide_Disabled>
   <MS_Guide_AdvancedStatusScope>网络已连接不代表可以开始培育；机械师和任务条件仍需在培育器上检查。</MS_Guide_AdvancedStatusScope>
-  <MS_Guide_AdvancedProductionOutputBody>将一个生产输出口接入存储网络，即可为全图工作台直接供料，无需给工作台接线。\n\n输出口还可为裂解扫描仪、差分扫描仪、培育舱、塑形舱、发酵桶和垃圾分解器供料。输出口会将物资送到设施附近，由殖民者装入。培育舱的胚胎仍需单独搬运。\n\n默认优先从地面取料。可在模组设置的“通用”页开启“生产输出口优先使用存储网络内的物品”。</MS_Guide_AdvancedProductionOutputBody>
+  <MS_Guide_AdvancedProductionOutputBody>将一个生产输出口接入存储网络，即可为全图工作台直接供料，无需给工作台接线。\n\n输出口还可为裂解扫描仪、差分扫描仪、培育舱、塑形舱、发酵桶和垃圾分解器供料。输出口会将物资送到设施附近，由殖民者装入。培育舱的胚胎仍需单独搬运。\n\n默认优先从存储网络取料。选中输出口可查看当前取料优先级。若想优先从地面取料，请在模组设置的“通用”页关闭“生产输出口优先使用存储网络内的物品”。</MS_Guide_AdvancedProductionOutputBody>
   <MS_Guide_AdvancedProductionOutputTips>仅限生产任务。请确保网络可用、材料充足，且生产任务允许使用这些材料。</MS_Guide_AdvancedProductionOutputTips>
   <MS_Guide_AdvancedWorkbenchBody>直接使用魔法存储中的材料生产。</MS_Guide_AdvancedWorkbenchBody>
   <MS_Guide_AdvancedWorkbenchTips>模组设置中的工作台解锁模式开启后，需要消耗建造材料解锁对应工作台的配方；解锁记录在当前存档中共享。</MS_Guide_AdvancedWorkbenchTips>
@@ -123,7 +123,7 @@
   <MS_Guide_AdvancedConstructionTips>选中建筑可查看供应范围。没有供料时，检查网络库存、工地所需材料与距离。\n\n修理模式针对建筑故障，不是恢复一般损伤的耐久度；已被殖民者预留的建筑会被跳过。可在建筑按钮中开关修理模式。</MS_Guide_AdvancedConstructionTips>
   <MS_Guide_AdvancedApparelBody>将衣物适配器接入网络，并在网络中存放衣物。殖民者会按自己的衣物政策和正常换装规则，比较地图与网络中的衣物，通过适配器领取合适的衣物。\n\n每个适配器同一时间只能供一名殖民者使用，殖民者需要能够到达它。</MS_Guide_AdvancedApparelBody>
   <MS_Guide_AdvancedApparelTips>连接网络不会强制殖民者换装。没有领取衣物时，先检查衣物政策是否允许、是否存在更合适的衣物，以及适配器是否可达或正被占用。\n\n适配器用于衣物领取；日常食物、医药等物资应通过自动补货架提供。</MS_Guide_AdvancedApparelTips>
-  <MS_Guide_AdvancedFuelBody>将燃料供给器接入网络，在其中备好目标建筑需要的燃料。供给器会为半径20格内的己方建筑自动补料，遵循目标的燃料筛选、自动补充开关与补料条件。\n\n自动补料并非少一点就立刻补满，而是在目标满足补料条件后执行；库存充足时补至目标量。</MS_Guide_AdvancedFuelBody>
+  <MS_Guide_AdvancedFuelBody>将燃料供给器接入网络，在其中备好目标建筑需要的燃料。可在模组选项中调整供应半径。供给器会为范围内的己方建筑自动补料，遵循目标的燃料筛选、自动补充开关与补料条件。\n\n自动补料并非少一点就立刻补满，而是在目标满足补料条件后执行；库存充足时补至目标量。</MS_Guide_AdvancedFuelBody>
   <MS_Guide_AdvancedFuelTips>选中供给器可查看范围，也可点击“立即补充”。立即补充可以忽略燃料百分比阈值，但仍遵循自动补充开关等其他条件。\n\n没有供料时，检查距离、目标的燃料类型、自动补充开关，以及网络中是否有可用燃料。需要一次加足的设备，在燃料不足时不会部分填充。</MS_Guide_AdvancedFuelTips>
   <MS_Guide_AdvancedTransportBody>物资补给器向正前方的运输容器或燃料设备供料，放置时注意朝向。\n\n手动暂存模式：通过物资转移界面把物品放入补给器，再由它送往目标。持续供给模式：最多选择三种物品，按从上到下的优先级直接从网络供给，自身不暂存。缺货或目标无法接收时会尝试下一项。\n\n运输容器和通用容器会按每种物品的目标库存上限补足差额，默认75个，0表示暂停；已超上限时不自动取回。立即供给也遵守此上限。燃料设备仍按自身目标燃料量补充，0同样暂停。</MS_Guide_AdvancedTransportBody>
   <MS_Guide_AdvancedTransportTips>切换模式前必须清空补给器自身存货。可通过建筑按钮配置物品或立即供给。\n\n使用物资补给器为空投仓装货前，请先选中要一起发射的空投仓，点击本模组新增的“建立发射组”按钮，再配置供给物品。装货后使用原版发射按钮。\n\n通用容器供给用于其他建筑公开的容器；多个容器时需选择目标。它提高兼容能力，但不保证目标模组能正确识别存入。运输容器和燃料设备优先使用专用规则。</MS_Guide_AdvancedTransportTips>

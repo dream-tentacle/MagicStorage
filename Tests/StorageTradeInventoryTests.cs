@@ -111,8 +111,43 @@ internal static partial class StorageTradeIntegrationTests
         Equal(StorageTradeInventoryStatus.NoEligibleInventory, StorageTradeApi.CreateInventory(options).Status, "nonplayer portable unit refused");
     }
 
+    private static void LinkedInventoryRecovery()
+    {
+        var f = new Fixture();
+        var remote = new Fixture();
+        var def = new ThingDef();
+        var stock = remote.Stock(def, 10);
+        var shelfStock = remote.ShelfStock(def, 6, out var shelf);
+        var manager = remote.Map.GetComponent<MapComponent_StorageNetworks>();
+        manager.Unregister(remote.Core.node);
+        StorageReservationTests.Link(f.Map, 2, "Trade");
+        var relay = StorageReservationTests.Link(remote.Map, 3, "Trade");
+        manager.EnsureCurrent();
+        using (var inventory = StorageTradeApi.CreateInventory(Options(f)).Inventory)
+        {
+            Equal(true, inventory.Items.Contains(stock), "linked unit listed");
+            Equal(true, inventory.Items.Contains(shelfStock), "linked shelf listed");
+            Equal(true, inventory.TryReserve(new[] { new StorageTradeItemRequest(stock, 10) }, out var claim), "reserve full linked stack");
+            using (claim)
+                Equal(false, claim.Deliver((item, count) => { }), "rejected remote trade");
+            Equal(10L, remote.Unit.Inventory.GetTotalCount(def), "rollback keeps original remote unit");
+            Equal(0L, f.Unit.Inventory.GetTotalCount(def), "rejected sale does not relocate stock to core");
+            inventory.Refresh();
+            Equal(true, inventory.TryReserve(new[] { new StorageTradeItemRequest(shelfStock, 3) }, out claim), "reserve remote shelf");
+            using (claim)
+                Equal(false, claim.Deliver((item, count) => manager.Unregister(relay)), "disconnect during shelf delivery");
+            Equal(6, shelf.GetSlotGroup().HeldThings.Sum(t => t.stackCount), "shelf rollback remains on source map after split");
+            Equal(0, f.Map.Ground.Count, "no remote goods dropped at trader");
+            inventory.Refresh();
+            Equal(0, inventory.Items.Count, "split hides remote stock");
+        }
+        manager.MapRemoved();
+        f.Map.GetComponent<MapComponent_StorageNetworks>().MapRemoved();
+    }
+
     private static void InventoryApiRecovery()
     {
+        LinkedInventoryRecovery();
         foreach (bool portable in new[] { false, true })
         {
             var f = new Fixture(); var def = new ThingDef(); var stock = f.Stock(def, 10);

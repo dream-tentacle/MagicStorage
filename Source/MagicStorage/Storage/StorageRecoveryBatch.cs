@@ -14,6 +14,8 @@ namespace MagicStorage
         private bool forbidOnRelease;
         private IntVec3 excludedCell = IntVec3.Invalid;
         internal ThingOwner Contents => contents;
+        internal Map OriginMap => owner.map;
+        internal IntVec3 OriginCell => origin;
         public bool HasContents => contents != null && contents.Count > 0;
         public bool IsContentsSuspended => true;
         public IThingHolder ParentHolder => owner;

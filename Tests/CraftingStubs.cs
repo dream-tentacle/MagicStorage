@@ -42,6 +42,7 @@ namespace Verse
     }
     public class RecipeDef
     {
+        public string jobString;
         public string label = "test recipe";
         public bool AvailableNow = true, allowMixingIngredients, ignoreIngredientCountTakeEntireStacks, interruptIfIngredientIsRotting, mechanitorOnlyRecipe;
         public RimWorld.ThingFilter fixedIngredientFilter = new RimWorld.ThingFilter(), defaultIngredientFilter;
@@ -253,6 +254,7 @@ namespace Verse.AI
 }
 namespace MagicStorage
 {
+    internal static class CosmicWorkGiverRegistration { internal static void Install() { } }
 #if !COSMIC_ROOM_ROLE_TESTS
     // Room evaluation is exercised by the dedicated room-role test project.
     internal static class CosmicWorkbenchRoomRoles

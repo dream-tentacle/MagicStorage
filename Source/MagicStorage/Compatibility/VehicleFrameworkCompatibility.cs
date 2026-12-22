@@ -133,7 +133,7 @@ namespace MagicStorage
                     if (count <= 0) continue;
                     using (var transfer = new StorageMaterialTransaction(supplier.Map, supplier.Position))
                     {
-                        if (!transfer.Add(item, count, network, supplier) || !transfer.TryStage()) continue;
+                        if (!transfer.AddShared(item, count, network, supplier) || !transfer.TryStage()) continue;
                         if (!Valid(supplier, vehicle) || !supplier.CanWork || supplier.Network != network) return;
                         transfer.Deliver(transfer.Requests[0], staged =>
                         {

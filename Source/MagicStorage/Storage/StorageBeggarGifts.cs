@@ -81,7 +81,8 @@ namespace MagicStorage
         {
             var result = new List<Thing>();
             network.GetStacks(def, result);
-            result.RemoveAll(item => item == null || item.Destroyed || network.AvailableToWithdraw(item) <= 0);
+            result.RemoveAll(item => item == null || item.Destroyed || !(item.holdingOwner?.Owner is Building_StorageUnit unit) ||
+                unit.Map != network.Core.Map || network.AvailableToWithdraw(item) <= 0);
             result.Sort((a, b) => a.thingIDNumber.CompareTo(b.thingIDNumber));
             return result;
         }

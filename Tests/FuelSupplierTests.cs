@@ -51,7 +51,7 @@ internal static class FuelSupplierTests
     internal static int Run()
     {
         assertions = 0;
-        AreaAndTargets(); NativeRules(); HalfFullGenerator(); ImmediateSupply(); ReservationsAndRecovery(); OverlapAndOrder(); NetworkAndTicking(); CommitBoundaryExceptions(); MultipleFuelComponents();
+        AreaAndTargets(); ConfigurableRadius(); NativeRules(); HalfFullGenerator(); ImmediateSupply(); ReservationsAndRecovery(); OverlapAndOrder(); NetworkAndTicking(); CommitBoundaryExceptions(); MultipleFuelComponents();
         return assertions;
     }
     private static void MultipleFuelComponents()
@@ -97,6 +97,37 @@ internal static class FuelSupplierTests
         new PlaceWorker_FuelSupplier().DrawGhost(new ThingDef(), new IntVec3(0, 0), new Rot4(), new UnityEngine.Color());
         Equal(20f, GenDraw.Radius, "placement radius ring");
     }
+    private static void ConfigurableRadius()
+    {
+        var settings = MagicStorageMod.Settings;
+        int saved = settings.FuelSupplyRadius;
+        try
+        {
+            var f = new Fixture(); f.Store(30);
+            var nearby = f.Target(4); var distant = f.Target(502);
+            settings.FuelSupplyRadius = 0;
+            Equal(1f, Building_FuelSupplier.SupplyRadius, "minimum radius");
+            f.Supplier.SupplyFuel();
+            f.Supplier.SupplyFuel(true);
+            Equal(0f, nearby.Fuel, "both refill paths respect reduced radius");
+            settings.FuelSupplyRadius = 2;
+            f.Supplier.DrawExtraSelectionOverlays();
+            Equal(2f, GenDraw.Radius, "selection uses configured radius");
+            f.Supplier.SupplyFuel(true);
+            Equal(10f, nearby.Fuel, "immediate refill includes configured boundary");
+            settings.FuelSupplyRadius = 30;
+            new PlaceWorker_FuelSupplier().DrawGhost(new ThingDef(), new IntVec3(0, 0), new Rot4(), new UnityEngine.Color());
+            Equal(30f, GenDraw.Radius, "placement uses configured radius");
+            settings.FuelSupplyRadius = 501;
+            Equal(500f, Building_FuelSupplier.SupplyRadius, "maximum radius");
+            f.Supplier.DrawExtraSelectionOverlays();
+            Equal(30f, GenDraw.Radius, "oversized ring skipped");
+            f.Supplier.SupplyFuel();
+            Equal(10f, distant.Fuel, "automatic delivery beyond rendering limit");
+        }
+        finally { settings.FuelSupplyRadius = saved; }
+    }
+
     private static void NativeRules()
     {
         var f = new Fixture(); f.Store(100); var wrong = new ThingDef(); f.Store(50, wrong);

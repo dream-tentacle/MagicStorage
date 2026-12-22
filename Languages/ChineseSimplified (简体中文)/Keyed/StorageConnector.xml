@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MS_Channel_Select>设置频道</MS_Channel_Select>
+  <MS_Channel_Desc>输入新名称或加入已有频道。频道名区分大小写。连接后整个网络只能有一个存储核心。</MS_Channel_Desc>
+  <MS_Channel_Enter>输入频道名称</MS_Channel_Enter>
+  <MS_Channel_Disconnect>断开频道</MS_Channel_Disconnect>
+  <MS_Channel_Join>加入 {0}（{1} 台）</MS_Channel_Join>
+  <MS_Channel_Offline>频道：未连接</MS_Channel_Offline>
+  <MS_Channel_Status>频道：{0}\n同频道的其他连接器：{1}</MS_Channel_Status>
+</LanguageData>

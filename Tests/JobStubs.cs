@@ -108,6 +108,7 @@ namespace Verse.AI
         public Job GetFinalizerJob(JobCondition condition) => finalizer?.Invoke(condition);
         public virtual bool TryMakePreToilReservations(bool error) => true;
         public virtual string GetReport() => "";
+        protected string ReportStringProcessed(string text) => text;
         public virtual bool? IsSameJobAs(Job other) => null;
         protected abstract IEnumerable<Toil> MakeNewToils();
         public virtual void ExposeData() { }

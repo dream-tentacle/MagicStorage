@@ -20,6 +20,8 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Source\MagicStorage\StoredFilterGuard.cs" />
+    <Compile Include="..\Source\MagicStorage\Crafting\CraftingOrderLoadNotice.cs" />
     <Compile Include="EngineStubs.cs" />
     <Compile Include="ModSettingsStubs.cs" />
     <Compile Include="..\Source\MagicStorage\MagicStorageSettings.cs" />
@@ -80,6 +82,10 @@
     <Compile Include="..\Source\MagicStorage\Storage\StorageShelfRestockFailure.cs" />
     <Compile Include="..\Source\MagicStorage\UI\Alert_StorageShelfRestockFailed.cs" />
     <Compile Include="AlertStubs.cs" />
+    <Compile Include="RatkinRadioStubs.cs" />
+    <Compile Include="RatkinRadioTests.cs" />
+    <Compile Include="..\Source\MagicStorage\Compatibility\RatkinRadioCompatibility.cs" />
+    <Compile Include="ReceiverRemovalTests.cs" />
     <Compile Include="StorageReceiverTests.cs" />
     <Compile Include="..\Source\MagicStorage\Buildings\Building_StorageReceiver.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageReception.cs" />
@@ -92,6 +98,7 @@
     <Compile Include="..\Source\MagicStorage\Storage\StorageRecoveryBatch.cs" />
     <Compile Include="..\Source\MagicStorage\MagicStorageMod.cs" />
     <Compile Include="..\Source\MagicStorage\Networks\StorageNetwork.cs" />
+    <Compile Include="..\Source\MagicStorage\Networks\GameComponent_StorageNetworks.cs" />
     <Compile Include="..\Source\MagicStorage\Networks\MapComponent_StorageNetworks.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageInventory.cs" />
     <Compile Include="..\Source\MagicStorage\Storage\StorageTransfer.cs" />

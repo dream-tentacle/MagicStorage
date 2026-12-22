@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <MS_CosmicSmithing.label>cosmic workbench smithing</MS_CosmicSmithing.label>
-  <MS_CosmicSmithing.verb>smith at a cosmic workbench</MS_CosmicSmithing.verb>
-  <MS_CosmicSmithing.gerund>smithing at</MS_CosmicSmithing.gerund>
+  <MS_CosmicSmithing.verb>use</MS_CosmicSmithing.verb>
+  <MS_CosmicSmithing.gerund>using</MS_CosmicSmithing.gerund>
   <MS_CosmicTailoring.label>cosmic workbench tailoring</MS_CosmicTailoring.label>
-  <MS_CosmicTailoring.verb>tailor at a cosmic workbench</MS_CosmicTailoring.verb>
-  <MS_CosmicTailoring.gerund>tailoring at</MS_CosmicTailoring.gerund>
+  <MS_CosmicTailoring.verb>use</MS_CosmicTailoring.verb>
+  <MS_CosmicTailoring.gerund>using</MS_CosmicTailoring.gerund>
   <MS_CosmicCooking.label>cosmic workbench cooking</MS_CosmicCooking.label>
-  <MS_CosmicCooking.verb>cook at a cosmic workbench</MS_CosmicCooking.verb>
-  <MS_CosmicCooking.gerund>cooking at</MS_CosmicCooking.gerund>
+  <MS_CosmicCooking.verb>use</MS_CosmicCooking.verb>
+  <MS_CosmicCooking.gerund>using</MS_CosmicCooking.gerund>
   <MS_CosmicArt.label>cosmic workbench art</MS_CosmicArt.label>
-  <MS_CosmicArt.verb>sculpt at a cosmic workbench</MS_CosmicArt.verb>
-  <MS_CosmicArt.gerund>sculpting at</MS_CosmicArt.gerund>
+  <MS_CosmicArt.verb>use</MS_CosmicArt.verb>
+  <MS_CosmicArt.gerund>using</MS_CosmicArt.gerund>
   <MS_CosmicCrafting.label>cosmic workbench crafting</MS_CosmicCrafting.label>
-  <MS_CosmicCrafting.verb>craft at a cosmic workbench</MS_CosmicCrafting.verb>
-  <MS_CosmicCrafting.gerund>crafting at</MS_CosmicCrafting.gerund>
+  <MS_CosmicCrafting.verb>use</MS_CosmicCrafting.verb>
+  <MS_CosmicCrafting.gerund>using</MS_CosmicCrafting.gerund>
   <MS_CosmicHauling.label>cosmic workbench burning</MS_CosmicHauling.label>
-  <MS_CosmicHauling.verb>burn at a cosmic workbench</MS_CosmicHauling.verb>
-  <MS_CosmicHauling.gerund>burning at</MS_CosmicHauling.gerund>
+  <MS_CosmicHauling.verb>use</MS_CosmicHauling.verb>
+  <MS_CosmicHauling.gerund>using</MS_CosmicHauling.gerund>
 </LanguageData>
