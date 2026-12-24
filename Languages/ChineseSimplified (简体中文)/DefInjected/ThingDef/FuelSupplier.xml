@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <MS_FuelSupplier.label>燃料供给器</MS_FuelSupplier.label>
-  <MS_FuelSupplier.description>自动为范围内的建筑补充燃料，包括部分使用燃料机制的炮塔。可在模组选项中调整供应半径。\n\n补料不会马上进行，按照原版规则，通常要降低到30%才会补充。炮塔的补充阈值通常为50%。</MS_FuelSupplier.description>
+  <MS_FuelSupplier.description>自动为范围内的建筑补充燃料，包括使用燃料机制的炮塔。默认供应半径为20格，可在模组选项中调整。\n\n普通建筑通常在燃料降至30%时补充，使用燃料机制的炮塔通常为50%。\n\n启用 Combat Extended 后，供给器还会在兼容的炮塔弹量较低时，从网络中自动补充对应弹药。</MS_FuelSupplier.description>
 </LanguageData>

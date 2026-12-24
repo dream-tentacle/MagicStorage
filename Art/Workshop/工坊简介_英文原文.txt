@@ -1,0 +1,89 @@
+[img]https://i.imgur.com/tE28cZ7.gif[/img]
+
+[img]https://i.postimg.cc/dQny0s4j/overview.png[/img]
+(The followings are auto-translated, so if you find something unnatural, please tell me, thanks!)
+[h2]A massive-capacity storage mod with good compatibility, fewer errors, great performance, and minimal research requirements? Does that really exist???[/h2]
+Yes, my friend. Yes, it does. Magic Storage brings your colony's supplies together in a storage network, with dedicated terminals for storing items, crafting, restocking, supplying construction sites, and more.
+
+Basic storage requires no additional research or electricity, and capacity is freely adjustable in the settings.
+
+Item storage follows vanilla hauling logic, avoiding problems where haulers cannot find the destination building.
+
+With very few changes to vanilla logic, compatibility is good. The auto-restocking shelf also works with the vast majority of mods without dedicated patches.
+
+In my tests, the game could still maintain 900 TPS with over one million items stored in the network.
+
+[h2]Storage & Crafting[/h2]
+- Storage Control Core: Manage network inventory and storage filters, manually withdraw items, and schedule production at cosmic workbenches.
+- Storage Unit: Provides network capacity. Each unit has 64 stack slots by default, adjustable from 1 to 10,000 in the settings. Items retain their original stack limits, and stored food does not rot.
+- Storage Receiver: The network's intake point. Items hauled here by colonists are automatically stored in the network.
+- Cosmic Workbench: Handles a wide range of crafting recipes using materials directly from the network. Finished products can be returned to the network or placed on the ground. Supports recipe grouping and group priorities, which affect job order. You can also adjust the default order of new bills in the mod settings, or mark workbenches for deletion to move them to the bottom of the list.
+
+[img]https://i.postimg.cc/brMP3B4v/Buildings-01-EN.png[/img]
+
+[h2]Everyday Supplies[/h2]
+- Auto-Restocking Shelf: Automatically places selected items on the shelf for colonists to collect or for other mods to detect. Supports a filter mode that lets you select multiple items, with an optional "All Different" setting. Also includes a one-click food preset. Any mod that checks for resources on the ground can interact with the storage network through this building. Can also serve as a nutrient paste dispenser hopper.
+- High-Stack Restocking Shelf: A restocking shelf with 10 storage slots. Like the regular shelf, it can also serve as a nutrient paste dispenser hopper.
+- Construction Supply Unit: Delivers construction materials directly from the network to blueprints. Colonists still perform the construction work. The supply range can be adjusted in the mod settings. It can also automatically repair structures, and this feature can be disabled on the building itself.
+- Apparel Adapter: Lets colonists select and collect suitable apparel from the network according to their apparel policies.
+- Material Supplier: Supplies items to the transport container or fuel-powered device directly in front of it. Can be used to load shuttles, drop pods, and similar devices. In continuous supply mode, you can set a target inventory limit for each item to prevent oversupplying the destination container.
+
+[img]https://i.postimg.cc/kMSz50Ss/Buildings-02-EN.png[/img]
+
+[img]https://i.postimg.cc/QxHDS4Ky/image.png[/img]
+
+[h2]Other Buildings[/h2]
+- Production Output Port: Directly supplies materials for all vanilla production bills.
+- Fuel Supplier: Automatically refuels player-owned buildings within a 20-cell radius, including turrets.
+- Caravan Teleporter: Select travel supplies directly from the network. Once confirmed, the selected caravan members and supplies immediately form a caravan on the world map, skipping hauling and gathering.
+- Cosmic Mech Gestator: Each gestator has its own bill list and uses materials directly from the network, with no hauling or electricity required. Supports recipes that use the vanilla gestation process. Research, mechanitor work, bandwidth, gestation time, and toxic wastepacks follow the original rules. Having trouble with a modded mech's special production process? Any mod that checks for resources on the ground can use items supplied by the auto-restocking shelf!
+
+[img]https://i.postimg.cc/rFHqQgSC/Buildings-03-EN.png[/img]
+
+[h2]A Totally Fair Optional Feature: The Cosmic Printer[/h2]
+The Cosmic Printer works somewhat like the printer in UF Light Industries Furniture. It handles production completely automatically, taking over crafting orders assigned at the control core.
+
+[img]https://i.postimg.cc/NM0nmHRL/Cosmic-Printer-EN.png[/img]
+
+[img]https://i.postimg.cc/nVjHPV2Y/compatibility.png[/img]
+- Compatible with all hauling mods, including Pick Up and Haul!
+- Configure the auto-restocking shelf to work with any mod that takes items from the ground!
+- The cosmic workbench supports vanilla and modded recipes that fit its crafting process. Special work mechanics require dedicated compatibility support.
+- Dedicated support for Monolyn's special construction mechanics allows construction to use unreserved materials directly from an active storage network. Its production facilities are also supported.
+- Dedicated integration with the Nivarian supply chain: With the Nivarian race mod enabled, you can build a Nivarian mass driver extractor to connect Magic Storage to the mass driver logistics network.
+- Compatible with Milira Empire trade ships, Tiangong Forge's trade shuttles, and Raven's gift system.
+- Compatible with [FSF] Complex Jobs.
+- Compatible with dd.Logical Floors.
+
+[img]https://i.postimg.cc/tJ7ydjv4/Buildings-Nivarian-Compatibility-EN.png[/img]
+
+[h2]Player Feedback[/h2]
+[img]https://i.postimg.cc/VLM4pRRF/Player-Feedback-EN.png[/img]
+
+Have a suggestion or found a bug? You can now send feedback directly through the Storage Control Core or the mod settings!
+
+[h2]How to Use[/h2]
+- The Storage Control Core now provides in-game tutorial tips to help you understand how to use each building. They have rewards!
+- Use [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829947059]Dream's Equip Manager/url] to better control your weapons and clothes
+
+[img]https://i.postimg.cc/Kzz0sqzv/faq.png[/img]
+Q: Can I add this mod to an existing save?
+A: Yes.
+
+Q: What if I already have too many items when adding this mod mid-game?
+A: Enable Developer Mode, then click the green yak icon (God Mode) near the top-right of the screen. This will add an "Absorb Instantly" button to the Core, allowing it to absorb all items on the map that match its storage filters. This makes transferring items incredibly convenient.
+
+Q: II have some problems.
+[h2]A: Please complete the guide. Please complete the guide. Please complete the guide. [/h2]
+
+[h2]Author[/h2]
+梦境触感
+
+[h2]Credits[/h2]
+Thanks to all the players who participated in the closed beta testing.
+
+Thank you for playing! I hope this mod makes your gaming experience even better.
+
+Special thanks to Hyaukyuu for the divider artwork.
+
+[img]https://i.postimg.cc/yx2cjnJT/Buy-Coffee.png[/img]

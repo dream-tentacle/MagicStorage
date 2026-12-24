@@ -115,6 +115,16 @@ namespace MagicStorage
                 foreach (var unit in pair.Value) unit.Inventory.GetStacks(pair.Key, result);
         }
 
+        // Malformed records without a usable definition cannot be in a normal stock bucket.
+        internal void GetUnindexedItems(List<Thing> result)
+        {
+            if (!current) return;
+            foreach (var unit in units) unit.Inventory.GetUnindexedItems(result);
+        }
+
+        internal bool HasStackReservation(Thing item) =>
+            incoming.IsStackReserved(item) || outgoing.HasClaimOn(item);
+
         internal void VisitStoredStacksMatching(Predicate<ThingDef> filter, Predicate<Thing> visit)
         {
             if (!current) return;

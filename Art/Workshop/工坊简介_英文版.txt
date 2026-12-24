@@ -1,0 +1,121 @@
+[img]https://i.imgur.com/tE28cZ7.gif[/img]
+
+[img]https://i.postimg.cc/dQny0s4j/overview.png[/img]
+(Machine-translated. Please let me know if anything sounds off!)
+[h2]Can you store a million items without lag?[/h2]
+Yes, my friend. Yes, you can. Magic Storage puts your colony's supplies in one network for crafting, restocking, construction and trade.
+
+Basic storage needs no extra research or power. Set the capacity in mod settings.
+
+Pawns haul as usual. Bulk stock stays in the network. Shelves put out just enough for daily use so pawns don't search the whole warehouse for every meal.
+
+In my tests, the game still ran at 900 TPS with over a million items in storage.
+
+[h2]Just want a huge stockpile?[/h2]
+[b]Skip this mod[/b] if you don't mind the cost of searching all that stock. Try Cargo Holds or pair Adaptive Storage - Global Settings with Neat Storage, then raise stack limits with a mod. All those extra buildings in Magic Storage are there to keep your game running fast.
+
+[b]New here? Select the Storage Control Core and finish the tutorial for rewards![/b]
+
+[h2]Storage & Crafting[/h2]
+- Manage stock, filters and orders at the Storage Control Core.
+- Each Storage Unit holds 64 stacks by default, adjustable from 1 to 10,000. Normal stack limits apply. Stored food never rots.
+- Haul items to the Storage Receiver to store them.
+- The Cosmic Workbench crafts from stock. Group orders, set priorities and send products back into storage.
+
+[img]https://i.postimg.cc/brMP3B4v/Buildings-01-EN.png[/img]
+
+[h2]Everyday Supplies[/h2]
+- The Auto-Restocking Shelf uses filters to put out food, medicine and other items for pawns and mods to find. The High-Stack Restocking Shelf holds 10 stacks. Both double as nutrient paste hoppers.
+- The Construction Supply Unit delivers materials to blueprints and repairs buildings. Pawns still handle construction.
+- The Apparel Adapter lets pawns pick clothes from storage according to their apparel policies.
+- The Material Supplier loads shuttles and drop pods in front of it and can maintain target stock levels.
+
+[img]https://i.postimg.cc/kMSz50Ss/Buildings-02-EN.png[/img]
+
+[img]https://i.postimg.cc/QxHDS4Ky/image.png[/img]
+
+[h2]Other Buildings[/h2]
+- The Production Output Port supplies workbenches, surgeries and mech gestation.
+- The Fuel Supplier refuels your nearby buildings and turrets.
+- The Caravan Teleporter forms a caravan on the world map with your chosen pawns and supplies. No hauling or gathering.
+- The Cosmic Mech Gestator uses stored materials for vanilla-style recipes. No hauling or power needed.
+
+[img]https://i.postimg.cc/rFHqQgSC/Buildings-03-EN.png[/img]
+
+[h2]The Cosmic Printer (Optional and Totally Balanced)[/h2]
+It automatically completes crafting orders from the Core. Your pawns can clock out!
+
+[img]https://i.postimg.cc/NM0nmHRL/Cosmic-Printer-EN.png[/img]
+
+[img]https://i.postimg.cc/nVjHPV2Y/compatibility.png[/img]
+[b]Modded workbench can't find ingredients?[/b]
+Connect a [b]Production Output Port[/b]. If a machine only sees items on the ground, try an [b]Auto-Restocking Shelf[/b] or let me know in the comments.
+
+[h2]1. Automatic compatibility[/h2]
+Mods using vanilla hauling, crafting, building, trading, refueling or gestation usually need no patch.
+[list]
+[*][b]Hauling and jobs[/b] - Pick Up and Haul, [FSF] Complex Jobs, Job Splitter.
+[*][b]Trade and crafting[/b] - Milira Imperium trade ships, Holy Washer, both Sunset Technology 3 assembly benches and RIM Enchantment Craft's book recipes.
+[*][b]Stack limits[/b] - Stack XXL and OgreStack.
+[*][b]Gear[/b] - Preserves affixes and respects stacking rules from Infusion 2 - Continued and Itemization Overhaul - Core.
+[/list]
+
+[h2]2. Built-in support[/h2]
+[list]
+[*][b]Production[/b] - Monolyn construction and crafting, Nivarian mass drivers and cryo-forges, The Dead Man's Switch 2 automation, ISEKAI RPG LEVELING refining, repairs and runes.
+[*][b]Trade and gifts[/b] - Raven Race gifts, CeleTech Arsenal shuttles, Ratkin Underground+ radio, Trader ships, GravShip Hover Trade, Dynamic Trade Interface.
+[*][b]Building[/b] - dd.Logical Floors supplies and repairs, QualityBuilder settings, Better Architect Menu material selection, Show Buildable Material Count.
+[*][b]Shelves[/b] - Use as hoppers for Vanilla Furniture Expanded - Factory and Vanilla Nutrient Paste Expanded.
+[*][b]Other[/b] - Vehicle Framework cargo loading, remote access for Dream's Outposts Expanded, orders from RimWiki, a job conflict fix for Mend and Recycle.
+[/list]
+
+[h2]3. Community patches[/h2]
+Thanks to the patch authors!
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3828878448]UF Light Industries[/url] - Supply full-auto holographic printers from an adjacent network.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831812046]ProjectE[/url] - Use stock at the transmutation table and EMC interface.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831730753]RimSkyBlockDLC[/url] - Send materials to the Imperial treasury from networks in beacon range.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837342470]Recycle Skill Based[/url] - Restore recycling yields at the Cosmic Workbench and Printer.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3833687546]True Levels[/url] or [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831587534]IsoRimZ[/url] - Link conduits vertically between floors.
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3774922633]Pick Up And Haul - Shared Storage Access[/url] - Let several pawns haul to one receiver at once.
+[/list]
+
+[b]Optional add-ons[/b]
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847340502]Upgrade Facility[/url] adds upgrades and supplies materials.
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854309170]Magic Storage & Trader Ships[/url] merges menus and lets you pay call fees and compensation with stored silver. Basic trade with landed ships is built in.
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3827003196]Auto Restock[/url] | [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829590477]Workbench Boosters[/url] | [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831812410]Absorb Forbidden Items[/url] | [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857159321]MSX Cross-Region Teleporter[/url]
+
+[img]https://i.postimg.cc/tJ7ydjv4/Buildings-Nivarian-Compatibility-EN.png[/img]
+
+[h2]Player Feedback[/h2]
+[img]https://i.postimg.cc/VLM4pRRF/Player-Feedback-EN.png[/img]
+
+Send suggestions and bug reports through the Core or mod settings.
+
+[h2]How to Use[/h2]
+- Open the Storage guide at the Core.
+- Assign gear from storage with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829947059]Dream's Equip Manager[/url].
+
+[img]https://i.postimg.cc/Kzz0sqzv/faq.png[/img]
+Q: Can I add this mod to an existing save?
+A: Yes.
+
+Q: How do I move my old stockpile?
+A: Check the Core's filters. Enable Development mode, click the green yak for God mode, then select the Core and click "DEV: 吸收全图" (Absorb All). It takes eligible items from the whole map.
+
+Q: I'm stuck. What should I do?
+[h2]A: Please finish the tutorial. Please finish the tutorial. Please finish the tutorial.[/h2]
+
+[h2]Author[/h2]
+梦境触感
+
+I like simple designs. Why rewrite so many vanilla jobs when the network can manage stock and hand pawns what they need through vanilla interfaces? That's how Magic Storage began.
+
+[h2]Credits[/h2]
+Thanks to our closed beta testers for catching bugs.
+
+Thank you for playing. Have fun!
+
+Special thanks to Hyaukyuu for the divider artwork.
+
+[img]https://i.postimg.cc/yx2cjnJT/Buy-Coffee.png[/img]

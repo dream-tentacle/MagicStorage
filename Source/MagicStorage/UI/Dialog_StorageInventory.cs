@@ -20,6 +20,8 @@ namespace MagicStorage
         private readonly QuickSearchWidget search = new QuickSearchWidget();
         private StorageNetwork network;
         private long revision = -1;
+        private readonly List<Thing> invalidStored = new List<Thing>();
+        private readonly HashSet<Thing> groupingFailures = new HashSet<Thing>(new StorageInventory.StackIdentity());
         private List<StorageItemRow> rows = new List<StorageItemRow>();
         private List<StorageInventoryEntry> entries = new List<StorageInventoryEntry>();
         private List<StorageInventoryEntry> visible = new List<StorageInventoryEntry>();
@@ -84,8 +86,10 @@ namespace MagicStorage
             if (core.Spawned) core.Map.GetComponent<MapComponent_StorageNetworks>().EnsureCurrent();
             network = core.Network;
             revision = network?.Revision ?? -1;
+            invalidStored.Clear();
+            groupingFailures.Clear();
             rows = StorageWithdrawal.Snapshot(network, (left, right) =>
-                filters.CanGroup(left, right));
+                filters.CanGroup(left, right), invalidStored, groupingFailures);
             if (preserveSelections)
                 foreach (var row in rows)
                     row.SetRequested(row.Stacks.Sum(item => selectedStacks.TryGetValue(item, out long count) ? count : 0L));
@@ -168,9 +172,20 @@ namespace MagicStorage
             float titleWidth = Math.Max(0f, rect.width - titleX);
             Widgets.Label(new Rect(titleX, 0, titleWidth, 30), "MS_UI_Title".Translate().ToString().Truncate(titleWidth));
             Text.Font = GameFont.Small;
-            Text.Anchor = TextAnchor.UpperLeft;
+            float capacityX = 0f;
+            int issueCount = invalidStored.Count + groupingFailures.Count;
+            if (issueCount > 0)
+            {
+                Text.Anchor = TextAnchor.MiddleCenter;
+                var issues = new Rect(0, 29, Math.Min(200f, rect.width * 0.36f), 27);
+                string caption = "MS_Issues_Open".Translate(issueCount);
+                if (Widgets.ButtonText(issues, "<color=#FFB080>" + caption + "</color>"))
+                    Find.WindowStack.Add(new Dialog_StorageIssues(core, network, invalidStored, groupingFailures,
+                        forbid, OnIssuesHandled));
+                capacityX = issues.xMax + 8f;
+            }
             Text.Anchor = TextAnchor.MiddleRight;
-            Widgets.Label(new Rect(0, 29, rect.width, 27), "MS_UI_Capacity".Translate(network?.UnitCount ?? 0, network?.UsedSlots ?? 0, network?.SlotCapacity ?? 0));
+            Widgets.Label(new Rect(capacityX, 29, rect.width - capacityX, 27), "MS_UI_Capacity".Translate(network?.UnitCount ?? 0, network?.UsedSlots ?? 0, network?.SlotCapacity ?? 0));
             float selectedX = rect.width - 16f - 175f;
             float quantityX = selectedX - QuantityWidth - installColumnWidth;
             Text.Font = GameFont.Tiny;
@@ -186,6 +201,13 @@ namespace MagicStorage
             Text.Anchor = TextAnchor.UpperLeft;
             Text.Font = GameFont.Small;
             Widgets.DrawLineHorizontal(0, 86, rect.width - 16);
+        }
+
+        private void OnIssuesHandled(string result)
+        {
+            if (!core.Spawned || core.Faction != Faction.OfPlayer) return;
+            Refresh(true);
+            feedback = result;
         }
 
         private void DrawList(Rect viewport)

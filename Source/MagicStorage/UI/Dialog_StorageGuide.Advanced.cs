@@ -62,6 +62,21 @@ namespace MagicStorage
             page.Def != null && Current.Game?.GetComponent<GameComponent_StorageGuideNotice>()?.AdvancedLearned(
                 System.Array.IndexOf(GameComponent_StorageGuideNotice.AdvancedDefNames, page.DefName)) == true;
 
+        private void DrawProductionGroup(float width, ref float y)
+        {
+            GUI.DrawTexture(new Rect(10, y + 11, 20, 20),
+                buildingProgress.ProductionComplete ? Widgets.CheckboxOnTex : Widgets.CheckboxOffTex);
+            Label(new Rect(36, y, width - 42, 42), "MS_Guide_ProductionFacilities".Translate(), Accent, TextAnchor.MiddleLeft);
+            y += 46;
+            for (int i = 0; i < AdvancedPages.Length; i++)
+            {
+                var page = AdvancedPages[i];
+                if (!GameComponent_StorageGuideNotice.IsProductionBuilding(page.DefName) || page.Def == null) continue;
+                DrawNavRow(new Rect(16, y, width - 16, 42), i + 7, page.Def.LabelCap, page.Def);
+                y += 46;
+            }
+        }
+
         private void DrawNavRow(Rect row, int page, string title, ThingDef def = null)
         {
             if (selectedPage == page)
@@ -83,6 +98,9 @@ namespace MagicStorage
         private void DrawAdvanced(float width, ref float y)
         {
             var page = SelectedAdvanced;
+            if (GameComponent_StorageGuideNotice.IsProductionBuilding(page.DefName))
+                Paragraph(width, ref y, (buildingProgress.ProductionComplete
+                    ? "MS_Guide_ProductionComplete" : "MS_Guide_ProductionChoice").Translate(), Accent);
             Paragraph(width, ref y, ("MS_Guide_Advanced" + page.Key + "Body").Translate());
             DrawCheck(width, ref y, new CheckLine((AdvancedComplete(page) ? "MS_Guide_Learned" : "MS_Guide_NotLearned").Translate(), AdvancedComplete(page)));
             if (Map == null)

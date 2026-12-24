@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
+  <!-- Generated from Source/MagicStorage/UpdateNotice/UpdateNotices.json. Edit the JSON only. -->
+  <MS_UpdateNotice_1_3_1.label>版本日志</MS_UpdateNotice_1_3_1.label>
+  <MS_UpdateNotice_1_3_1.sections.0.heading>&lt;color=#FF6B6B&gt;bug修复&lt;/color&gt;</MS_UpdateNotice_1_3_1.sections.0.heading>
+  <MS_UpdateNotice_1_3_1.sections.0.entries.0>修复存储中存在数据错误的对象时，远行队窗口为空的问题。</MS_UpdateNotice_1_3_1.sections.0.entries.0>
+  <MS_UpdateNotice_1_3_1.sections.0.entries.1>修复地面与存储单元混合供料时，游戏识别材质错误的问题。</MS_UpdateNotice_1_3_1.sections.0.entries.1>
+  <MS_UpdateNotice_1_3_1.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_3_1.sections.1.heading>
+  <MS_UpdateNotice_1_3_1.sections.1.entries.0>燃料供给器现在可以为 Combat Extended 炮塔补充弹药。</MS_UpdateNotice_1_3_1.sections.1.entries.0>
+  <MS_UpdateNotice_1_3_1.sections.2.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_3_1.sections.2.heading>
+  <MS_UpdateNotice_1_3_1.sections.2.entries.0>在存储网络库存界面新增异常物品检测和清理功能。</MS_UpdateNotice_1_3_1.sections.2.entries.0>
   <MS_UpdateNotice_1_3_0.label>版本日志</MS_UpdateNotice_1_3_0.label>
   <MS_UpdateNotice_1_3_0.sections.0.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_3_0.sections.0.heading>
   <MS_UpdateNotice_1_3_0.sections.0.entries.0>生产输出口默认优先从存储网络取料。选中输出口可查看当前取料优先级，可在Mod选项中修改。</MS_UpdateNotice_1_3_0.sections.0.entries.0>
@@ -73,37 +82,30 @@
   <MS_UpdateNotice_1_2_13.label>版本日志</MS_UpdateNotice_1_2_13.label>
   <MS_UpdateNotice_1_2_13.sections.0.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_2_13.sections.0.heading>
   <MS_UpdateNotice_1_2_13.sections.0.entries.0>作者已更换反馈网站，本次更新调整了游戏内的反馈目标网址。11 月 6 日后提交的反馈可能丢失。</MS_UpdateNotice_1_2_13.sections.0.entries.0>
-
   <MS_UpdateNotice_1_2_12.label>版本日志</MS_UpdateNotice_1_2_12.label>
   <MS_UpdateNotice_1_2_12.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_12.sections.0.heading>
   <MS_UpdateNotice_1_2_12.sections.0.entries.0>现在更不容易被其他模组的报错导致无法形成UI页面</MS_UpdateNotice_1_2_12.sections.0.entries.0>
   <MS_UpdateNotice_1_2_12.sections.0.entries.1>优化其他mod特殊无产物配方的提示</MS_UpdateNotice_1_2_12.sections.0.entries.1>
-
   <MS_UpdateNotice_1_2_11.label>版本日志</MS_UpdateNotice_1_2_11.label>
   <MS_UpdateNotice_1_2_11.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_11.sections.0.heading>
   <MS_UpdateNotice_1_2_11.sections.0.entries.0>现在宇宙机械体培育器会继承原版的机械体培育器组件，以兼容更多模组。这会让它多出一个电力开关按钮，没有实际作用。</MS_UpdateNotice_1_2_11.sections.0.entries.0>
-
   <MS_UpdateNotice_1_2_10.label>版本日志</MS_UpdateNotice_1_2_10.label>
   <MS_UpdateNotice_1_2_10.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_10.sections.0.heading>
   <MS_UpdateNotice_1_2_10.sections.0.entries.0>优化渲染流程，难以渲染的物品现在会绘制图标而非实时渲染</MS_UpdateNotice_1_2_10.sections.0.entries.0>
   <MS_UpdateNotice_1_2_10.sections.1.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_2_10.sections.1.heading>
   <MS_UpdateNotice_1_2_10.sections.1.entries.0>现在生产输出口也可以支持手术和机械体培育！（注意，其他用途暂不考虑一项项专门接入，请使用自动补货架）</MS_UpdateNotice_1_2_10.sections.1.entries.0>
   <MS_UpdateNotice_1_2_10.sections.1.entries.1>现在生产输出口和存储接收器也会有动画效果提示。</MS_UpdateNotice_1_2_10.sections.1.entries.1>
-
   <MS_UpdateNotice_1_2_9.label>版本日志</MS_UpdateNotice_1_2_9.label>
   <MS_UpdateNotice_1_2_9.sections.0.heading>&lt;color=#FF6B6B&gt;bug修复&lt;/color&gt;</MS_UpdateNotice_1_2_9.sections.0.heading>
   <MS_UpdateNotice_1_2_9.sections.0.entries.0>修复1.2.7引入的错误渲染，优化渲染逻辑</MS_UpdateNotice_1_2_9.sections.0.entries.0>
-
   <MS_UpdateNotice_1_2_8.label>版本日志</MS_UpdateNotice_1_2_8.label>
   <MS_UpdateNotice_1_2_8.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_8.sections.0.heading>
   <MS_UpdateNotice_1_2_8.sections.0.entries.0>生产输出口此前与失能机关2的自动生产设施兼容，但在消耗材料时失败，导致无消耗开始生产，现在已修复</MS_UpdateNotice_1_2_8.sections.0.entries.0>
-
   <MS_UpdateNotice_1_2_7.label>版本日志</MS_UpdateNotice_1_2_7.label>
   <MS_UpdateNotice_1_2_7.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_7.sections.0.heading>
   <MS_UpdateNotice_1_2_7.sections.0.entries.0>优化货架绘制规则，让容易出错的对象直接使用占位贴图</MS_UpdateNotice_1_2_7.sections.0.entries.0>
   <MS_UpdateNotice_1_2_7.sections.0.entries.1>添加拆除存储线按钮</MS_UpdateNotice_1_2_7.sections.0.entries.1>
   <MS_UpdateNotice_1_2_7.sections.0.entries.2>优化燃料补给器补给规则</MS_UpdateNotice_1_2_7.sections.0.entries.2>
-
   <MS_UpdateNotice_1_2_6.label>版本日志</MS_UpdateNotice_1_2_6.label>
   <MS_UpdateNotice_1_2_6.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_6.sections.0.heading>
   <MS_UpdateNotice_1_2_6.sections.0.entries.0>优化建筑的描述文本</MS_UpdateNotice_1_2_6.sections.0.entries.0>
@@ -111,20 +113,16 @@
   <MS_UpdateNotice_1_2_6.sections.0.entries.2>现在【制作清单】页面可以直接搜索配方和工作台</MS_UpdateNotice_1_2_6.sections.0.entries.2>
   <MS_UpdateNotice_1_2_6.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_6.sections.1.heading>
   <MS_UpdateNotice_1_2_6.sections.1.entries.0>优化涅瓦莲的建筑维持生产时检测到存储内物品（注：此mod已经兼容多次，以后不会再进行优化）</MS_UpdateNotice_1_2_6.sections.1.entries.0>
-
   <MS_UpdateNotice_1_2_5.label>版本日志</MS_UpdateNotice_1_2_5.label>
   <MS_UpdateNotice_1_2_5.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_5.sections.0.heading>
   <MS_UpdateNotice_1_2_5.sections.0.entries.0>优化dd.logicalfloors的货架选择问题</MS_UpdateNotice_1_2_5.sections.0.entries.0>
   <MS_UpdateNotice_1_2_5.sections.1.heading>&lt;color=#FF6B6B&gt;bug修复&lt;/color&gt;</MS_UpdateNotice_1_2_5.sections.1.heading>
   <MS_UpdateNotice_1_2_5.sections.1.entries.0>进行物品合并判断报错时的防御性修复</MS_UpdateNotice_1_2_5.sections.1.entries.0>
-
-
   <MS_UpdateNotice_1_2_4.label>版本日志</MS_UpdateNotice_1_2_4.label>
   <MS_UpdateNotice_1_2_4.sections.0.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_2_4.sections.0.heading>
   <MS_UpdateNotice_1_2_4.sections.0.entries.0>现在可以指定制作任务仅由某个工作台加工。工作台可以改名，方便选择。</MS_UpdateNotice_1_2_4.sections.0.entries.0>
   <MS_UpdateNotice_1_2_4.sections.0.entries.1>在设置里可以开启“工作台默认控制位置”，让从工作台添加的配方自动选择仅由该工作台加工。此选项默认关闭。</MS_UpdateNotice_1_2_4.sections.0.entries.1>
   <MS_UpdateNotice_1_2_4.sections.0.entries.2>配方列表上方可以过滤不能在本工作台加工的任务，包括仅打印机任务。</MS_UpdateNotice_1_2_4.sections.0.entries.2>
-
   <MS_UpdateNotice_1_2_3.label>版本日志</MS_UpdateNotice_1_2_3.label>
   <MS_UpdateNotice_1_2_3.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_3.sections.0.heading>
   <MS_UpdateNotice_1_2_3.sections.0.entries.0>打印机可以选择仅加工已被选为“仅打印机”的任务。</MS_UpdateNotice_1_2_3.sections.0.entries.0>
@@ -145,8 +143,8 @@
   <MS_UpdateNotice_1_2_0.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_2_0.sections.0.heading>
   <MS_UpdateNotice_1_2_0.sections.0.entries.0>与贸易飞船兼容。现在可以右键落地贸易飞船，通过魔法存储与它交易。</MS_UpdateNotice_1_2_0.sections.0.entries.0>
   <MS_UpdateNotice_1_2_0.sections.1.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_2_0.sections.1.heading>
-  <MS_UpdateNotice_1_2_0.sections.1.entries.1>增大了建筑的血量，调整通行减速。</MS_UpdateNotice_1_2_0.sections.1.entries.1>
   <MS_UpdateNotice_1_2_0.sections.1.entries.0>现在完成教程可以领取奖励。哦，我对上帝发誓，如果你还不打算做完教程的话，我要用隔壁马修叔叔的靴子狠狠地踢你的屁股！</MS_UpdateNotice_1_2_0.sections.1.entries.0>
+  <MS_UpdateNotice_1_2_0.sections.1.entries.1>增大了建筑的血量，调整通行减速。</MS_UpdateNotice_1_2_0.sections.1.entries.1>
   <MS_UpdateNotice_1_2_0.sections.2.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_2_0.sections.2.heading>
   <MS_UpdateNotice_1_2_0.sections.2.entries.0>新增生产输出口，能让当前存储网络中的物资直接供给工作台进行生产。仅限生产任务。</MS_UpdateNotice_1_2_0.sections.2.entries.0>
   <MS_UpdateNotice_1_1_7.label>版本日志</MS_UpdateNotice_1_1_7.label>
@@ -202,11 +200,11 @@
   <MS_UpdateNotice_1_1_1.sections.2.entries.0>研究完基础魔法存储后，弹出魔法存储交易须知</MS_UpdateNotice_1_1_1.sections.2.entries.0>
   <MS_UpdateNotice_1_1_1.sections.2.entries.1>将魔法存储交易选项排在最前</MS_UpdateNotice_1_1_1.sections.2.entries.1>
   <MS_UpdateNotice_1_1_1.sections.2.entries.2>新增教学提示</MS_UpdateNotice_1_1_1.sections.2.entries.2>
-  <MS_UpdateNotice_1_1_1.sections.3.heading>&lt;color=#BB88FF&gt;新增内容&lt;/color&gt;</MS_UpdateNotice_1_1_1.sections.3.heading>
+  <MS_UpdateNotice_1_1_1.sections.3.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_1_1.sections.3.heading>
   <MS_UpdateNotice_1_1_1.sections.3.entries.0>补货架筛选模式的配置页面可以开启互不相同选项</MS_UpdateNotice_1_1_1.sections.3.entries.0>
   <MS_UpdateNotice_1_1_1.sections.3.entries.1>持续供给模式新增各物品的目标库存上限，避免向目标容器过量输送物资</MS_UpdateNotice_1_1_1.sections.3.entries.1>
   <MS_UpdateNotice_1_1_0.label>版本日志</MS_UpdateNotice_1_1_0.label>
-  <MS_UpdateNotice_1_1_0.sections.0.heading>&lt;color=#BB88FF&gt;新增内容&lt;/color&gt;</MS_UpdateNotice_1_1_0.sections.0.heading>
+  <MS_UpdateNotice_1_1_0.sections.0.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_1_0.sections.0.heading>
   <MS_UpdateNotice_1_1_0.sections.0.entries.0>现在可以在核心或者mod选项中反馈意见和bug</MS_UpdateNotice_1_1_0.sections.0.entries.0>
   <MS_UpdateNotice_1_1_0.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_1_0.sections.1.heading>
   <MS_UpdateNotice_1_1_0.sections.1.entries.0>允许技能范围无限制</MS_UpdateNotice_1_1_0.sections.1.entries.0>
@@ -233,13 +231,13 @@
   <MS_UpdateNotice_1_0_9.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_0_9.sections.0.heading>
   <MS_UpdateNotice_1_0_9.sections.0.entries.0>现在两种补货架都可以承担营养膏机的料斗的功能</MS_UpdateNotice_1_0_9.sections.0.entries.0>
   <MS_UpdateNotice_1_0_8.label>版本日志</MS_UpdateNotice_1_0_8.label>
-  <MS_UpdateNotice_1_0_8.sections.0.heading>&lt;color=#BB88FF&gt;新增内容&lt;/color&gt;</MS_UpdateNotice_1_0_8.sections.0.heading>
+  <MS_UpdateNotice_1_0_8.sections.0.heading>&lt;color=#BB88FF&gt;内容更新&lt;/color&gt;</MS_UpdateNotice_1_0_8.sections.0.heading>
   <MS_UpdateNotice_1_0_8.sections.0.entries.0>新增高堆叠补货架，容量10格</MS_UpdateNotice_1_0_8.sections.0.entries.0>
   <MS_UpdateNotice_1_0_8.sections.1.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_0_8.sections.1.heading>
   <MS_UpdateNotice_1_0_8.sections.1.entries.0>兼容渡鸦赠礼系统</MS_UpdateNotice_1_0_8.sections.1.entries.0>
   <MS_UpdateNotice_1_0_8.sections.1.entries.1>兼容墨诺灵的生产设施</MS_UpdateNotice_1_0_8.sections.1.entries.1>
   <MS_UpdateNotice_1_0_7.label>版本日志</MS_UpdateNotice_1_0_7.label>
-  <MS_UpdateNotice_1_0_7.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性优化&lt;/color&gt;</MS_UpdateNotice_1_0_7.sections.0.heading>
+  <MS_UpdateNotice_1_0_7.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_0_7.sections.0.heading>
   <MS_UpdateNotice_1_0_7.sections.0.entries.0>新增交易页面的公开入口，方便第三方调用</MS_UpdateNotice_1_0_7.sections.0.entries.0>
   <MS_UpdateNotice_1_0_7.sections.1.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_0_7.sections.1.heading>
   <MS_UpdateNotice_1_0_7.sections.1.entries.0>宇宙工作台允许删除工作台，会将其排在最后。</MS_UpdateNotice_1_0_7.sections.1.entries.0>
@@ -250,7 +248,7 @@
   <MS_UpdateNotice_1_0_5.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_0_5.sections.0.heading>
   <MS_UpdateNotice_1_0_5.sections.0.entries.0>自动补货架添加筛选模式，可以选择多种物品，补货架会自动选择可放置的物品</MS_UpdateNotice_1_0_5.sections.0.entries.0>
   <MS_UpdateNotice_1_0_4.label>版本日志</MS_UpdateNotice_1_0_4.label>
-  <MS_UpdateNotice_1_0_4.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性优化&lt;/color&gt;</MS_UpdateNotice_1_0_4.sections.0.heading>
+  <MS_UpdateNotice_1_0_4.sections.0.heading>&lt;color=#6FA8FF&gt;兼容性&lt;/color&gt;</MS_UpdateNotice_1_0_4.sections.0.heading>
   <MS_UpdateNotice_1_0_4.sections.0.entries.0>兼容[FSF] Complex Jobs</MS_UpdateNotice_1_0_4.sections.0.entries.0>
   <MS_UpdateNotice_1_0_3.label>版本日志</MS_UpdateNotice_1_0_3.label>
   <MS_UpdateNotice_1_0_3.sections.0.heading>&lt;color=#78D06B&gt;体验优化&lt;/color&gt;</MS_UpdateNotice_1_0_3.sections.0.heading>

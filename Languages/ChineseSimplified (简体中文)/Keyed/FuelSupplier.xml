@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <MS_FuelSupply_Use>自动为半径{0}格内己方建筑补料，遵循原版补料阈值及自动补充开关。</MS_FuelSupply_Use>
+  <MS_FuelSupply_Use>按补给条件为半径{0}格内的己方建筑补充燃料或弹药。</MS_FuelSupply_Use>
   <MS_FuelSupply_Immediate>立即补充</MS_FuelSupply_Immediate>
-  <MS_FuelSupply_ImmediateDesc>立即从网络为半径{0}格内开启自动补料的己方建筑补充燃料。</MS_FuelSupply_ImmediateDesc>
+  <MS_FuelSupply_ImmediateDesc>立即从网络为半径{0}格内开启自动补料的己方建筑补充燃料，并为兼容的 CE 炮塔补弹。忽略燃料和弹量阈值，其他补给条件仍然生效。</MS_FuelSupply_ImmediateDesc>
 </LanguageData>

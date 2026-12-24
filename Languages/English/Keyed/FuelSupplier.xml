@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
-  <MS_FuelSupply_Use>Supplies fuel to friendly buildings within {0} cells, following their normal refueling threshold and automatic refueling toggle.</MS_FuelSupply_Use>
+  <MS_FuelSupply_Use>Automatically supplies fuel or ammunition to eligible friendly buildings within {0} cells.</MS_FuelSupply_Use>
   <MS_FuelSupply_Immediate>Supply now</MS_FuelSupply_Immediate>
-  <MS_FuelSupply_ImmediateDesc>Immediately refuel friendly buildings within {0} cells from the network. Requires automatic refueling to be enabled.</MS_FuelSupply_ImmediateDesc>
+  <MS_FuelSupply_ImmediateDesc>Use network stock to refuel friendly buildings with automatic refueling enabled and reload compatible CE turrets within {0} cells. This skips the fuel and ammo thresholds. Other conditions still apply.</MS_FuelSupply_ImmediateDesc>
 </LanguageData>

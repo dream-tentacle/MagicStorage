@@ -20,6 +20,37 @@
   <MS_UI_OpenDesc>查看相连存储单元内的所有物品，选择数量后取出到核心周围。</MS_UI_OpenDesc>
   <MS_UI_Title>存储网络库存</MS_UI_Title>
   <MS_UI_Capacity>存储单元：{0}    已用槽位：{1} / {2}</MS_UI_Capacity>
+  <MS_Issues_Open>异常物品（{0}）</MS_Issues_Open>
+  <MS_Issues_Title>异常物品</MS_Issues_Title>
+  <MS_Issues_Hint>清理会从当前存储网络中永久移除所选物品，可能造成数据丢失。建议先备份存档。</MS_Issues_Hint>
+  <MS_Issues_EmptyCorpse>内部角色已丢失</MS_Issues_EmptyCorpse>
+  <MS_Issues_InvalidCorpse>角色数据不完整</MS_Issues_InvalidCorpse>
+  <MS_Issues_EmptyPackage>包裹内部物品已丢失</MS_Issues_EmptyPackage>
+  <MS_Issues_InvalidPackage>打包物品内容异常</MS_Issues_InvalidPackage>
+  <MS_Issues_InvalidItem>物品数据异常</MS_Issues_InvalidItem>
+  <MS_Issues_Grouping>分组比较失败，仅可取出</MS_Issues_Grouping>
+  <MS_Issues_Unavailable>暂不可操作</MS_Issues_Unavailable>
+  <MS_Issues_Duplicate>同一存储单元内物品编号重复</MS_Issues_Duplicate>
+  <MS_Issues_Reserved>已预留</MS_Issues_Reserved>
+  <MS_Issues_Changed>物品或网络状态已改变</MS_Issues_Changed>
+  <MS_Issues_Location>{0} · 存储单元 #{1} · ({2}, {3})</MS_Issues_Location>
+  <MS_Issues_SelectAll>全选</MS_Issues_SelectAll>
+  <MS_Issues_ClearSelection>取消全选</MS_Issues_ClearSelection>
+  <MS_Issues_Withdraw>直接取出（{0}）</MS_Issues_Withdraw>
+  <MS_Issues_WithdrawTip>将所选物品整堆取出，放在核心附近。无法安全放置的物品会留在库存中。</MS_Issues_WithdrawTip>
+  <MS_Issues_Remove>清理所选（{0}）</MS_Issues_Remove>
+  <MS_Issues_Confirm>确定从存储中永久清除选中的 {0} 个物品堆（共 {1} 件）吗？</MS_Issues_Confirm>
+  <MS_Issues_RiskEmpty>空壳（尸体或打包物品）：{0} 堆</MS_Issues_RiskEmpty>
+  <MS_Issues_RiskPawn>仍含角色数据的尸体：{0} 堆</MS_Issues_RiskPawn>
+  <MS_Issues_RiskPackage>仍含物品的包裹：{0} 堆</MS_Issues_RiskPackage>
+  <MS_Issues_RiskUnknown>其他异常或无法读取：{0} 堆</MS_Issues_RiskUnknown>
+  <MS_Issues_RiskWarning>清理可能导致角色或建筑数据丢失。此操作无法撤销，建议先备份存档。</MS_Issues_RiskWarning>
+  <MS_Issues_Result>已清理 {0} 堆异常物品，跳过 {1} 堆。</MS_Issues_Result>
+  <MS_Issues_WithdrawResult>已取出 {0} 堆，跳过 {1} 堆。</MS_Issues_WithdrawResult>
+  <MS_Issues_KeepCorpse>{0} 堆尸体缺少角色或角色数据不完整，无法放置，已保留在库存中。</MS_Issues_KeepCorpse>
+  <MS_Issues_KeepInvalid>{0} 堆物品数据异常，无法安全放置，已保留在库存中。</MS_Issues_KeepInvalid>
+  <MS_Issues_KeepNoSpace>{0} 堆物品无法放在核心附近，已保留在库存中。请腾出空间后重试。</MS_Issues_KeepNoSpace>
+  <MS_Issues_KeepChanged>{0} 堆物品状态已改变或已被预留，未作处理。</MS_Issues_KeepChanged>
   <MS_UI_Search>搜索</MS_UI_Search>
   <MS_UI_AllCategories>所有类别</MS_UI_AllCategories>
   <MS_UI_Sort0>排序：名称</MS_UI_Sort0>

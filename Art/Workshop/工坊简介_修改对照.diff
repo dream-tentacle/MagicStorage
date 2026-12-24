@@ -1,0 +1,306 @@
+diff --git a/Art/Workshop/工坊简介_原文.txt b/Art/Workshop/工坊简介_精简版.txt
+index 96a345a..71fb94a 100644
+--- a/Art/Workshop/工坊简介_原文.txt
++++ b/Art/Workshop/工坊简介_精简版.txt
+@@ -2,31 +2,28 @@
+ 
+ [img]https://i.postimg.cc/sfLNbr7Y/zong-lan.png[/img]
+-[h2]真的有兼容性好、报错少、性能好、还不需要很多科技的超高量存储mod吗？？？[/h2]
+-有的，兄弟有的。魔法存储将殖民地的物资集中到存储网络中，通过不同终端完成入库、制作、补货、建造供料等操作。
++[h2]有没有存上百万件物品也不卡的仓储模组？[/h2]
++有的，兄弟有的。魔法存储把全殖民地的物资集中到一个网络里，制作、补货、建造和交易都能直接用。
+ 
+ 基础仓储无需额外科研和电力，容量可在设置里自由调整。
+ 
+-存入逻辑也专门走原版逻辑，完全不改原版搬运方式，而不是伪装成原版逻辑。
++小人照常搬运。大宗物资留在网络里，补货架只摆出日常用量，省得小人每次找东西都翻遍整个仓库。
+ 
+-由于对原版逻辑修改非常少，所以兼容性不错。通过补货架机制，还能自动兼容绝大多数mod。对于部分特殊机制的模组，已经适配了很多，可查看更新日志检查。
++在我的测试中，网络存了超过100万件物品，游戏仍能跑满900 TPS。
+ 
+-在我的测试中，网络储存超过100万件物品时，游戏仍可跑满默认最高900 TPS。
+-
+-[h2]强调：如果你只是想找一个容量很大的存储区域，这个mod不是你应该使用的。你应该使用Cargo Holds 或 (Adaptive Storage - Global Settings + Neat Storage) + 修改堆叠上限模组，然后不要管为此带来的性能损失——比如每次殖民者想找东西的时候就遍历这里面的全部物品。如果你不在意性能损失，请不要使用本mod。本模组功能和建筑之所以如此复杂，就是为了拯救你的性能。[/h2]
++[b]第一次玩？选中存储控制核心，做完新手教程。还有奖励！[/b]
+ 
+ [h2]存储与制作[/h2]
+-- 存储控制核心：统一管理网络库存与存储筛选，手动提取物品，并安排宇宙工作台的生产。
+-- 存储单元：提供网络容量，默认每个单元拥有64个堆叠槽位，可在设置中调整为1—10000。遵循物品原有的堆叠规则，存入的食物不会腐烂。
+-- 存储接收器：网络的入库入口，殖民者将物品搬到此处后自动存入网络。
+-- 宇宙工作台：集中执行多种制作配方，直接使用网络材料，成品可存回网络或放在地上。支持配方分组与组别优先级，组别会影响工作顺序；可在mod设置中调整新任务的默认顺序，也可以将工作台标记为删除并排到列表末尾。
++- 存储控制核心管理库存、筛选和制作订单。
++- 每个存储单元默认有64个堆叠槽，可调为1到10000个。物品沿用原堆叠规则，食物不会腐烂。
++- 小人把物品搬到存储接收器即可入库。
++- 宇宙工作台直接用库存制作，可按分组安排优先级，成品可自动入库。
+ 
+ [img]https://i.postimg.cc/Y9Rqf8p2/jian-zhu-jie-shao-01.png[/img]
+ 
+ [h2]日常供给[/h2]
+-- 自动补货架：自动摆出指定物品，供殖民者日常领取，或供其他mod检测。支持筛选模式，可同时选择多种物品，并在配置页面开启“互不相同”选项；还提供一键食物功能。任何检测地面资源的mod都可以通过这个建筑兼容。
+-- 高堆叠补货架：拥有10格容量的补货架，与普通补货架一样，可以作为营养膏机的料斗。
+-- 建筑供给单元：将网络中的建造材料直接送到蓝图上，施工仍由殖民者完成。供给范围可以在设置中调整，还可以自动维修设施，并在建筑上关闭维修功能。
+-- 衣物适配器：让殖民者按照衣物政策，从网络中挑选并领取合适的衣物。
+-- 物资补给器：向正前方的运输容器或燃料设备提供物资，可用于穿梭机、空投舱等设备的装载。持续供给模式下可以为每种物品设置目标库存上限，避免过量输送。
++- 自动补货架按筛选条件摆出食物、药品等，供小人取用或其他模组检测。高堆叠版能放10堆，两种都能当营养膏机的料斗。
++- 建筑供给单元自动给蓝图送材料，也能维修设施。施工仍由小人完成。
++- 衣物适配器让小人按衣物政策从库存挑选衣服。
++- 物资补给器给前方的穿梭机、空投舱等装货，也能按目标数量持续补给。
+ 
+ [img]https://i.postimg.cc/5tkTH1n1/jian-zhu-jie-shao-02.png[/img]
+@@ -35,180 +32,51 @@
+ 
+ [h2]其他建筑[/h2]
+-- 生产输出口：可以直接供应所有原版生产任务的物资。
+-- 燃料供给器：自动向半径20格内的己方燃料建筑补充燃料，包括炮塔。
+-- 远行队传送器：直接从网络选择旅途物资，确认后人员与物资立即在大地图上形成远行队，省去搬运和集合。
+-- 宇宙机械体培育器：每台拥有独立的任务清单，直接使用网络材料，无需搬运或电力。支持采用原版培育流程的配方，研究、机械师操作、带宽、培育周期及有毒垃圾遵循原有规则。特殊机械体mod不兼容怎么办？任何有关检测地面资源的mod都可以通过自动补货架兼容！
++- 生产输出口为普通工作台、手术和机械体培育供料。
++- 燃料供给器自动给范围内的己方建筑和炮塔补充燃料。
++- 远行队传送器让人和物资直接在大地图上组成远行队，省去搬运和集合。
++- 宇宙机械体培育器直接用库存，无需搬运或电力，支持采用原版培育流程的配方。
+ 
+ [img]https://i.postimg.cc/zBkJ7rjc/jian-zhu-jie-shao-03.png[/img]
+ 
+-[h2]非常正义的可选项：宇宙打印机[/h2]
+-宇宙打印机有点类似联合轻工家具中的打印机，它可以完全自动生产，直接接管在核心分配的工作。
++[h2]宇宙打印机，非常正义的可选项[/h2]
++宇宙打印机能自动完成核心分配的制作订单。小人可以下班了！
+ 
+ [img]https://i.postimg.cc/SQnSpX3v/yu-zhou-da-yin-ji-jie-shao-v1.png[/img]
+ 
+ [img]https://i.postimg.cc/y6Gb2HcX/jian-rong-xing.png[/img]
+-魔法存储无需为每一个模组单独制作兼容补丁。绝大多数采用原版搬运、生产、建造、交易、燃料和机械体培育机制的模组都能自动获得支持。即使其他模组无法直接读取存储网络，只要它能够检测地图上的物品，通常也可以通过自动补货架实现兼容。
+-[b]没有专门的兼容补丁，不代表不兼容！[/b]
++[b]其他模组的工作台找不到材料？[/b]
++先把[b]生产输出口[/b]接入网络。遇到只认地面物品的设备，就用[b]自动补货架[/b]把需要的东西摆出来。
+ 
+-魔法存储在设计时就考虑了其他模组的兼容性，许多模组无需单独适配即可使用。
+-[h2]一、已通过通用机制兼容的模组[/h2]
+-[h3]部分典型实例[/h3]
++[h2]一、通用兼容[/h2]
++沿用原版搬运、生产、建造、交易、加油和培育流程的模组通常无需补丁。
+ [list]
+-[*][b]Pick Up and Haul[/b] - 沿用原版搬运体系。
+-[*][b][FSF] Complex Jobs[/b] - 自动识别拆分后的生产工作类型。
+-[*][b]Job Splitter[/b] - 自动识别新增的生产工作类型。
+-[*][b]米莉拉帝国商船[/b] - 通用轨道商船交易机制。
+-[*][b]Holy Washer[/b] - 特殊制作配方兼容优化。
+-[*][b]Stack XXL[/b] - 自动遵循修改后的物品堆叠上限。
+-[*][b]OgreStack[/b] - 自动遵循修改后的物品堆叠上限。
+-[*][b]残阳科技3 Sunset Technology 3[/b] - 普通装配平台和精密装配平台可以使用生产输出口供料。
+-[*][b]RIM Enchantment Craft[/b] - 支持符合标准生产流程的附魔书制作配方。
+-[*][b]Infusion 2 - Continued[/b] - 遵循装备自身的词条堆叠限制。
+-[*][b]Itemization Overhaul - Core[/b] - 遵循装备堆叠限制，支持标准生产流程。
+-[*][b]Random Affix Gear 随机词条装备[/b] - 保存真实装备对象及其附加属性。
++[*][b]搬运与分工[/b]　Pick Up and Haul、[FSF] Complex Jobs、Job Splitter。
++[*][b]贸易与制作[/b]　米莉拉帝国商船、Holy Washer、残阳科技3的两种装配平台、RIM Enchantment Craft 的附魔书配方。
++[*][b]堆叠上限[/b]　Stack XXL、OgreStack。
++[*][b]装备[/b]　合堆时遵循 Infusion 2 - Continued 和 Itemization Overhaul - Core 的限制，存取时保留 Random Affix Gear 的装备词条。
+ [/list]
+ 
+-[h3]通用兼容机制[/h3]
+-
+-[table]
+-[tr]
+-[th]模组类型[/th]
+-[th]兼容方式[/th]
+-[/tr]
+-[tr]
+-[td]搬运优化类[/td]
+-[td]存储接收器沿用原版搬运体系[/td]
+-[/tr]
+-[tr]
+-[td]新增武器、服装、食物、药品、材料[/td]
+-[td]自动识别物品定义[/td]
+-[/tr]
+-[tr]
+-[td]新增普通工作台[/td]
+-[td]生产输出口直接供料[/td]
+-[/tr]
+-[tr]
+-[td]新增普通生产配方[/td]
+-[td]宇宙工作台自动收录[/td]
+-[/tr]
+-[tr]
+-[td]新增义体、手术、医疗配方[/td]
+-[td]生产输出口供应药品和植入物[/td]
+-[/tr]
+-[tr]
+-[td]新增机械体[/td]
+-[td]宇宙机械体培育器自动收录符合原版培育流程的配方[/td]
+-[/tr]
+-[tr]
+-[td]新增燃料建筑、发电机、炮塔[/td]
+-[td]燃料供给器自动识别标准燃料组件[/td]
+-[/tr]
+-[tr]
+-[td]新增建筑和建筑材料[/td]
+-[td]建筑供给单元自动供料、维修[/td]
+-[/tr]
+-[tr]
+-[td]新增服装[/td]
+-[td]衣物适配器根据衣物政策自动选择[/td]
+-[/tr]
+-[tr]
+-[td]新增普通贸易商队、轨道商船[/td]
+-[td]通用贸易接口[/td]
+-[/tr]
+-[tr]
+-[td]新增运输容器、穿梭机[/td]
+-[td]物资补给器及通用容器供给[/td]
+-[/tr]
+-[tr]
+-[td]修改工作分工[/td]
+-[td]动态识别和注册生产工作类型[/td]
+-[/tr]
+-[tr]
+-[td]修改物品堆叠[/td]
+-[td]遵循实际堆叠上限和合堆规则[/td]
+-[/tr]
+-[tr]
+-[td]检测地图地面物品的模组[/td]
+-[td]自动补货架[/td]
+-[/tr]
+-[/table]
+-
+-[i]通用兼容适用于遵循相应原版机制的功能。完全自行实现生产、交易或物品消耗逻辑的模组可能需要额外适配。[/i]
+-
+-[hr][/hr]
+-[h2]二、已内置专门兼容的模组[/h2]
+-
+-以下模组均已进行专门适配，无需额外下载兼容补丁。
+-
+-[h3]种族、阵营与大型内容模组[/h3]
++[h2]二、本体已适配，无需另装补丁[/h2]
+ [list]
+-[*][b]墨诺灵 Monolyn Race[/b] - 特殊建造机制、生产设施供料。
+-[*][b]涅瓦莲 Nivarian Race[/b] - 质量驱动器物流网络、龙霜锻炉、维持生产数量检测、科技调整。
+-[*][b]渡鸦 Raven Race[/b] - 赠礼系统。
+-[*][b]天工铸造 CeleTech Arsenal[/b] - 贸易穿梭机交易。
+-[*][b]失能机关2 The Dead Man's Switch 2[/b] - 自动生产设施供料。
+-[*][b]Ratkin Underground+[/b] - 地下鼠族电台交易。
+-[*][b]ISEKAI RPG LEVELING[/b] - 精炼锻造炉、装备修复、符文镶嵌与移除。
++[*][b]种族与生产[/b]　墨诺灵的建造和生产、涅瓦莲的质量驱动器和龙霜锻炉、失能机关2的自动生产、ISEKAI RPG LEVELING 的精炼、维修和符文。
++[*][b]贸易与赠礼[/b]　渡鸦赠礼、天工铸造贸易穿梭机、Ratkin Underground+ 电台、Trader ships 落地商船、GravShip Hover Trade 悬浮交易、Dynamic Trade Interface。
++[*][b]建造与菜单[/b]　dd.Logical Floors 多楼层供料和维修、QualityBuilder 品质设置、Better Architect Menu 选材、Show Buildable Material Count 库存统计。
++[*][b]补货架[/b]　可作 Vanilla Furniture Expanded - Factory 的进料口和 Vanilla Nutrient Paste Expanded 的研磨机料斗。
++[*][b]其他联动[/b]　Vehicle Framework 载具装货、Dream 的据点拓展远程存取、RimWiki 百科下单、Mend and Recycle 特殊任务冲突修复。
+ [/list]
+ 
+-[h3]建造、生产与物流[/h3]
++[h2]三、需要社区补丁的功能[/h2]
++点击名称前往工坊，按需订阅。感谢各位补丁作者！
+ [list]
+-[*][b]Vehicle Framework 载具框架[/b] - 物资补给器直接向载具装货。
+-[*][b]dd.Logical Floors[/b] - 多楼层建造供料、维修、货架及物品选择。
+-[*][b]QualityBuilder 精益求精[/b] - 建造供料时保留品质要求和重建设置。
+-[*][b]Better Architect Menu[/b] - 自定义建造菜单识别存储材料。
+-[*][b]Show Buildable Material Count[/b] - 建造菜单材料数量包含存储库存。
+-[*][b]Vanilla Furniture Expanded - Factory[/b] - 自动补货架可以直接作为工厂进料口。
+-[*][b]Vanilla Nutrient Paste Expanded[/b] - 自动补货架可以直接作为营养膏研磨机料斗。
+-[*][b]Mend and Recycle[/b] - 修复特殊维修和回收任务的兼容性问题。
+-[*][b]Dream 的据点拓展[/b] - 新增据点远程存取器。
++[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3828878448]联合轻工[/url]（1.6）全息打印机在全自动模式下从相邻网络取料。
++[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831812046]等价交换 ProjectE[/url]（1.6、1.7）转化桌和 EMC 接口使用库存。
++[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831730753]RimSkyBlockDLC[/url]（1.6、1.7）从信标覆盖的网络向帝国国库上交材料。
++[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837342470]Recycle Skill Based[/url]（1.6、1.7）修复宇宙工作台和打印机回收无产物的问题。
++[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3833687546]True Levels[/url] 或 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831587534]IsoRimZ[/url]（均为1.7）选对应补丁，让上下层同格的存储线垂直连接。
+ [/list]
+ 
+-[h3]贸易与界面[/h3]
+-[list]
+-[*][b]Dynamic Trade Interface[/b] - 动态交易界面。
+-[*][b]Trader ships[/b] - 右键落地贸易飞船直接进行魔法存储交易。
+-[*][b]GravShip Hover Trade[/b] - 悬浮飞船使用随船存储网络交易。
+-[*][b]RimWiki 边缘百科[/b] - 从百科页面直接向存储核心添加制作订单。
+-[/list]
+-
+-[hr][/hr]
+-
+-[h2]三、需要单独下载兼容补丁的模组[/h2]
+-
+-以下特殊功能已有社区作者制作兼容补丁，点击名称即可前往对应工坊页面。感谢各位补丁作者！
+-
+-[list]
+-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3828878448][b]联合轻工 UF Light Industries[/b][/url]（1.6）
+-联合全息打印机在全自动模式下可以直接从相邻存储网络取料。
+-
+-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831812046][b]等价交换 ProjectE[/b][/url]（1.6、1.7）
+-转化桌和 EMC 接口直接读取、转化存储网络中的物品。
+-
+-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831730753][b]Gravship Conquest - RimSkyBlockDLC[/b][/url]（1.6、1.7）
+-向帝国国库上交材料时可以识别并消耗存储网络中的物品。
+-
+-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837342470][b]Recycle Skill Based[/b][/url]（1.6、1.7）
+-修复宇宙工作台和宇宙打印机回收物品后无法获得产物的问题。
+-
+-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3833687546][b]True Levels[/b][/url]（1.7）
+-允许不同楼层相同位置的存储线自动垂直连接。
+-
+-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831587534][b]IsoRimZ[/b][/url]（1.7）
+-允许存储线跨楼层垂直连接，并提供对应的 3D 渲染。
+-[/list]
+-
+-[h3]其他可选联动补丁[/h3]
+-[list]
+-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847340502][b]Upgrade Facility 设施升级[/b][/url]（1.6、1.7）
+-为魔法存储的多种建筑提供升级功能，并支持直接供应升级材料。
+-
+-[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854309170][b]Magic Storage & Trader Ships[/b][/url]（1.7）
+-合并交易菜单，支持商船呼叫费用、赔偿费用等额外支付功能。基础落地商船交易已经内置兼容。
+-[/list]
+-
+-[i]以上第三方补丁由各自的作者维护，具体支持版本和使用条件请查看对应工坊页面。[/i]
+-
+-[hr][/hr]
++[b]可选增强[/b]
++[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847340502]Upgrade Facility[/url]（1.6、1.7）建筑升级与供料。
++[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854309170]Magic Storage & Trader Ships[/url]（1.7）合并菜单，支持用库存白银支付呼叫费和赔偿。普通落地交易已内置。
+ 
+ [img]https://i.postimg.cc/0QPywhqJ/jian-zhu-jie-shao-nie-wa-lian-lian-dong.png[/img]
+@@ -217,19 +85,13 @@
+ [img]https://i.postimg.cc/VN7FnHYF/wan-jia-fan-kui-xuan-chuan-tu-v1.png[/img]
+ 
+-如果你有建议或遇到了bug，现在可以直接通过存储控制核心或mod设置中的反馈入口告诉我！
+-
+-[h2]使用说明[/h2]
+-做完存储核心的新手教程。有奖励的！
+-如果想方便衣服和武器的管理，使用[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829947059]Dream的装备管理[/url]这个mod就行。
++有建议或遇到 Bug？从存储控制核心或模组设置里直接告诉我！
++想从库存给小人分配衣服和武器，试试[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829947059]Dream 的装备管理[/url]。
+ 
+ [img]https://i.postimg.cc/Kzz0sqzv/faq.png[/img]
+-Q：中途加入？
+-A：可以。
++[b]能中途加入吗？旧仓库怎么搬？[/b]
++可以。开启开发者模式，点击屏幕上方的绿色雪牛进入上帝模式，再选中核心点“立刻吸收”。这个操作会吸收全地图符合条件的物品，记得先检查核心的筛选设置！
+ 
+-Q：中途加入的时候，东西太多了，怎么办？
+-A：开启开发者模式，然后点击屏幕最上面右侧的绿色雪牛（上帝模式），核心就会多一个“立刻吸收”按钮，它可以吸收地图上所有符合存储过滤的物品，非常方便转移物品。
+-
+-Q：我遇到了问题
+-[h2]A：请完成新手教程。请完成新手教程。请完成新手教程。[/h2]
++[b]遇到问题怎么办？[/b]
++请完成新手教程。请完成新手教程。请完成新手教程。
+ 
+ [h2]作者[/h2]
+@@ -238,12 +100,9 @@ Q：我遇到了问题
+ [img]https://i.postimg.cc/h4zyngr6/zhi-xie.png[/img]
+ 我认为美是简洁的。
+-其实，我本来是不想写这种存储类mod的，因为它们往往需要修改大量原版逻辑接入，不仅十分繁琐，还需要到处查漏补缺。不仅要改原版逻辑，还容易跟别的模组撞车
+-但是，有一天我突然灵光乍现，想到可以通过自己的逻辑来实现大部分物资需求，直接隔离开原版的逻辑；再通过原版接口暴露出所需物资。
+-所以，我首先要感谢这个灵感，它让这个mod有了可能性。
+-其次，我还要感谢内测群里的群友，你们提供了许多有用的反馈，让这个mod得到了很多改善。
+-最后，感谢看到这里的你，感谢你的游玩，希望这可以让你的游戏更加轻松愉快。
+-此外，感谢Hyaukyuu的分割线素材。
++起初我担心做仓储模组要改动太多原版逻辑。后来灵光一闪，何不让网络管好库存，等小人需要时再通过原版接口把东西交给他们？于是就有了魔法存储。
+ 
+-[h2]============================================[/h2]
+-游戏&mod交流群：1071237743
+-如果你喜欢的话，可以在[url=https://afdian.com/a/dreamtouch]爱发电[/url]支持我！非常感谢。
+\ No newline at end of file
++感谢内测群的朋友们帮我找问题，感谢 Hyaukyuu 提供分割线素材。也谢谢看到这里的你，祝你玩得开心！
++
++[hr][/hr]
++游戏与模组交流群 1071237743
++喜欢这个模组的话，欢迎在[url=https://afdian.com/a/dreamtouch]爱发电[/url]支持我。谢谢！

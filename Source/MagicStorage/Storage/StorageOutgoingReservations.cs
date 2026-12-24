@@ -31,6 +31,7 @@ namespace MagicStorage
             return (int)Math.Max(0L, count);
         }
         internal bool IsReserved(Thing item) => Available(item) < (item?.stackCount ?? 0);
+        internal bool HasClaimOn(Thing item) => byItem.ContainsKey(item);
         internal int Reserve(object owner, Thing item, int requested, Building_StorageCore core,
             Thing endpoint, IStorageReservationClient client, Func<bool> usable)
         {

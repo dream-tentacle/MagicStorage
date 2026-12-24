@@ -111,6 +111,7 @@
     <Compile Include="UpdateNotice\GameComponent_UpdateNotice.cs" />
     <Compile Include="UI\Dialog_UpdateNotice.cs" />
     <Compile Include="Compatibility\IStorageCompatibility.cs" />
+    <Compile Include="Compatibility\CombatExtendedCompatibility.cs" />
     <Compile Include="Compatibility\FortifiedCompatibility.cs" />
     <Compile Include="Compatibility\MendAndRecycleCompatibility.cs" />
     <Compile Include="Compatibility\FortifiedBillSupplyPlan.cs" />
@@ -243,7 +244,9 @@
     <Compile Include="Storage\StorageResourceCounter.cs" />
     <Compile Include="Storage\StorageBuildMaterialPatches.cs" />
     <Compile Include="Storage\StorageWithdrawal.cs" />
+    <Compile Include="Storage\StorageIssueCleanup.cs" />
     <Compile Include="UI\Dialog_StorageInventory.cs" />
+    <Compile Include="UI\Dialog_StorageIssues.cs" />
     <Compile Include="UI\Designator_InstallFromStorage.cs" />
     <Compile Include="UI\StorageItemFilterPanel.cs" />
     <Compile Include="UI\StorageNativeItemFilters.cs" />
@@ -285,6 +288,9 @@
     <Compile Include="Storage\StorageRecoveryBatch.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
+  <Target Name="GenerateUpdateNotices" BeforeTargets="PrepareForBuild" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -File &quot;$(MSBuildProjectDirectory)\UpdateNotice\Generate-UpdateNotices.ps1&quot;" />
+  </Target>
   <Target Name="ValidateGameBuild" BeforeTargets="PrepareForBuild">
     <Error Condition=" '$(GameVersion)' != '1.6' And '$(GameVersion)' != '1.7' "
            Text="GameVersion must be 1.6 or 1.7." />

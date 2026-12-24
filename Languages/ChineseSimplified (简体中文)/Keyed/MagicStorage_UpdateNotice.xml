@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <MS_UpdateNotice_Title>版本日志</MS_UpdateNotice_Title>
+  <MS_UpdateNotice_History>历史版本</MS_UpdateNotice_History>
+  <MS_UpdateNotice_Current>当前</MS_UpdateNotice_Current>
   <MS_UpdateNotice_Version>版本 {0}</MS_UpdateNotice_Version>
   <MS_UpdateNotice_Confirm>知道了</MS_UpdateNotice_Confirm>
   <MS_SettingsShowUpdateLog>自动显示版本日志</MS_SettingsShowUpdateLog>

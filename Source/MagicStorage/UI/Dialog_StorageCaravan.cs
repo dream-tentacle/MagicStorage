@@ -56,16 +56,25 @@ namespace MagicStorage
             var stacks = new List<Thing>();
             Network.GetAllStacks(stacks);
             StorageMaterialSources.GetShelfStacks(Network, def => true, stacks);
+            Func<Thing, Thing, bool> canGroup = null;
+            if (MagicStorageMod.Settings.CaravanItemFilters)
+                canGroup = (left, right) => StorageInventoryFilters.CanGroup(left, right, MagicStorageMod.Settings.InventoryFilters);
+            var byDef = new Dictionary<ThingDef, List<Transferable_StorageCaravan>>();
             foreach (Thing item in stacks)
             {
+                if (!StorageWithdrawal.CheckDisplayItem(item)) continue;
                 if (item.def.category != ThingCategory.Item || StorageMaterialSources.Available(Network, item) <= 0) continue;
-                var candidates = MagicStorageMod.Settings.CaravanItemFilters
-                    ? transferables.Where(candidate => StorageInventoryFilters.CanGroup(item, candidate.AnyThing,
-                        MagicStorageMod.Settings.InventoryFilters)).ToList() : transferables;
-                var row = TransferableUtility.TransferableMatching(item, candidates, TransferAsOneMode.PodsOrCaravanPacking);
+                // Match in insertion order, isolating a failed comparison to just that pair.
+                if (!byDef.TryGetValue(item.def, out var candidates))
+                    byDef.Add(item.def, candidates = new List<Transferable_StorageCaravan>());
+                Transferable_StorageCaravan row = null;
+                foreach (var candidate in candidates)
+                    if (StorageWithdrawal.CanGroupSafely(item, candidate.AnyThing, TransferAsOneMode.PodsOrCaravanPacking, canGroup))
+                    { row = candidate; break; }
                 if (row == null)
                 {
                     row = new Transferable_StorageCaravan(Network);
+                    candidates.Add(row);
                     transferables.Add(row);
                 }
                 row.things.Add(item);

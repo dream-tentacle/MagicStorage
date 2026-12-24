@@ -45,17 +45,25 @@ namespace MagicStorage
     // The window keeps references to real stacks, never just def/count orders.
     internal static class StorageWithdrawal
     {
-        internal static List<StorageItemRow> Snapshot(StorageNetwork network, Func<Thing, Thing, bool> canGroup = null)
+        internal static List<StorageItemRow> Snapshot(StorageNetwork network, Func<Thing, Thing, bool> canGroup = null,
+            List<Thing> invalidStored = null, ISet<Thing> groupingFailures = null)
         {
             var result = new List<StorageItemRow>();
             if (network == null) return result;
             var stacks = new List<Thing>();
             network.GetAllStacks(stacks);
+            if (invalidStored != null && stacks.Count < network.UsedSlots)
+                network.GetUnindexedItems(invalidStored);
             StorageMaterialSources.GetShelfStacks(network, def => true, stacks, includeReserved: true);
             var byDef = new Dictionary<ThingDef, List<StorageItemRow>>();
             foreach (Thing item in stacks)
             {
-                if (!StoredFilterGuard.CheckInventoryItem(item)) continue;
+                if (!CheckDisplayItem(item))
+                {
+                    // Shelf stock is on the map and must never enter the unit cleanup list.
+                    if (item?.holdingOwner?.Owner is Building_StorageUnit) invalidStored?.Add(item);
+                    continue;
+                }
                 if (!byDef.TryGetValue(item.def, out var candidates))
                     byDef.Add(item.def, candidates = new List<StorageItemRow>());
                 StorageItemRow row = null;
@@ -63,7 +71,7 @@ namespace MagicStorage
                 // minified items and mod-provided CanStackWith rules. Physical stack limits
                 // do not limit a display row. No trade session or trade UI is constructed.
                 foreach (var candidate in candidates)
-                    if (CanGroupSafely(item, candidate.Representative, canGroup))
+                    if (CanGroupSafely(item, candidate.Representative, TransferAsOneMode.Normal, canGroup, groupingFailures))
                     { row = candidate; break; }
                 if (row == null) { row = new StorageItemRow(); candidates.Add(row); result.Add(row); }
                 row.Stacks.Add(item);
@@ -72,23 +80,50 @@ namespace MagicStorage
             return result;
         }
 
-        private static bool CanGroupSafely(Thing left, Thing right, Func<Thing, Thing, bool> canGroup)
+        internal static bool CheckDisplayItem(Thing item)
+        {
+            // The inventory and caravan widgets both unwrap packages, even for a single stack.
+            try
+            {
+                return StoredFilterGuard.CheckInventoryItem(item) && item.stackCount > 0 &&
+                    (!(item is MinifiedThing packed) || StoredFilterGuard.CheckInventoryItem(packed.InnerThing, packed));
+            }
+            catch (Exception exception)
+            {
+                // A missing container can make the vanilla content getter itself fail.
+                string identity = GroupingIdentity(item) + ", thingID=" + item?.thingIDNumber;
+                Log.WarningOnce("[MagicStorage] Cannot read stored item contents. " + identity + "\n" + exception,
+                    ("MagicStorage.InvalidContents|" + identity).GetHashCode());
+                return false;
+            }
+        }
+
+        internal static bool CanGroupSafely(Thing left, Thing right, TransferAsOneMode mode,
+            Func<Thing, Thing, bool> canGroup, ISet<Thing> groupingFailures = null)
         {
             try
             {
-                return TransferableUtility.TransferAsOne(left, right, TransferAsOneMode.Normal) &&
+                return TransferableUtility.TransferAsOne(left, right, mode) &&
                     (canGroup == null || canGroup(left, right));
             }
             catch (Exception exception)
             {
                 // Grouping is only a display optimization. Keep both real stacks available
                 // in separate rows if vanilla or a mod cannot compare them.
+                // The exception cannot identify a culprit. Neither stack is eligible for deletion.
+                if (groupingFailures != null)
+                {
+                    if (left?.holdingOwner?.Owner is Building_StorageUnit) groupingFailures.Add(left);
+                    if (right?.holdingOwner?.Owner is Building_StorageUnit) groupingFailures.Add(right);
+                }
                 string leftInfo = GroupingIdentity(left);
                 string rightInfo = GroupingIdentity(right);
-                string key = "MagicStorage.InventoryGrouping:" + leftInfo + ":" + rightInfo + ":" + exception.GetType().FullName;
-                Log.ErrorOnce("[MagicStorage] Inventory grouping failed; keeping these stacks separate.\n" +
+                string key = "MagicStorage.InventoryGrouping:" + mode + ":" + leftInfo + ":" + rightInfo + ":" + exception.GetType().FullName;
+                string message = "[MagicStorage] Inventory grouping failed (" + mode + "). Keeping these stacks separate.\n" +
                     "Left: " + leftInfo + ", thingID=" + left?.thingIDNumber + "\n" +
-                    "Right: " + rightInfo + ", thingID=" + right?.thingIDNumber + "\n" + exception, key.GetHashCode());
+                    "Right: " + rightInfo + ", thingID=" + right?.thingIDNumber + "\n" + exception;
+                if (mode == TransferAsOneMode.PodsOrCaravanPacking) Log.WarningOnce(message, key.GetHashCode());
+                else Log.ErrorOnce(message, key.GetHashCode());
                 return false;
             }
         }

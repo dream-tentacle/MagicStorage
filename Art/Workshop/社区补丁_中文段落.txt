@@ -1,0 +1,15 @@
+[h2]三、社区补丁[/h2]
+感谢补丁作者！
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3828878448]联合轻工[/url] 全息打印机全自动模式下从相邻网络取料
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831812046]ProjectE[/url] 转化桌与 EMC 取料
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831730753]RimSkyBlockDLC[/url] 从信标覆盖的网络向国库上交材料
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837342470]Recycle Skill Based[/url] 修复宇宙工作台和打印机回收无产物
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3833687546]True Levels[/url] 或 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831587534]IsoRimZ[/url] 存储线跨层直连
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3774922633]PUAH - Shared Storage Access[/url] 多人同时向同一接收器送货
+[/list]
+
+[b]可选扩展[/b]
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847340502]Upgrade Facility[/url] 建筑升级供料
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854309170]Trader Ships[/url] 呼叫费与赔偿（基础交易已内置）
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3827003196]按需补货[/url] | [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829590477]工作台加速[/url] | [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831812410]吸取禁用物品[/url] | [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3857159321]MSX 跨区域传送器[/url]

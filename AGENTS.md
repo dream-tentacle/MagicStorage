@@ -44,6 +44,8 @@
 不能使用grep工具查找计算机上的其他目录，除非用户明确提出要求。用户创意工坊文件位于"C:\Program Files (x86)\Steam\steamapps\workshop\content\294100"，steamcmd位于D盘，当用户明确指出时，你可以访问它们。
 当用户提出需求，必须先确认如何执行，然后向用户汇报你的计划，用户同意后才可以开始写代码。
 
+修改代码后，在对话末尾生成更新日志计划，供用户审阅，通过后写入更新日志。
+
 ## 环世界知识
 - 翻译文件在"C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Data\"下的各子目录中的"Language"文件夹里，mod的翻译文件在mod目录下的"Languages"文件夹里。
 - 除了翻译文件，其他时候不许阅读该目录，而是使用RimSage访问原版信息。并且不能阅读除了该目录之外的其他本地文件内容。

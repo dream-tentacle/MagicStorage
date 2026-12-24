@@ -15,12 +15,21 @@ internal static class StorageGuideTests
 
     public static int Main()
     {
-        try { Run(); Console.WriteLine("Storage guide: " + checks + " checks passed."); return 0; }
+        try
+        {
+            Run(workbenchFirst: true);
+            Run(workbenchFirst: false);
+            Console.WriteLine("Storage guide: " + checks + " checks passed.");
+            return 0;
+        }
         catch (Exception error) { Console.Error.WriteLine(error); return 1; }
     }
 
-    private static void Run()
+    private static void Run(bool workbenchFirst)
     {
+        DropPodUtility.Pods.Clear();
+        Find.LetterStack.Titles.Clear();
+        Scribe_Values.Data.Clear();
         // The gestator is deliberately absent, like a game without its required DLC.
         foreach (string name in GameComponent_StorageGuideNotice.AdvancedDefNames.Where(n => n != "MS_CosmicMechGestator"))
             DefDatabase<ThingDef>.Defs[name] = new ThingDef { defName = name };
@@ -72,18 +81,32 @@ internal static class StorageGuideTests
         Equal(StorageGuideStage.Advanced, progress.Stage, "global stage survives loading");
         progress.Complete(5, second);
         Equal(1, DropPodUtility.Pods.Count, "loading cannot repeat the reward");
+        int workbenchStep = Array.IndexOf(GameComponent_StorageGuideNotice.AdvancedDefNames, "MS_CosmicWorkbench");
         int productionOutputStep = Array.IndexOf(GameComponent_StorageGuideNotice.AdvancedDefNames, "MS_ProductionOutputPort");
-        Equal(true, productionOutputStep >= 0, "production output is part of advanced learning");
+        Equal(0, workbenchStep, "workbench retains its original save bit");
+        Equal(8, productionOutputStep, "production output retains its original save bit");
         for (int i = 0; i < GameComponent_StorageGuideNotice.AdvancedDefNames.Length; i++)
         {
-            if (i == 1 || i == productionOutputStep) continue;
+            if (i == workbenchStep || i == productionOutputStep ||
+                GameComponent_StorageGuideNotice.AdvancedDefNames[i] == "MS_CosmicMechGestator") continue;
             progress.CompleteAdvanced(i, i % 2 == 0 ? first : second);
         }
-        Equal(StorageGuideStage.Advanced, progress.Stage, "remaining production output step prevents early completion");
-        Equal(1, DropPodUtility.Pods.Count, "advanced reward waits for the production output tutorial");
-        progress.CompleteAdvanced(productionOutputStep, second);
-        Equal(StorageGuideStage.Completed, progress.Stage, "advanced learning is shared and excludes absent DLC");
-        Equal(true, progress.AdvancedLearned(0), "learned advanced steps remain complete");
+        Equal(StorageGuideStage.Advanced, progress.Stage, "advanced learning requires one production tutorial");
+        Equal(1, DropPodUtility.Pods.Count, "neither production tutorial completed yet");
+        Equal(false, progress.AdvancedLearned(workbenchStep), "workbench remains unlearned");
+        Equal(false, progress.AdvancedLearned(productionOutputStep), "production output remains unlearned");
+        var before = GameComponent_StorageGuideNotice.CountBuildings(progress);
+        Equal(GameComponent_StorageGuideNotice.AdvancedDefNames.Length - 2, before.Total,
+            "the missing DLC and grouped production alternatives each remove one step");
+        Equal(before.Total - 1, before.Completed, "only production facilities is outstanding");
+        int chosenStep = workbenchFirst ? workbenchStep : productionOutputStep;
+        int otherStep = workbenchFirst ? productionOutputStep : workbenchStep;
+        progress.CompleteAdvanced(chosenStep, second);
+        Equal(StorageGuideStage.Completed, progress.Stage, "either production tutorial suffices without the optional DLC");
+        Equal(true, progress.AdvancedLearned(chosenStep), "chosen production tutorial is complete");
+        Equal(false, progress.AdvancedLearned(otherStep), "the alternative is not marked complete");
+        Equal(before.Total, GameComponent_StorageGuideNotice.CountBuildings(progress).Completed,
+            "one production tutorial fills the progress counter");
         Equal(2, DropPodUtility.Pods.Count, "advanced completion grants one additional pod");
         var advancedRewards = DropPodUtility.Pods[1];
         Equal(200, advancedRewards.Where(t => t.def == ThingDefOf.Steel).Sum(t => t.stackCount), "exact advanced steel reward");
@@ -98,7 +121,16 @@ internal static class StorageGuideTests
         Scribe_Values.Loading = true;
         loaded.ExposeData();
         Scribe_Values.Loading = false;
-        loaded.CompleteAdvanced(0, second);
+        Equal(StorageGuideStage.Completed, loaded.Stage, "completion survives loading with only one production tutorial");
+        Equal(true, loaded.AdvancedLearned(chosenStep), "chosen tutorial survives loading");
+        Equal(false, loaded.AdvancedLearned(otherStep), "loading preserves the unlearned alternative");
+        loaded.CompleteAdvanced(otherStep, second);
+        Equal(true, loaded.AdvancedLearned(chosenStep), "finishing the alternative preserves the first tutorial");
+        Equal(true, loaded.AdvancedLearned(otherStep), "both tutorials can be learned independently");
+        Equal(before.Total, GameComponent_StorageGuideNotice.CountBuildings(loaded).Completed,
+            "the second production tutorial gives no extra progress");
+        Equal(2, DropPodUtility.Pods.Count, "finishing the alternative grants no second reward");
+        Equal(2, Find.LetterStack.Titles.Count, "finishing the alternative sends no second letter");
         loaded.Complete(5, first);
         Equal(StorageGuideStage.Completed, loaded.Stage, "completed stage survives loading");
         Equal(2, DropPodUtility.Pods.Count, "neither stage repeats its reward after loading");

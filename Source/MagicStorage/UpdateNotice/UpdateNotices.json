@@ -1,0 +1,1221 @@
+{
+  "label": {
+    "zh": "版本日志",
+    "en": "Version log"
+  },
+  "categories": {
+    "bugFixes": {
+      "zh": "bug修复",
+      "en": "Bug fixes",
+      "color": "#FF6B6B"
+    },
+    "compatibility": {
+      "zh": "兼容性",
+      "en": "Compatibility",
+      "color": "#6FA8FF"
+    },
+    "content": {
+      "zh": "内容更新",
+      "en": "Content update",
+      "color": "#BB88FF"
+    },
+    "improvements": {
+      "zh": "体验优化",
+      "en": "Experience improvements",
+      "color": "#78D06B"
+    },
+    "balance": {
+      "zh": "平衡性调整",
+      "en": "Balance adjustments",
+      "color": "#BB88FF"
+    },
+    "release": {
+      "zh": "模组发布",
+      "en": "Mod release",
+      "color": null
+    }
+  },
+  "releases": [
+    {
+      "version": "1.3.1",
+      "sections": [
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复存储中存在数据错误的对象时，远行队窗口为空的问题。",
+              "en": "Fixed an issue where the caravan formation window appeared empty when a stored item contained invalid data."
+            },
+            {
+              "zh": "修复地面与存储单元混合供料时，游戏识别材质错误的问题。",
+              "en": "Fixed an issue where the game could assign the wrong material to a crafted item when ingredients came from both the ground and storage units."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "燃料供给器现在可以为 Combat Extended 炮塔补充弹药。",
+              "en": "Fuel suppliers can now reload Combat Extended turrets."
+            }
+          ]
+        },
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "在存储网络库存界面新增异常物品检测和清理功能。",
+              "en": "The storage network inventory window now detects invalid items and lets you remove them."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.3.0",
+      "sections": [
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "生产输出口默认优先从存储网络取料。选中输出口可查看当前取料优先级，可在Mod选项中修改。",
+              "en": "Production output ports now prioritize stored ingredients by default. Select a port to see the current priority and change it in the mod settings."
+            },
+            {
+              "zh": "新增空间连接器，允许跨地图连接存储网络。",
+              "en": "Added the spatial connector, which links storage networks across maps."
+            },
+            {
+              "zh": "支持自定义频道名称，相同频道的连接器将自动连接。",
+              "en": "You can name your own channels. Connectors on the same channel link automatically."
+            },
+            {
+              "zh": "在「平衡性」设置中新增“存储内物品计入财富”选项，默认开启。关闭后，存储单元内的物品不再计入殖民地财富。",
+              "en": "Added “Count stored items toward colony wealth” under Balance. It is enabled by default. Turn it off to exclude items inside storage units from colony wealth."
+            },
+            {
+              "zh": "宇宙打印机新增“仅制作单一品质物品”选项。开启后，可从下拉菜单中选择七档品质之一，所有有品质的产品都将按所选品质制作。",
+              "en": "Cosmic printers now have a “Use fixed quality” option. Choose one of seven quality levels from the dropdown to give every product that supports quality the same rating."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "与ISEKAI RPG LEVELING兼容。接入生产输出口后，精炼锻造炉可以直接使用存储网络中的材料，也可以直接精炼和修复存储网络中的装备。符文工作台可以直接使用网络中的符文，也可以为网络中的装备镶嵌或移除符文。",
+              "en": "Added compatibility with ISEKAI RPG LEVELING. Once a production output port is connected to the storage network, the Refinement Forge can use materials from the network and refine or repair stored equipment directly. The Runic Station can also use stored runes and lets you socket or remove runes on stored equipment."
+            }
+          ]
+        },
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复了补货架或其他料斗的同一格内放有多堆食材时，营养膏机可能误判原料不足的问题。",
+              "en": "Fixed an issue where nutrient paste dispensers could report insufficient food when a restocking shelf or other hopper held multiple stacks of ingredients in the same cell."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "优化配方所属工作筛选逻辑，并强化兼容性。",
+              "en": "Improved recipe filtering by work type and compatibility with mods that add or split work types."
+            },
+            {
+              "zh": "在设置中可调整燃料供给器的供应范围。",
+              "en": "You can now adjust the fuel supplier’s range in the mod settings."
+            },
+            {
+              "zh": "大幅优化了交易面板的性能。",
+              "en": "Significantly improved trade window performance."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.24",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "生产输出口现在可以为裂解扫描仪、差分扫描仪、发酵桶和垃圾分解器供料，也可以为培育舱和塑形舱提供食物。",
+              "en": "Production output ports can now supply subcore ripscanners, subcore softscanners, fermenting barrels and wastepack atomizers, and deliver food for growth vats and biosculpter pods."
+            },
+            {
+              "zh": "存储控制核心新增 3×3 尺寸。选中已建造的核心，点击“切换尺寸”即可在 2×2 和 3×3 之间切换。",
+              "en": "Storage control cores now come in 2×2 and 3×3 sizes. Select an existing core and click “Resize core” to switch between them."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "补货架现在与Vanilla Furniture Expanded - Factory兼容，可以直接作为工厂进料口。",
+              "en": "Restocking shelves are now compatible with Vanilla Furniture Expanded - Factory and can serve as factory input hoppers."
+            },
+            {
+              "zh": "与Show Buildable Material Count兼容，建造菜单显示的材料数量包含魔法存储中的库存。",
+              "en": "Added compatibility with Show Buildable Material Count. Material counts in the build menu now include items in magic storage."
+            },
+            {
+              "zh": "与Better Architect Menu兼容，自定义地板菜单现在可以识别魔法存储中的材料。",
+              "en": "Added compatibility with Better Architect Menu. Its custom floor menu now recognizes materials in magic storage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.23",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "允许在添加配方页面按住Alt查看当前材料是否充足。",
+              "en": "Hold Alt in the recipe picker to see whether you have enough materials for each recipe."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.22",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "通过魔法存储组建远行队时，允许拿取补货架上未被其他任务预留的物品。",
+              "en": "When forming a caravan through Magic Storage, you can now take items from restocking shelves unless another task has reserved them."
+            },
+            {
+              "zh": "当生物在补货架位置睡觉并占用该格时，补货架仍可正常补货。",
+              "en": "Restocking shelves can now replenish their stock even when a pawn is sleeping in the same cell."
+            },
+            {
+              "zh": "现在可以从原版物品和配方信息页直接向魔法存储核心添加生产订单。",
+              "en": "You can now add production orders to a magic storage core directly from the vanilla info cards for items and recipes."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "与《RimWiki边缘百科》联动，在百科页面可以直接添加生产配方到魔法存储核心。",
+              "en": "Added RimWiki integration. Production recipes can now be added directly to the Magic Storage Core from wiki pages."
+            }
+          ]
+        },
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复特定情况下生产输出口导致物品预留失败的bug。",
+              "en": "Fixed a bug that could prevent pawns from reserving items delivered by a production output port."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.21",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "修复了使用Mend and Recycle工作台时的兼容性问题。",
+              "en": "Fixed a compatibility issue when using the Mend and Recycle workbench."
+            },
+            {
+              "zh": "优化兼容模组的方式，若出现错误兼容请反馈。",
+              "en": "Improved how Magic Storage detects supported mods. Please report any cases where it applies a compatibility patch to the wrong mod."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.20",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "与精益求精兼容",
+              "en": "Added compatibility with QualityBuilder."
+            },
+            {
+              "zh": "优化宇宙机械体培育器的配方读取。",
+              "en": "Improved how the cosmic mech gestator loads its recipes."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "右键点击补货架的“一键食物”按钮，可以选择当前存档的食物方案。",
+              "en": "Right-click Quick food setup on a supply shelf to choose a food policy from the current game."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.19",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "现在可以在世界地图上选中目的地后，通过魔法存储组建远行队。",
+              "en": "You can now select a destination on the world map and form a caravan via magic storage."
+            },
+            {
+              "zh": "优化了本地和Steam创意工坊同时安装同一模组时的兼容性。",
+              "en": "Improved compatibility when both a local copy and a Steam Workshop copy of the same mod are installed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.18",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "为Dream的据点拓展新增据点远程存取器。需要完成基础魔法存储和精密装配。",
+              "en": "Added remote outpost storage access for Dream's Outposts Expanded. Requires Basic Magic Storage and Fabrication."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.17",
+      "sections": [
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "在核心的物品列表新增已卸载建筑的安装按钮，可以在建筑供给单元的范围内直接安装已卸载建筑",
+              "en": "The storage core item list now has an Install button for uninstalled buildings, allowing you to place them directly within range of a construction supply unit."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "现在关闭核心窗口后，会记住关闭时的筛选规则启用模式",
+              "en": "The storage core window now remembers its filter rule modes when you close it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.16",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "现在可以在模组选项的“视觉”页签中，按建筑类型单独关闭供料特效。",
+              "en": "You can now turn off supply beam effects separately for each building type under Visual in the mod settings."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.15",
+      "sections": [
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复宇宙打印机制作的奥德赛人物雕像在未取出就存档后，读档再取出会持续报错的问题",
+              "en": "Fixed repeated errors when withdrawing Odyssey statues made by a cosmic printer after saving and loading without first taking them out of storage."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "补货架现在与原版营养膏扩展兼容",
+              "en": "Restocking shelves are now compatible with Vanilla Nutrient Paste Expanded."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.14",
+      "sections": [
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复了卸载宇宙打印机后的报错",
+              "en": "Fixed errors after uninstalling a cosmic printer."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "优化物资补给器对穿梭机和空投仓的交互逻辑",
+              "en": "Improved how the transport supplier interacts with shuttles and transport pods."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.13",
+      "sections": [
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "作者已更换反馈网站，本次更新调整了游戏内的反馈目标网址。11 月 6 日后提交的反馈可能丢失。",
+              "en": "The author has moved to a new feedback website. This update changes the destination URL for in-game feedback. Feedback submitted after November 6 may be lost."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.12",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "现在更不容易被其他模组的报错导致无法形成UI页面",
+              "en": "Errors thrown by other mods are now less likely to prevent a UI page from being built."
+            },
+            {
+              "zh": "优化其他mod特殊无产物配方的提示",
+              "en": "Improved the notice for special recipes from other mods that define no output."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.11",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "现在宇宙机械体培育器会继承原版的机械体培育器组件，以兼容更多模组。这会让它多出一个电力开关按钮，没有实际作用。",
+              "en": "The Cosmic Mech Gestator now inherits the components of the vanilla Mech Gestator to improve compatibility with more mods. This adds an extra power toggle button, which has no actual function."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.10",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "优化渲染流程，难以渲染的物品现在会绘制图标而非实时渲染",
+              "en": "Improved shelf rendering. Items that are difficult to render now appear as icons instead of being rendered in real time."
+            }
+          ]
+        },
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "现在生产输出口也可以支持手术和机械体培育！（注意，其他用途暂不考虑一项项专门接入，请使用自动补货架）",
+              "en": "The production output port can now supply materials for surgery and mech gestation! For other jobs, use the auto-restocking shelf. We don't currently plan to add support for those jobs individually."
+            },
+            {
+              "zh": "现在生产输出口和存储接收器也会有动画效果提示。",
+              "en": "Production output ports and storage receivers now show a beam when transferring items."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.9",
+      "sections": [
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复1.2.7引入的错误渲染，优化渲染逻辑",
+              "en": "Fixed incorrect rendering introduced in version 1.2.7 and improved rendering logic."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.8",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "生产输出口此前与失能机关2的自动生产设施兼容，但在消耗材料时失败，导致无消耗开始生产，现在已修复",
+              "en": "The production output port previously supplied automated production facilities from The Dead Man's Switch 2, but failed to consume ingredients, allowing production to start without using materials. This has now been fixed."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.7",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "优化货架绘制规则，让容易出错的对象直接使用占位贴图",
+              "en": "Improved shelf rendering rules: objects prone to rendering errors now use a placeholder texture directly."
+            },
+            {
+              "zh": "添加拆除存储线按钮",
+              "en": "Added a deconstruct storage conduit button."
+            },
+            {
+              "zh": "优化燃料补给器补给规则",
+              "en": "Improved fuel supplier refueling rules."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.6",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "优化建筑的描述文本",
+              "en": "Improved building descriptions."
+            },
+            {
+              "zh": "优化提示文本",
+              "en": "Improved tip text."
+            },
+            {
+              "zh": "现在【制作清单】页面可以直接搜索配方和工作台",
+              "en": "You can now search for recipes and workbenches directly on the Production orders page."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "优化涅瓦莲的建筑维持生产时检测到存储内物品（注：此mod已经兼容多次，以后不会再进行优化）",
+              "en": "Improved detection of items in storage when Nivarian buildings maintain production targets. (Note: Compatibility with this mod has already been improved several times; no further improvements will be made.)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.5",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "优化dd.logicalfloors的货架选择问题",
+              "en": "Improved shelf selection compatibility with dd.logicalfloors."
+            }
+          ]
+        },
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "进行物品合并判断报错时的防御性修复",
+              "en": "Added defensive handling for errors when checking whether items can be grouped together."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.4",
+      "sections": [
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "现在可以指定制作任务仅由某个工作台加工。工作台可以改名，方便选择。",
+              "en": "Production orders can now be restricted to a specific workbench. Workbenches can be renamed to make selection easier."
+            },
+            {
+              "zh": "在设置里可以开启“工作台默认控制位置”，让从工作台添加的配方自动选择仅由该工作台加工。此选项默认关闭。",
+              "en": "Enable the option in settings to automatically assign orders added from a workbench to that workbench only. This option is disabled by default."
+            },
+            {
+              "zh": "配方列表上方可以过滤不能在本工作台加工的任务，包括仅打印机任务。",
+              "en": "The filter above the production order list can hide orders that cannot be processed at the current workbench, including printer-only orders."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.3",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "打印机可以选择仅加工已被选为“仅打印机”的任务。",
+              "en": "Printers can now be set to process only orders whose worker setting is \"Printers only\"."
+            }
+          ]
+        },
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "更新了“性能炸裂补货架”。",
+              "en": "Added the performance-melting restocking shelf."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.2",
+      "sections": [
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "现在宇宙打印机可以绑定到殖民者，根据殖民者的等级和工作速度来计算产出。",
+              "en": "Cosmic printers can now be bound to colonists, using their skill levels and work speed to calculate production."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "可以将宇宙打印机的参数复制到其他打印机，方便配置多个打印机。",
+              "en": "Cosmic printer parameters can now be copied to other printers, making it easier to configure multiple printers."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.1",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "可以通过“易用性”设置提高白银堆叠上限，方便兼容贸易Mod。",
+              "en": "You can now increase the silver stack limit in the Accessibility settings to support payments made by other trading mods."
+            },
+            {
+              "zh": "添加配方时按住Ctrl可以连续添加配方。",
+              "en": "Hold Ctrl when clicking a recipe to keep the recipe picker open and add more recipes."
+            },
+            {
+              "zh": "现在存储线不会阻止飞船降落。",
+              "en": "Storage conduits no longer prevent gravships from landing."
+            },
+            {
+              "zh": "现在补货架可以存放更多类型的物体，不再受到原版货架限制。",
+              "en": "Supply shelves can now store more types of objects without the restrictions of vanilla shelves."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "与贸易飞船兼容。现在可以右键落地贸易飞船，通过魔法存储与它交易。",
+              "en": "Added compatibility with Trader ships. Right-click a landed trader ship to trade with it through magic storage."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "现在完成教程可以领取奖励。哦，我对上帝发誓，如果你还不打算做完教程的话，我要用隔壁马修叔叔的靴子狠狠地踢你的屁股！",
+              "en": "You can now claim rewards for completing the tutorial."
+            },
+            {
+              "zh": "增大了建筑的血量，调整通行减速。",
+              "en": "Increased building hit points and adjusted movement slowdown when passing through buildings."
+            }
+          ]
+        },
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "新增生产输出口，能让当前存储网络中的物资直接供给工作台进行生产。仅限生产任务。",
+              "en": "Added the production output port, allowing supplies in its connected storage network to be delivered directly to workbenches for production. Production jobs only."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.7",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "让涅瓦莲质量驱动器科技移动到基础魔法存储。这样你可以通过涅瓦莲质量驱动器提取口来给涅瓦莲供货了。",
+              "en": "The Nivarian mass driver now requires basic magic storage instead of Nivarian mass driver logistics, so you can supply Nivarians through the Nivarian mass driver extractor."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.6",
+      "sections": [
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "现在可以修改存入口的吸收范围。在旁边放存储区可以有效提高搬运顺畅度。",
+              "en": "The absorption range of storage receivers can now be changed. Placing stockpiles around them effectively improves how smoothly hauling runs."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "原本，原版工作台只能识别魔法存储中资源类的已制造物品数量；现在原版工作台能识别魔法存储中所有类别的已制造物品数量",
+              "en": "Previously, vanilla workbenches could only recognize the quantity of manufactured resource items stored in Magic Storage. They can now recognize the quantity of manufactured items of every category stored in Magic Storage."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.5",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "进一步优化建筑菜单材质兼容性，现在默认开启强制兼容模式，在mod选项可关闭",
+              "en": "Further improved material compatibility in the build menu. Force compatibility mode is now enabled by default and can be turned off in the mod settings."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "配方菜单加入复制按钮",
+              "en": "Added a copy button to the recipe list."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.4",
+      "sections": [
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复部分mod中特殊的制造配方的适配问题",
+              "en": "Fixed compatibility with special crafting recipes from some mods."
+            },
+            {
+              "zh": "修复补货架上尸体的显示错误",
+              "en": "Fixed corpses displaying incorrectly on restocking shelves."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "避免补货架上的物品被顺道搬运",
+              "en": "Prevented items on restocking shelves from being picked up opportunistically while hauling."
+            },
+            {
+              "zh": "现在允许设置工作台视为哪一种房间类型，例如厨房",
+              "en": "You can now choose which room type a workbench counts as, such as a kitchen."
+            },
+            {
+              "zh": "现在可以通过快捷键跳转到核心或者快速选择按钮，需要在设置中查看",
+              "en": "You can now use keyboard shortcuts to jump to a core or quickly activate buttons. See the settings to configure them."
+            },
+            {
+              "zh": "在教程中增加了一些实用技巧",
+              "en": "Added practical tips to the tutorial."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.3",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "与涅瓦莲的龙霜锻炉进一步兼容优化",
+              "en": "Further improved compatibility with the Nivarian cryo-forge."
+            },
+            {
+              "zh": "与Holy Washer兼容优化",
+              "en": "Improved compatibility with Holy Washer."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "宇宙工作台可以被工具柜加成。如果其他模组有相似建筑且无法影响宇宙工作台，不会考虑支持，因为这是其他模组的写法不够好。",
+              "en": "The cosmic workbench can now benefit from tool cabinets. If similar buildings from other mods cannot affect the cosmic workbench, support will not be considered, as this is due to shortcomings in those mods' implementation."
+            },
+            {
+              "zh": "优化材料不足时的提示详情",
+              "en": "Improved the details shown when materials are insufficient."
+            },
+            {
+              "zh": "优化工作台页面的性能，现在更流畅了",
+              "en": "Improved workbench page performance for a smoother experience."
+            }
+          ]
+        },
+        {
+          "category": "balance",
+          "entries": [
+            {
+              "zh": "工作台现在受到房间系统影响",
+              "en": "Workbenches are now affected by the room system."
+            }
+          ]
+        },
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复补货架上的白银无法被正常识别的问题",
+              "en": "Fixed an issue where silver on restocking shelves was not correctly recognized during trade."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.2",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "允许在工作台调整工作类型限制，因此现在你可以更好地设计厨房了",
+              "en": "You can now restrict work types at individual workbenches, giving you more control over your kitchen layout."
+            },
+            {
+              "zh": "优化配方页面放置位置按钮",
+              "en": "Improved the placement destination button on the recipe page."
+            },
+            {
+              "zh": "新增兼容性设置，可以开启全部类型材料材质放置蓝图，仅当发生了mod冲突导致无法识别材料时才需要打开它",
+              "en": "Added a compatibility setting that allows blueprints to be placed using all material types. Enable it only when a mod conflict prevents materials from being recognized."
+            },
+            {
+              "zh": "允许将补货架的设置保存在本地",
+              "en": "Restocking shelf settings can now be saved locally."
+            },
+            {
+              "zh": "允许直接将库存给予乞丐",
+              "en": "Items in storage can now be given directly to beggars."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "兼容文化DLC中动态生成的雕塑配方",
+              "en": "Added support for dynamically generated sculpture recipes from the Ideology DLC."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.1",
+      "sections": [
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复卸载存储口后的报错",
+              "en": "Fixed an error after uninstalling a storage receiver."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "与米莉拉帝国商船兼容",
+              "en": "Added compatibility with Milira Imperium trade ships."
+            },
+            {
+              "zh": "与dd.Logical Floors兼容优化",
+              "en": "Improved compatibility with dd.Logical Floors."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "研究完基础魔法存储后，弹出魔法存储交易须知",
+              "en": "Completing basic magic storage research now sends a notice about trading with magic storage."
+            },
+            {
+              "zh": "将魔法存储交易选项排在最前",
+              "en": "Magic storage trade options now appear at the top of the menu."
+            },
+            {
+              "zh": "新增教学提示",
+              "en": "Added tutorial hints."
+            }
+          ]
+        },
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "补货架筛选模式的配置页面可以开启互不相同选项",
+              "en": "The restocking shelf's filter mode configuration page now includes a distinct item types option."
+            },
+            {
+              "zh": "持续供给模式新增各物品的目标库存上限，避免向目标容器过量输送物资",
+              "en": "Continuous supply now supports per-item target inventory limits, preventing excessive transfers into the destination container."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "sections": [
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "现在可以在核心或者mod选项中反馈意见和bug",
+              "en": "You can now submit suggestions and bug reports from the storage core or the mod settings."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "允许技能范围无限制",
+              "en": "Skill ranges can now be set to unlimited."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "优化交易失败时的提示",
+              "en": "Improved messages when a trade fails."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.13",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "建筑供应单元可以自动维修设施，在建筑上可以关闭此功能",
+              "en": "The construction supply unit can now automatically repair broken-down facilities. This feature can be disabled on the building."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.12",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "优化配方分组模式的优先级设置，工作顺序受到组别影响",
+              "en": "Improved recipe grouping priority settings. Work order is affected by groups."
+            },
+            {
+              "zh": "允许在mod选项中调整新任务的默认顺序",
+              "en": "The default placement of new orders can now be configured in the mod settings."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.11",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "工作台配方列表添加分组模式",
+              "en": "Added grouping mode to the workbench recipe list."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.10",
+      "sections": [
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复交易的兼容性bug",
+              "en": "Fixed a trade compatibility bug."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "补货架新增一键食物功能",
+              "en": "Added quick food setup to restocking shelves."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "建筑供给单元兼容dd.Logical Floors",
+              "en": "Added dd.Logical Floors compatibility for the construction supply unit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.9",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "现在两种补货架都可以承担营养膏机的料斗的功能",
+              "en": "Both restocking shelves can now serve as hoppers for nutrient paste dispensers."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.8",
+      "sections": [
+        {
+          "category": "content",
+          "entries": [
+            {
+              "zh": "新增高堆叠补货架，容量10格",
+              "en": "Added the high-stack restocking shelf with 10 storage slots."
+            }
+          ]
+        },
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "兼容渡鸦赠礼系统",
+              "en": "Added compatibility with Raven Race's gifting system."
+            },
+            {
+              "zh": "兼容墨诺灵的生产设施",
+              "en": "Added compatibility with Monolyn Race's production facilities."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.7",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "新增交易页面的公开入口，方便第三方调用",
+              "en": "Added a public entry point for the trade window to make integration easier for third-party mods."
+            }
+          ]
+        },
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "宇宙工作台允许删除工作台，会将其排在最后。",
+              "en": "Cosmic workbench lists now allow workbenches to be marked with a cross, moving them to the bottom."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.6",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "与天工铸造的贸易穿梭机兼容",
+              "en": "Added compatibility with CeleTech Arsenal's trade shuttles."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.5",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "自动补货架添加筛选模式，可以选择多种物品，补货架会自动选择可放置的物品",
+              "en": "Added filter mode to the auto-restocking shelf. Select multiple item types, and the shelf will automatically choose items it can stock."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.4",
+      "sections": [
+        {
+          "category": "compatibility",
+          "entries": [
+            {
+              "zh": "兼容[FSF] Complex Jobs",
+              "en": "Added compatibility with [FSF] Complex Jobs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.3",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "优化机械培育器在材料不足时的反馈",
+              "en": "Improved feedback when the mech gestator has insufficient materials."
+            },
+            {
+              "zh": "优化机械培育器取货逻辑",
+              "en": "Improved the mech gestator's material retrieval logic."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.2",
+      "sections": [
+        {
+          "category": "improvements",
+          "entries": [
+            {
+              "zh": "允许设置建筑供应单元的供应半径",
+              "en": "The construction supply unit's supply radius can now be configured."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "sections": [
+        {
+          "category": "bugFixes",
+          "entries": [
+            {
+              "zh": "修复了存储线和隐藏存储线可以搬运的bug",
+              "en": "Fixed a bug that allowed storage conduits and hidden storage conduits to be uninstalled and moved."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "sections": [
+        {
+          "category": "release",
+          "entries": [
+            {
+              "zh": "魔法存储模组首次发布。",
+              "en": "Initial release of Magic Storage."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

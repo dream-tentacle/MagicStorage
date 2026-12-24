@@ -45,7 +45,14 @@ namespace MagicStorage
         private readonly Dictionary<ThingDef, long> counts = new Dictionary<ThingDef, long>();
         private sealed class StackRecord
         { internal ThingDef Def; internal int Count, Index; internal int PartialIndex = -1; }
-        private readonly Dictionary<Thing, StackRecord> indexed = new Dictionary<Thing, StackRecord>();
+        // Thing.Equals reads def.category and can equate different objects from a damaged save.
+        // Physical slots must remain distinguishable even with a missing def or a repeated ID.
+        internal sealed class StackIdentity : IEqualityComparer<Thing>
+        {
+            public bool Equals(Thing x, Thing y) => ReferenceEquals(x, y);
+            public int GetHashCode(Thing item) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item);
+        }
+        private readonly Dictionary<Thing, StackRecord> indexed = new Dictionary<Thing, StackRecord>(new StackIdentity());
 
         public StorageInventory(Building_StorageUnit unit)
         {
@@ -61,6 +68,13 @@ namespace MagicStorage
         }
         public int SlotCapacity => unit.SlotCapacity;
         internal IEnumerable<ThingDef> IndexedDefs => counts.Keys;
+
+        internal void GetUnindexedItems(List<Thing> result)
+        {
+            if (indexed.Count == contents.Count) return;
+            foreach (Thing item in contents)
+                if (item != null && !indexed.ContainsKey(item)) result.Add(item);
+        }
 
         public long GetTotalCount(ThingDef def)
         {
@@ -130,7 +144,7 @@ namespace MagicStorage
         {
             if (item == null) return;
             indexed.TryGetValue(item, out var record);
-            bool held = !item.Destroyed && item.stackCount > 0 && item.holdingOwner == contents;
+            bool held = item.def != null && !item.Destroyed && item.stackCount > 0 && item.holdingOwner == contents;
             if (record != null && (!held || record.Def != item.def))
             {
                 RemovePartial(record);
@@ -176,7 +190,7 @@ namespace MagicStorage
             for (int i = 0; i < contents.Count; i++)
             {
                 Thing thing = contents[i];
-                if (thing == null || thing.Destroyed || thing.stackCount <= 0) continue;
+                if (thing?.def == null || thing.Destroyed || thing.stackCount <= 0 || indexed.ContainsKey(thing)) continue;
                 if (!byDef.TryGetValue(thing.def, out List<Thing> stacks))
                     byDef.Add(thing.def, stacks = new List<Thing>());
                 stacks.Add(thing);
@@ -200,7 +214,7 @@ namespace MagicStorage
     }
 
     // Capacity is enforced at the container boundary as well as at the network API.
-    public sealed class StorageThingOwner : ThingOwner<Thing>
+    public sealed partial class StorageThingOwner : ThingOwner<Thing>
     {
         private readonly Building_StorageUnit unit;
         private bool restoringTrade;
@@ -263,14 +277,14 @@ namespace MagicStorage
 
         protected override void NotifyAdded(Thing item)
         {
-            base.NotifyAdded(item);
-            unit.Inventory.RefreshStack(item);
+            try { base.NotifyAdded(item); }
+            finally { unit.Inventory.RefreshStack(item); }
         }
 
         protected override void NotifyRemoved(Thing item)
         {
-            base.NotifyRemoved(item);
-            unit.Inventory.RefreshStack(item);
+            try { base.NotifyRemoved(item); }
+            finally { unit.Inventory.RefreshStack(item); }
         }
     }
 }

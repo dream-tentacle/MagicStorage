@@ -18,20 +18,21 @@ namespace MagicStorage
             if (Spawned && refreshTimer.IsDue(StorageRefreshTask.FuelSupply, Find.TickManager.TicksGame)) SupplyFuel();
         }
 
+        internal bool InSupplyRange(Thing target) =>
+            target.Spawned && !target.Destroyed && target.Map == Map && target.Faction == Faction &&
+            target.def.category == ThingCategory.Building &&
+            target.Position.DistanceToSquared(Position) <= SupplyRadius * SupplyRadius;
+
         internal void SupplyFuel(bool immediate = false)
         {
             if (!Spawned || Faction != Faction.OfPlayer) return;
             Map.GetComponent<MapComponent_StorageNetworks>().EnsureCurrent();
             if (!CanWork) return;
             StorageNetwork network = Network;
-            float radius = SupplyRadius;
             var targets = new List<Thing>();
-            // RimWorld maintains this component index; unrelated map items are never scanned.
             foreach (Thing target in Map.listerThings.ThingsInGroup(ThingRequestGroup.Refuelable))
-                if (target.Spawned && !target.Destroyed && target.Map == Map && target.Faction == Faction &&
-                    target.def.category == ThingCategory.Building &&
-                    target.Position.DistanceToSquared(Position) <= radius * radius)
-                    targets.Add(target);
+                if (InSupplyRange(target)) targets.Add(target);
+            CombatExtendedCompatibility.AddTurrets(this, targets);
             targets.Sort((a, b) =>
             {
                 int distance = a.Position.DistanceToSquared(Position).CompareTo(b.Position.DistanceToSquared(Position));
@@ -46,6 +47,8 @@ namespace MagicStorage
                     if (StorageFuelSupply.NeedsFuel(refuelable, immediate))
                         StorageFuelSupply.Deliver(this, network, refuelable, refuelable.Props.fuelFilter.AllowedThingDefs, immediate);
                 }
+                if (target is Building_Turret turret)
+                    CombatExtendedCompatibility.Supply(this, network, turret, immediate);
             }
         }
 

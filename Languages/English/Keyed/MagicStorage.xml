@@ -20,6 +20,37 @@
   <MS_UI_OpenDesc>View all items in connected storage units and withdraw selected quantities around the core.</MS_UI_OpenDesc>
   <MS_UI_Title>Storage network inventory</MS_UI_Title>
   <MS_UI_Capacity>Storage units: {0}    Slots used: {1} / {2}</MS_UI_Capacity>
+  <MS_Issues_Open>Invalid items ({0})</MS_Issues_Open>
+  <MS_Issues_Title>Invalid items</MS_Issues_Title>
+  <MS_Issues_Hint>Removing the selected items from this storage network is permanent and may cause data loss. Back up your save first.</MS_Issues_Hint>
+  <MS_Issues_EmptyCorpse>Missing pawn</MS_Issues_EmptyCorpse>
+  <MS_Issues_InvalidCorpse>Incomplete pawn data</MS_Issues_InvalidCorpse>
+  <MS_Issues_EmptyPackage>Missing package contents</MS_Issues_EmptyPackage>
+  <MS_Issues_InvalidPackage>Invalid package contents</MS_Issues_InvalidPackage>
+  <MS_Issues_InvalidItem>Invalid item data</MS_Issues_InvalidItem>
+  <MS_Issues_Grouping>Grouping failed. Withdraw only.</MS_Issues_Grouping>
+  <MS_Issues_Unavailable>Temporarily unavailable</MS_Issues_Unavailable>
+  <MS_Issues_Duplicate>Duplicate item ID in this storage unit</MS_Issues_Duplicate>
+  <MS_Issues_Reserved>Reserved</MS_Issues_Reserved>
+  <MS_Issues_Changed>Item or network status has changed</MS_Issues_Changed>
+  <MS_Issues_Location>{0} · Storage unit #{1} · ({2}, {3})</MS_Issues_Location>
+  <MS_Issues_SelectAll>Select all</MS_Issues_SelectAll>
+  <MS_Issues_ClearSelection>Deselect all</MS_Issues_ClearSelection>
+  <MS_Issues_Withdraw>Withdraw ({0})</MS_Issues_Withdraw>
+  <MS_Issues_WithdrawTip>Place the selected items near the core in their original stacks. Any stack that cannot be placed safely stays in storage.</MS_Issues_WithdrawTip>
+  <MS_Issues_Remove>Remove selected ({0})</MS_Issues_Remove>
+  <MS_Issues_Confirm>Permanently remove {0} selected stacks ({1} items total) from storage?</MS_Issues_Confirm>
+  <MS_Issues_RiskEmpty>Empty corpses or packages: {0} stacks</MS_Issues_RiskEmpty>
+  <MS_Issues_RiskPawn>Corpses with pawn data: {0} stacks</MS_Issues_RiskPawn>
+  <MS_Issues_RiskPackage>Packages containing items: {0} stacks</MS_Issues_RiskPackage>
+  <MS_Issues_RiskUnknown>Other invalid or unreadable items: {0} stacks</MS_Issues_RiskUnknown>
+  <MS_Issues_RiskWarning>You may lose pawn or building data. This cannot be undone. Back up your save first.</MS_Issues_RiskWarning>
+  <MS_Issues_Result>Invalid stacks removed: {0}. Skipped: {1}.</MS_Issues_Result>
+  <MS_Issues_WithdrawResult>Withdrew {0} stacks and skipped {1}.</MS_Issues_WithdrawResult>
+  <MS_Issues_KeepCorpse>Kept {0} corpse stacks in storage because pawn data is missing or incomplete.</MS_Issues_KeepCorpse>
+  <MS_Issues_KeepInvalid>Kept {0} stacks in storage because invalid data prevents safe placement.</MS_Issues_KeepInvalid>
+  <MS_Issues_KeepNoSpace>Kept {0} stacks in storage. Clear more space near the core and try again.</MS_Issues_KeepNoSpace>
+  <MS_Issues_KeepChanged>Skipped {0} stacks because their status changed or they were reserved.</MS_Issues_KeepChanged>
   <MS_UI_Search>Search</MS_UI_Search>
   <MS_UI_AllCategories>All categories</MS_UI_AllCategories>
   <MS_UI_Sort0>Sort: name</MS_UI_Sort0>

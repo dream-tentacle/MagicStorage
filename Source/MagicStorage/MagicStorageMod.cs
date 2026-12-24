@@ -120,7 +120,7 @@ namespace MagicStorage
                 noticeSettings.Save();
             }
             if (listing.ButtonText("MS_SettingsOpenUpdateLog".Translate()))
-                Dialog_UpdateNotice.Open(UpdateNoticeUtility.AllNotices());
+                Dialog_UpdateNotice.Open(UpdateNoticeUtility.AllNotices(), showHistory: true);
             listing.Gap();
             if (listing.ButtonText("MS_FeedbackTitle".Translate()))
                 Dialog_Feedback.Open();

@@ -10,7 +10,8 @@ namespace MagicStorage
 	}
 
 	/// <summary>
-	/// 一条更新日志：一个版本一条，写在 Defs 里的任意 XML 中。
+	/// 每个版本一条日志。在同目录的 UpdateNotices.json 中维护双语内容、分类和颜色。
+	/// 编译或部署时从 JSON 生成 Defs 和中文 DefInjected，保留既有的 Def 名和翻译键。
 	/// - version：本条日志对应的 Mod 版本号，与 About.xml 的 modVersion 比较。
 	/// - entries：正文，每条单独一段；可用 DefInjected 翻译
 	///   （&lt;defName.entries.0&gt;正文&lt;/defName.entries.0&gt;）。

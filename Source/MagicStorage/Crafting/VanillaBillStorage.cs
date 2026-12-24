@@ -9,12 +9,18 @@ using Verse.AI;
 
 namespace MagicStorage
 {
-    // Only bill searches and accepted DoBill jobs are extended. Hauling, pathing,
-    // carrying, recipe execution and product storage retain their native methods.
+    // Extend bill searches and delivery while preserving vanilla's choice of
+    // primary material when stored ingredients arrive before hauled ones.
     [StaticConstructorOnStartup]
     internal static class VanillaBillStorage
     {
-        private sealed class PlanHolder { internal BillStorageSupplyPlan Plan; }
+        private sealed class PlanHolder
+        {
+            internal BillStorageSupplyPlan Plan;
+            // Delivery clears Plan before the pawn has hauled the remaining ingredients.
+            internal ThingDef PendingStuff;
+        }
+
         private sealed class SearchScope
         {
             internal SearchScope Previous;
@@ -48,6 +54,8 @@ namespace MagicStorage
                 postfix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(AttachPlan)));
             harmony.Patch(AccessTools.Method(typeof(JobDriver_DoBill), nameof(JobDriver_DoBill.TryMakePreToilReservations)),
                 postfix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(Prepare)) { priority = Priority.Last });
+            harmony.Patch(AccessTools.Method(typeof(Toils_Recipe), "CalculateIngredients"),
+                postfix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(RestoreIngredientOrder)));
             harmony.Patch(AccessTools.Method(typeof(Job), nameof(Job.ExposeData)),
                 postfix: new HarmonyMethod(typeof(VanillaBillStorage), nameof(ExposePlan)));
             harmony.Patch(AccessTools.Method(typeof(Job), nameof(Job.Clear)),
@@ -250,11 +258,35 @@ namespace MagicStorage
             if (!hasStoredMaterial) return;
             try
             {
+                Thing first = job.targetQueueB[0].Thing;
                 var plan = BillStorageSupplyPlan.Capture(job, pawn, job.targetA.Thing);
                 if (plan == null) { __result = null; return; }
-                plans.GetValue(job, _ => new PlanHolder()).Plan = plan;
+                var holder = plans.GetValue(job, _ => new PlanHolder());
+                holder.Plan = plan;
+                // Capture removes stored stacks. If the original first ingredient remains,
+                // the pawn will deliver it after the network has registered its materials.
+                if (job.def == JobDefOf.DoBill && job.bill is Bill_Production && !(job.bill is Bill_Autonomous) &&
+                    job.RecipeDef.productHasIngredientStuff && first != null &&
+                    job.targetQueueB.Count > 0 && job.targetQueueB[0].Thing == first)
+                    holder.PendingStuff = first.def;
             }
             catch (Exception exception) { __result = null; Report(exception); }
+        }
+
+        private static void RestoreIngredientOrder(Job job, List<Thing> __result)
+        {
+            if (!plans.TryGetValue(job, out var holder) || holder.PendingStuff == null) return;
+            ThingDef stuff = holder.PendingStuff;
+            holder.PendingStuff = null;
+            if (job.targetB.Thing is UnfinishedThing || job.RecipeDef?.productHasIngredientStuff != true ||
+                __result.NullOrEmpty()) return;
+
+            // Hauling may split or merge stacks. Move only the first match, keeping all other ingredients in order.
+            int index = __result.FindIndex(t => t.def == stuff);
+            if (index <= 0) return;
+            Thing primary = __result[index];
+            __result.RemoveAt(index);
+            __result.Insert(0, primary);
         }
 
         private static void Prepare(JobDriver_DoBill __instance, ref bool __result)
@@ -289,14 +321,18 @@ namespace MagicStorage
             if (Scribe.mode == LoadSaveMode.Inactive) return;
             var holder = plans.GetValue(__instance, _ => new PlanHolder());
             Scribe_Deep.Look(ref holder.Plan, "MS_productionSupply");
+            Scribe_Defs.Look(ref holder.PendingStuff, "MS_pendingStuff");
         }
 
         private static void ClearPlan(Job __instance) => plans.Remove(__instance);
 
         private static void ClonePlan(Job __instance, Job __result)
         {
-            if (__result != null && plans.TryGetValue(__instance, out var holder) && holder.Plan != null)
-                plans.GetValue(__result, _ => new PlanHolder()).Plan = holder.Plan.Copy();
+            if (__result == null || !plans.TryGetValue(__instance, out var holder) ||
+                (holder.Plan == null && holder.PendingStuff == null)) return;
+            var copy = plans.GetValue(__result, _ => new PlanHolder());
+            copy.Plan = holder.Plan?.Copy();
+            copy.PendingStuff = holder.PendingStuff;
         }
 
         internal static void Report(Exception exception)

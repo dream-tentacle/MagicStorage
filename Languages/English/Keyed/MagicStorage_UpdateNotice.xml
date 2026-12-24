@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
   <MS_UpdateNotice_Title>Version log</MS_UpdateNotice_Title>
+  <MS_UpdateNotice_History>Version history</MS_UpdateNotice_History>
+  <MS_UpdateNotice_Current>Current</MS_UpdateNotice_Current>
   <MS_UpdateNotice_Version>Version {0}</MS_UpdateNotice_Version>
   <MS_UpdateNotice_Confirm>Got it</MS_UpdateNotice_Confirm>
   <MS_SettingsShowUpdateLog>Automatically show version logs</MS_SettingsShowUpdateLog>

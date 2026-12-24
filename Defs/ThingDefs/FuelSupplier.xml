@@ -4,7 +4,7 @@
     <defName>MS_FuelSupplier</defName>
     <researchPrerequisites><li>MS_MaterialSupplyTechnology</li></researchPrerequisites>
     <label>fuel supplier</label>
-    <description>Automatically refuels buildings within range, including some turrets that use fuel mechanics. Adjust the radius in the mod options.\n\nRefueling is not immediate. Following the base game rules, fuel usually needs to drop to 30% before refueling begins. The refueling threshold for turrets is usually 50%.</description>
+    <description>Automatically refuels nearby buildings, including turrets that use the fuel system. The default radius is 20 cells. You can adjust it in the mod options.\n\nMost buildings request fuel at 30% and most fuel-based turrets at 50%.\n\nWith Combat Extended, the supplier also reloads compatible turrets with matching ammunition from the network when they run low.</description>
     <thingClass>MagicStorage.Building_FuelSupplier</thingClass>
     <minifiedDef>MinifiedThing</minifiedDef>
     <thingCategories><li>BuildingsMisc</li></thingCategories>

@@ -20,6 +20,9 @@ if ([IO.Path]::GetDirectoryName($target) -ne $mods) {
     throw "部署目标不在预期的 Mods 目录内。"
 }
 
+# 单独部署日志也要同步双语 XML，生成失败时保留现有部署。
+& (Join-Path $PSScriptRoot 'Source\MagicStorage\UpdateNotice\Generate-UpdateNotices.ps1')
+
 # 主干目录：逐个复制，某个目录被占用（如游戏正在播放音效锁定 Sounds）则跳过该目录并继续
 $folders = @("About", "1.6", "1.7", "Defs", "Patches", "Languages", "Textures")
 

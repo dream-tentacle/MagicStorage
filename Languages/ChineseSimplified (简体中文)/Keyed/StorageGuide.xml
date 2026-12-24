@@ -21,7 +21,7 @@
   <MS_Guide_NoMap>载入殖民地后，可以检查网络状态并使用操作按钮。</MS_Guide_NoMap>
   <MS_Guide_NoCore>请先建造或选择当前地图的控制核心。检查只针对所选核心的网络，其他网络的建筑不计入。</MS_Guide_NoCore>
   <MS_Guide_Progress>全局教学进度：{0} / {1}（{2}）</MS_Guide_Progress>
-  <MS_Guide_ProgressHelp>教学进度与完成阶段在本存档内全局共享，更换或新建核心无需重做。基础步骤学会后保持完成。建筑供给单元与进阶建筑建造并接入所选核心网络后记录为已学会，此后保持完成；缺少对应DLC的章节不计入。基础与进阶阶段完成后各获得一次奖励。当前网络配置仍单独检查。</MS_Guide_ProgressHelp>
+  <MS_Guide_ProgressHelp>教学进度在本存档内全局共享，更换或新建核心无需重做。建筑供给单元与进阶建筑通常需要接入所选核心的网络。建造生产输出口或接入宇宙工作台即可完成“生产设施”，两项都完成也只计一步。缺少对应 DLC 的章节不计入进度。基础与进阶阶段完成后各获得一次奖励。当前网络配置仍单独检查。</MS_Guide_ProgressHelp>
   <MS_Guide_Current>当前配置：{0}</MS_Guide_Current>
   <MS_Guide_Met>已满足</MS_Guide_Met>
   <MS_Guide_Unmet>未满足</MS_Guide_Unmet>
@@ -81,6 +81,9 @@
   <MS_Guide_OpenFilterShort>存储设置</MS_Guide_OpenFilterShort>
   <MS_Guide_OpenInventoryShort>库存与取出</MS_Guide_OpenInventoryShort>
   <MS_Guide_Advanced>进阶</MS_Guide_Advanced>
+  <MS_Guide_ProductionFacilities>生产设施（二选一）</MS_Guide_ProductionFacilities>
+  <MS_Guide_ProductionChoice>在当前地图建造生产输出口，或将宇宙工作台接入所选核心的网络，即可完成“生产设施”。</MS_Guide_ProductionChoice>
+  <MS_Guide_ProductionComplete>“生产设施”已完成。两个子任务只需完成其中一项。</MS_Guide_ProductionComplete>
   <MS_Guide_Practical>实用方法</MS_Guide_Practical>
   <MS_Guide_PracticalShelfNav>多品种补货</MS_Guide_PracticalShelfNav>
   <MS_Guide_PracticalShelfTitle>多品种食物与药品补货</MS_Guide_PracticalShelfTitle>
@@ -88,7 +91,7 @@
   <MS_Guide_PracticalShelfNote>此选项不会自动清走已有的重复物品；同种物品的不同材质或品质也不算不同品种。</MS_Guide_PracticalShelfNote>
   <MS_Guide_PracticalHotkeysTitle>快捷键</MS_Guide_PracticalHotkeysTitle>
   <MS_Guide_PracticalTurretTitle>炮塔补充</MS_Guide_PracticalTurretTitle>
-  <MS_Guide_PracticalTurretBody>大部分mod炮塔通过加固炮管或者钢铁补充的弹药实际上是“燃料”机制。你可以尝试通过燃料补给器给这些炮塔补充，不过不保证一定可用。</MS_Guide_PracticalTurretBody>
+  <MS_Guide_PracticalTurretBody>在炮塔附近建造燃料供给器并接入存储网络。默认供应半径为20格，可在模组选项中调整。使用燃料机制的炮塔需要在网络中备好加固炮管、钢铁等指定材料。\n\n启用 Combat Extended（CE）后，供给器会在兼容的炮塔弹量较低时，从网络中取用与炮塔当前弹种匹配的弹药。例如，《失能机关2》的“守门人”通常使用30×173毫米北约标准机炮弹，未启用 CE 时则使用加固炮管。\n\n点击供给器的“立即补充”可跳过弹量阈值。若炮塔里还剩其他弹种，或已有装填任务，供给器会跳过这座炮塔。</MS_Guide_PracticalTurretBody>
   <MS_Guide_PracticalGroupingTitle>配方分组</MS_Guide_PracticalGroupingTitle>
   <MS_Guide_PracticalGroupingBody>在配方列表上方，有一个分组开关，打开后，配方列表就可以分组了。在上面的组仍然会更加优先于下面的组。\n\n可以通过拖拽来快速修改分组。分组也可以整体拖拽。</MS_Guide_PracticalGroupingBody>
   <MS_Guide_PracticalFindRecipesTitle>查找配方</MS_Guide_PracticalFindRecipesTitle>
@@ -124,7 +127,7 @@
   <MS_Guide_AdvancedApparelBody>将衣物适配器接入网络，并在网络中存放衣物。殖民者会按自己的衣物政策和正常换装规则，比较地图与网络中的衣物，通过适配器领取合适的衣物。\n\n每个适配器同一时间只能供一名殖民者使用，殖民者需要能够到达它。</MS_Guide_AdvancedApparelBody>
   <MS_Guide_AdvancedApparelTips>连接网络不会强制殖民者换装。没有领取衣物时，先检查衣物政策是否允许、是否存在更合适的衣物，以及适配器是否可达或正被占用。\n\n适配器用于衣物领取；日常食物、医药等物资应通过自动补货架提供。</MS_Guide_AdvancedApparelTips>
   <MS_Guide_AdvancedFuelBody>将燃料供给器接入网络，在其中备好目标建筑需要的燃料。可在模组选项中调整供应半径。供给器会为范围内的己方建筑自动补料，遵循目标的燃料筛选、自动补充开关与补料条件。\n\n自动补料并非少一点就立刻补满，而是在目标满足补料条件后执行；库存充足时补至目标量。</MS_Guide_AdvancedFuelBody>
-  <MS_Guide_AdvancedFuelTips>选中供给器可查看范围，也可点击“立即补充”。立即补充可以忽略燃料百分比阈值，但仍遵循自动补充开关等其他条件。\n\n没有供料时，检查距离、目标的燃料类型、自动补充开关，以及网络中是否有可用燃料。需要一次加足的设备，在燃料不足时不会部分填充。</MS_Guide_AdvancedFuelTips>
+  <MS_Guide_AdvancedFuelTips>选中供给器可查看范围。点击“立即补充”可跳过燃料或弹量阈值，自动补充开关等其他条件仍然生效。\n\n没有供料时，检查距离、目标的燃料类型、自动补充开关和网络库存。需要一次加足的设备，在燃料不足时不会部分填充。\n\nCE 炮塔的补弹规则详见“炮塔补充”。</MS_Guide_AdvancedFuelTips>
   <MS_Guide_AdvancedTransportBody>物资补给器向正前方的运输容器或燃料设备供料，放置时注意朝向。\n\n手动暂存模式：通过物资转移界面把物品放入补给器，再由它送往目标。持续供给模式：最多选择三种物品，按从上到下的优先级直接从网络供给，自身不暂存。缺货或目标无法接收时会尝试下一项。\n\n运输容器和通用容器会按每种物品的目标库存上限补足差额，默认75个，0表示暂停；已超上限时不自动取回。立即供给也遵守此上限。燃料设备仍按自身目标燃料量补充，0同样暂停。</MS_Guide_AdvancedTransportBody>
   <MS_Guide_AdvancedTransportTips>切换模式前必须清空补给器自身存货。可通过建筑按钮配置物品或立即供给。\n\n使用物资补给器为空投仓装货前，请先选中要一起发射的空投仓，点击本模组新增的“建立发射组”按钮，再配置供给物品。装货后使用原版发射按钮。\n\n通用容器供给用于其他建筑公开的容器；多个容器时需选择目标。它提高兼容能力，但不保证目标模组能正确识别存入。运输容器和燃料设备优先使用专用规则。</MS_Guide_AdvancedTransportTips>
   <MS_Guide_AdvancedCaravanBody>将远行队传送器接入存储网络，点击建筑上的组建远行队按钮，选择人员和网络物资。\n\n确认后，所选物资直接进入远行队成员的背包，人员立即在大地图上形成远行队。无需先把这些物资手动取出再等待普通装载。</MS_Guide_AdvancedCaravanBody>

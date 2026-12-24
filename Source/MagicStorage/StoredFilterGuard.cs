@@ -19,12 +19,15 @@ namespace MagicStorage
             thing != null && !thing.Destroyed && thing.def != null &&
             (!(thing is Corpse corpse) || !corpse.Bugged);
 
-        internal static bool CheckInventoryItem(Thing thing)
+        internal static bool CheckInventoryItem(Thing thing, Thing container = null)
         {
             if (IsUsable(thing)) return true;
-            // Do not read labels or ToString here: those can fail on the invalid item.
-            string identity = "thingID=" + (thing?.thingIDNumber.ToString() ?? "<null>") +
-                "; DefName=" + (thing?.def?.defName ?? "<null>");
+            // An empty package has no inner ID. Identify the actual stored stack without reading its label.
+            Thing stack = container ?? thing;
+            string identity = "thingID=" + (stack?.thingIDNumber.ToString() ?? "<null>") +
+                "; DefName=" + (stack?.def?.defName ?? "<null>") +
+                "; DefinitionMod=" + (stack?.def?.modContentPack?.Name ?? "<unknown>");
+            if (container != null) identity += "; InnerDefName=" + (thing?.def?.defName ?? "<null>");
             Log.WarningOnce("[MagicStorage] Invalid inventory item skipped; the item was not deleted. " +
                 identity, ("MagicStorage.InvalidInventoryItem|" + identity).GetHashCode());
             return false;

@@ -1,0 +1,108 @@
+[img]https://i.imgur.com/tE28cZ7.gif[/img]
+
+[img]https://i.postimg.cc/sfLNbr7Y/zong-lan.png[/img]
+[h2]有没有存上百万件物品也不卡的仓储模组？[/h2]
+有的，兄弟有的。魔法存储把全殖民地的物资集中到一个网络里，制作、补货、建造和交易都能直接用。
+
+基础仓储无需额外科研和电力，容量可在设置里自由调整。
+
+小人照常搬运。大宗物资留在网络里，补货架只摆出日常用量，省得小人每次找东西都翻遍整个仓库。
+
+在我的测试中，网络存了超过100万件物品，游戏仍能跑满900 TPS。
+
+[b]第一次玩？选中存储控制核心，做完新手教程。还有奖励！[/b]
+
+[h2]存储与制作[/h2]
+- 存储控制核心管理库存、筛选和制作订单。
+- 每个存储单元默认有64个堆叠槽，可调为1到10000个。物品沿用原堆叠规则，食物不会腐烂。
+- 小人把物品搬到存储接收器即可入库。
+- 宇宙工作台直接用库存制作，可按分组安排优先级，成品可自动入库。
+
+[img]https://i.postimg.cc/Y9Rqf8p2/jian-zhu-jie-shao-01.png[/img]
+
+[h2]日常供给[/h2]
+- 自动补货架按筛选条件摆出食物、药品等，供小人取用或其他模组检测。高堆叠版能放10堆，两种都能当营养膏机的料斗。
+- 建筑供给单元自动给蓝图送材料，也能维修设施。施工仍由小人完成。
+- 衣物适配器让小人按衣物政策从库存挑选衣服。
+- 物资补给器给前方的穿梭机、空投舱等装货，也能按目标数量持续补给。
+
+[img]https://i.postimg.cc/5tkTH1n1/jian-zhu-jie-shao-02.png[/img]
+
+[img]https://i.postimg.cc/QxHDS4Ky/image.png[/img]
+
+[h2]其他建筑[/h2]
+- 生产输出口为普通工作台、手术和机械体培育供料。
+- 燃料供给器自动给范围内的己方建筑和炮塔补充燃料。
+- 远行队传送器让人和物资直接在大地图上组成远行队，省去搬运和集合。
+- 宇宙机械体培育器直接用库存，无需搬运或电力，支持采用原版培育流程的配方。
+
+[img]https://i.postimg.cc/zBkJ7rjc/jian-zhu-jie-shao-03.png[/img]
+
+[h2]宇宙打印机，非常正义的可选项[/h2]
+宇宙打印机能自动完成核心分配的制作订单。小人可以下班了！
+
+[img]https://i.postimg.cc/SQnSpX3v/yu-zhou-da-yin-ji-jie-shao-v1.png[/img]
+
+[img]https://i.postimg.cc/y6Gb2HcX/jian-rong-xing.png[/img]
+[b]其他模组的工作台找不到材料？[/b]
+先把[b]生产输出口[/b]接入网络。遇到只认地面物品的设备，就用[b]自动补货架[/b]把需要的东西摆出来。
+
+[h2]一、通用兼容[/h2]
+沿用原版搬运、生产、建造、交易、加油和培育流程的模组通常无需补丁。
+[list]
+[*][b]搬运与分工[/b]　Pick Up and Haul、[FSF] Complex Jobs、Job Splitter。
+[*][b]贸易与制作[/b]　米莉拉帝国商船、Holy Washer、残阳科技3的两种装配平台、RIM Enchantment Craft 的附魔书配方。
+[*][b]堆叠上限[/b]　Stack XXL、OgreStack。
+[*][b]装备[/b]　合堆时遵循 Infusion 2 - Continued 和 Itemization Overhaul - Core 的限制，存取时保留 Random Affix Gear 的装备词条。
+[/list]
+
+[h2]二、本体已适配，无需另装补丁[/h2]
+[list]
+[*][b]种族与生产[/b]　墨诺灵的建造和生产、涅瓦莲的质量驱动器和龙霜锻炉、失能机关2的自动生产、ISEKAI RPG LEVELING 的精炼、维修和符文。
+[*][b]贸易与赠礼[/b]　渡鸦赠礼、天工铸造贸易穿梭机、Ratkin Underground+ 电台、Trader ships 落地商船、GravShip Hover Trade 悬浮交易、Dynamic Trade Interface。
+[*][b]建造与菜单[/b]　dd.Logical Floors 多楼层供料和维修、QualityBuilder 品质设置、Better Architect Menu 选材、Show Buildable Material Count 库存统计。
+[*][b]补货架[/b]　可作 Vanilla Furniture Expanded - Factory 的进料口和 Vanilla Nutrient Paste Expanded 的研磨机料斗。
+[*][b]其他联动[/b]　Vehicle Framework 载具装货、Dream 的据点拓展远程存取、RimWiki 百科下单、Mend and Recycle 特殊任务冲突修复。
+[/list]
+
+[h2]三、需要社区补丁的功能[/h2]
+点击名称前往工坊，按需订阅。感谢各位补丁作者！
+[list]
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3828878448]联合轻工[/url]（1.6）全息打印机在全自动模式下从相邻网络取料。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831812046]等价交换 ProjectE[/url]（1.6、1.7）转化桌和 EMC 接口使用库存。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831730753]RimSkyBlockDLC[/url]（1.6、1.7）从信标覆盖的网络向帝国国库上交材料。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837342470]Recycle Skill Based[/url]（1.6、1.7）修复宇宙工作台和打印机回收无产物的问题。
+[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3833687546]True Levels[/url] 或 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3831587534]IsoRimZ[/url]（均为1.7）选对应补丁，让上下层同格的存储线垂直连接。
+[/list]
+
+[b]可选增强[/b]
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3847340502]Upgrade Facility[/url]（1.6、1.7）建筑升级与供料。
+[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3854309170]Magic Storage & Trader Ships[/url]（1.7）合并菜单，支持用库存白银支付呼叫费和赔偿。普通落地交易已内置。
+
+[img]https://i.postimg.cc/0QPywhqJ/jian-zhu-jie-shao-nie-wa-lian-lian-dong.png[/img]
+
+[h2]玩家反馈[/h2]
+[img]https://i.postimg.cc/VN7FnHYF/wan-jia-fan-kui-xuan-chuan-tu-v1.png[/img]
+
+有建议或遇到 Bug？从存储控制核心或模组设置里直接告诉我！
+想从库存给小人分配衣服和武器，试试[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829947059]Dream 的装备管理[/url]。
+
+[img]https://i.postimg.cc/Kzz0sqzv/faq.png[/img]
+[b]能中途加入吗？旧仓库怎么搬？[/b]
+可以。开启开发者模式，点击屏幕上方的绿色雪牛进入上帝模式，再选中核心点“立刻吸收”。这个操作会吸收全地图符合条件的物品，记得先检查核心的筛选设置！
+
+[b]遇到问题怎么办？[/b]
+请完成新手教程。请完成新手教程。请完成新手教程。
+
+[h2]作者[/h2]
+梦境触感
+
+[img]https://i.postimg.cc/h4zyngr6/zhi-xie.png[/img]
+我认为美是简洁的。
+起初我担心做仓储模组要改动太多原版逻辑。后来灵光一闪，何不让网络管好库存，等小人需要时再通过原版接口把东西交给他们？于是就有了魔法存储。
+
+感谢内测群的朋友们帮我找问题，感谢 Hyaukyuu 提供分割线素材。也谢谢看到这里的你，祝你玩得开心！
+
+[hr][/hr]
+游戏与模组交流群 1071237743
+喜欢这个模组的话，欢迎在[url=https://afdian.com/a/dreamtouch]爱发电[/url]支持我。谢谢！

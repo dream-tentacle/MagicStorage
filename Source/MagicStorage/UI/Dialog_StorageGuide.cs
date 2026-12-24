@@ -23,6 +23,7 @@ namespace MagicStorage
         private Vector2 scroll, navScroll;
         private float bodyHeight, nextRefresh;
         private int completed;
+        private GameComponent_StorageGuideNotice.BuildingProgress buildingProgress;
         private readonly bool[] current = new bool[4];
         private readonly bool[] learned = new bool[6];
         private readonly List<Building_StorageReceiver> receivers = new List<Building_StorageReceiver>();
@@ -92,6 +93,9 @@ namespace MagicStorage
                 learned[i] = progress?.Learned(i) == true;
                 if (learned[i]) completed++;
             }
+            // Older saves may already meet the new production objective without building anything else.
+            progress?.UpdateStage(core);
+            buildingProgress = GameComponent_StorageGuideNotice.CountBuildings(progress);
             if (core == null) { sample = null; return; }
             diagnosticLines.Add(new CheckLine("MS_NetworkStatus".Translate(StorageNetwork.StatusLabel(network)), ready));
             if (!ready) diagnosticLines.Add(new CheckLine("MS_Guide_NetworkFix".Translate()));
@@ -129,8 +133,8 @@ namespace MagicStorage
                 Text.Font = GameFont.Small;
                 Rect progressRect = new Rect(rect.width * .5f, 5, rect.width * .5f - 28, 28);
                 var stage = Current.Game?.GetComponent<GameComponent_StorageGuideNotice>()?.Stage ?? StorageGuideStage.Basics;
-                Label(progressRect, "MS_Guide_Progress".Translate(completed + AdvancedPages.Count(AdvancedComplete),
-                    6 + AdvancedPages.Count(p => p.Def != null), ("MS_Guide_Stage" + stage).Translate()), Caption, TextAnchor.MiddleRight);
+                Label(progressRect, "MS_Guide_Progress".Translate(completed + buildingProgress.Completed,
+                    6 + buildingProgress.Total, ("MS_Guide_Stage" + stage).Translate()), Caption, TextAnchor.MiddleRight);
                 TooltipHandler.TipRegion(progressRect, "MS_Guide_ProgressHelp".Translate());
                 string rewardText = ("MS_Guide_Reward" + stage).Translate();
                 float rewardHeight = Text.CalcHeight(rewardText, rect.width);
@@ -147,7 +151,7 @@ namespace MagicStorage
         {
             Label(new Rect(rect.x + 10, rect.y, rect.width - 20, 24), "MS_Guide_Basics".Translate(), Caption);
             Rect viewport = new Rect(rect.x, rect.y + 32, rect.width, Math.Max(1, rect.height - 120));
-            int advancedCount = AdvancedPages.Count(p => p.Def != null);
+            int advancedCount = AdvancedPages.Count(p => p.Def != null) + (buildingProgress.HasProduction ? 1 : 0);
             float navHeight = 6 * 46 + 38 + advancedCount * 46 + 38 + PracticalPageKeys.Length * 46 + 60;
             Rect view = new Rect(0, 0, rect.width - 16, Math.Max(navHeight, viewport.height));
             Widgets.BeginScrollView(viewport, ref navScroll, view);
@@ -166,10 +170,12 @@ namespace MagicStorage
             }
             Label(new Rect(10, rowY + 8, view.width - 20, 24), "MS_Guide_Advanced".Translate(), Caption);
             rowY += 38;
+            if (buildingProgress.HasProduction) DrawProductionGroup(view.width, ref rowY);
             for (int i = 0; i < AdvancedPages.Length; i++)
             {
                 var page = AdvancedPages[i];
-                if (page.Def == null || GameComponent_StorageGuideNotice.IsBasicBuilding(page.DefName)) continue;
+                if (page.Def == null || GameComponent_StorageGuideNotice.IsBasicBuilding(page.DefName) ||
+                    GameComponent_StorageGuideNotice.IsProductionBuilding(page.DefName)) continue;
                 DrawNavRow(new Rect(0, rowY, view.width, 42), i + 7, page.Def.LabelCap, page.Def);
                 rowY += 46;
             }
